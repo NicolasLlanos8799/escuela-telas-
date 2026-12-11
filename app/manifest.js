@@ -1,8 +1,8 @@
 // PWA: instalada en el celu permite recibir avisos push (en iPhone es obligatorio).
 export default function manifest() {
   return {
-    name: 'Escuela de Telas',
-    short_name: 'Telas',
+    name: 'IFA Acrobacias',
+    short_name: 'IFA',
     description: 'Inscripciones, cuotas y avisos de la escuela.',
     lang: 'es',
     start_url: '/account/dashboard',

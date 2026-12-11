@@ -17,7 +17,7 @@ const NAV = [
 export default function AccountShell({ children }) {
   const pathname = usePathname();
   const [user, setUser] = useState(null);
-  const [school, setSchool] = useState({ name: 'Escuela de Telas' });
+  const [school, setSchool] = useState({ name: 'IFA Acrobacias' });
 
   useEffect(() => {
     api('/api/account/auth/me').then((d) => setUser(d.user)).catch(() => { window.location.href = `/account/login?next=${encodeURIComponent(pathname)}`; });

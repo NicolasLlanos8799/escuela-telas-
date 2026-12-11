@@ -49,7 +49,7 @@ function Links({ pathname, badge, onGo }) {
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const [counts, setCounts] = useState({});
-  const [name, setName] = useState('Escuela de Telas');
+  const [name, setName] = useState('IFA Acrobacias');
   const [open, setOpen] = useState(false);
 
   useEffect(() => {

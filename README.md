@@ -1,4 +1,4 @@
-# Escuela de Telas — inscripciones y cuotas
+# IFA Acrobacias — inscripciones y cuotas
 
 App web (Next.js 15 + Postgres) para una escuela de telas acrobáticas: catálogo de clases con grupos fijos,
 cupos, inscripción anual con documentación, cuotas mensuales con vencimiento y recargo, baja, y panel de la

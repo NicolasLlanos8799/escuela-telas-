@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 /** Marco común de login / registro / recuperación (familias y panel). */
 export default function AuthCard({ title, subtitle, children, footer }) {
-  const [name, setName] = useState('Escuela de Telas');
+  const [name, setName] = useState('IFA Acrobacias');
   useEffect(() => {
     fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school?.name && setName(d.school.name)).catch(() => {});
   }, []);

@@ -11,7 +11,7 @@
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS settings (
   id                         INTEGER      PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  business_name              VARCHAR(150) NOT NULL DEFAULT 'Escuela de Telas',
+  business_name              VARCHAR(150) NOT NULL DEFAULT 'IFA Acrobacias',
   business_subtitle          VARCHAR(150),
   phone                      VARCHAR(50),
   address                    VARCHAR(255),
