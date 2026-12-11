@@ -56,7 +56,7 @@ export default function Dashboard() {
       )}
 
       <div className="card" style={{ marginTop: '1rem' }}>
-        <h2>Mis alumnas</h2>
+        <h2>Mis inscripciones</h2>
         {students.length === 0 ? (
           <><p className="muted">Todavía no inscribiste a nadie.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribir a una alumna</a></>
         ) : (

@@ -56,7 +56,7 @@ export default function Alumnas() {
   return (
     <>
       <div className="page-head">
-        <h1>Mis alumnas</h1>
+        <h1>Mis inscripciones</h1>
         <a className="btn btn-primary" href="/account/inscripcion">+ Inscribir</a>
       </div>
       {students.length === 0 && <div className="card"><p className="muted">Todavía no hay alumnas inscriptas.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribir a una alumna</a></div>}

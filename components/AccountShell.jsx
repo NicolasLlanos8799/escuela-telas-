@@ -10,7 +10,7 @@ export const useUser = () => useContext(UserContext);
 const I = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const NAV = [
   ['/account/dashboard', 'Inicio', I(<><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></>)],
-  ['/account/alumnas', 'Alumnas', I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c2 .6 3.3 2.4 3.5 5.2" /></>)],
+  ['/account/alumnas', 'Inscripciones', I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c2 .6 3.3 2.4 3.5 5.2" /></>)],
   ['/account/cuotas', 'Cuotas', I(<><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></>)],
   ['/account/perfil', 'Perfil', I(<><circle cx="12" cy="8" r="4" /><path d="M4 21c.7-4.2 4-6.5 8-6.5s7.3 2.3 8 6.5" /></>)],
 ];

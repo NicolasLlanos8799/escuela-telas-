@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Alert, Field, Spinner, useConfirm } from '@/components/ui';
+import { useUser } from '@/components/AccountShell';
 import { api, prepareFile } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { ageOn, groupsOverlap, formatScheduleShort } from '@/lib/dates';
@@ -25,7 +26,9 @@ function Form() {
   const preselected = useSearchParams().get('alumna');
   const [cat, setCat] = useState(null);
   const [students, setStudents] = useState([]);
+  const user = useUser();
   const [studentId, setStudentId] = useState(preselected || 'new');
+  const [forWho, setForWho] = useState(null); // 'me' | 'other' (sólo al cargar una persona nueva)
   const [s, setS] = useState(EMPTY);
   const [dni, setDni] = useState(null);
   const [cert, setCert] = useState(null);
@@ -98,6 +101,14 @@ function Form() {
     return t;
   }, [cat, picks, planPick]);
 
+  function chooseWho(w) {
+    setForWho(w);
+    const parts = String(user?.name || '').trim().split(/\s+/);
+    const mine = { first_name: parts[0] || '', last_name: parts.slice(1).join(' '), email: user?.email || '', phone: user?.phone || '' };
+    setS((x) => w === 'me'
+      ? { ...x, ...Object.fromEntries(Object.entries(mine).filter(([k, v]) => v && !x[k])) }
+      : { ...x, ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, x[k] === v ? '' : x[k]])) });
+  }
   const set = (k) => (e) => setS((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   function togglePlanGroup(program, plan, group) {
@@ -156,11 +167,11 @@ function Form() {
         <h1>¡Inscripción recibida!</h1>
         <p>{done.student.name} quedó anotada en:</p>
         <ul style={{ textAlign: 'left', maxWidth: 460, margin: '0 auto 1rem' }}>{done.enrollments.map((e) => <li key={e.id}>{e.label} {e.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
-        {done.docsMissing.length > 0 && <Alert kind="warn">Todavía falta subir {done.docsMissing.join(' y ')}. Podés hacerlo desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
+        {done.docsMissing.length > 0 && <Alert kind="warn">Todavía falta subir {done.docsMissing.join(' y ')}. Podés hacerlo desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
         <p className="muted">Te mandamos un email con el resumen. La cuota se abona del 1 al {cat.feeDueDay} de cada mes.</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <a className="btn btn-primary" href="/account/cuotas">Ver mis cuotas</a>
-          <a className="btn btn-ghost" href="/account/alumnas">Mis alumnas</a>
+          <a className="btn btn-ghost" href="/account/alumnas">Mis inscripciones</a>
         </div>
       </div>
     );
@@ -172,7 +183,7 @@ function Form() {
     <form onSubmit={submit} noValidate>
       {confirmEl}
       <div className="page-head"><h1>Inscripción {cat.year}</h1></div>
-      <p className="muted">La inscripción se hace una sola vez en el año. Cada alumna queda en un grupo y horario fijo.</p>
+      <p className="muted">La inscripción se hace una sola vez en el año. Cada inscripción queda en un grupo y horario fijo.</p>
       <Alert kind="bad">{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
       {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para alumnas actuales. <a href="/account/renovar">Renovar</a></Alert>}
@@ -181,8 +192,8 @@ function Form() {
         <div className="card">
           <Field label="¿A quién inscribís?">
             <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-              {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya registrada)</option>)}
-              <option value="new">Otra alumna nueva</option>
+              {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya cargada)</option>)}
+              <option value="new">Otra persona nueva</option>
             </select>
           </Field>
         </div>
@@ -192,7 +203,14 @@ function Form() {
         <>
           <div className="card">
             <fieldset>
-              <legend>Datos de la alumna</legend>
+              <legend>¿Para quién es la inscripción?</legend>
+              <label className={`opt${forWho === 'me' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'me'} onChange={() => chooseWho('me')} /><span><strong>Para mí</strong><br /><span className="muted small">Soy quien va a cursar. Completamos tus datos de contacto.</span></span></label>
+              <label className={`opt${forWho === 'other' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'other'} onChange={() => chooseWho('other')} /><span><strong>Para otra persona</strong><br /><span className="muted small">Una hija, un hijo u otra persona a mi cargo. Si es menor, pedimos tus datos como responsable.</span></span></label>
+            </fieldset>
+          </div>
+          <div className="card">
+            <fieldset>
+              <legend>{forWho === 'me' ? 'Tus datos' : 'Datos de la persona que cursa'}</legend>
               <div className="grid2">
                 <Field label="Nombre" error={errors.first_name}><input type="text" value={s.first_name} onChange={set('first_name')} autoComplete="off" /></Field>
                 <Field label="Apellido" error={errors.last_name}><input type="text" value={s.last_name} onChange={set('last_name')} autoComplete="off" /></Field>

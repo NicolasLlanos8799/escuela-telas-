@@ -110,7 +110,7 @@ function Alumnas() {
 
   return (
     <>
-      <PageHead title="Alumnas" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''} />
+      <PageHead title="Alumnos/as" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''} />
       <div className="filters">
         <Field label="Buscar"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI o responsable" /></Field>
         <Field label="Profe"><select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>

@@ -54,7 +54,7 @@ export default async function Home() {
 
         <section className="section" id="clases">
           <h2>Clases y horarios {settings.enrollment_year}</h2>
-          <p className="muted">El cupo es limitado. Cada alumna queda en un grupo y horario fijo.</p>
+          <p className="muted">El cupo es limitado. Cada inscripción queda en un grupo y horario fijo.</p>
           {programs.length === 0 && <div className="card muted">Pronto vamos a publicar los grupos del año.</div>}
           {programs.map((p) => (
             <article key={p.id} className="card program">

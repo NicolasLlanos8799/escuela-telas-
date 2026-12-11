@@ -18,10 +18,10 @@ const GROUPS = [
   ['Gestión', [
     ['/admin', 'Resumen', 'home', true],
     ['/admin/cuotas', 'Cuotas', 'cash'],
-    ['/admin/alumnas', 'Alumnas', 'users'],
+    ['/admin/alumnas', 'Alumnos/as', 'users'],
   ]],
   ['Inscripciones', [
-    ['/admin/inscribir', 'Inscribir alumna', 'plus'],
+    ['/admin/inscribir', 'Inscribir', 'plus'],
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [
