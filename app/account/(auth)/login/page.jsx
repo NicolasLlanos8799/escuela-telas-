@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AuthCard from '@/components/AuthCard';
 import { Alert, Field } from '@/components/ui';
+import GoogleButton from '@/components/GoogleButton';
 import { api } from '@/lib/clientApi';
 
 function Form() {
@@ -25,6 +26,7 @@ function Form() {
   const q = next ? `?next=${encodeURIComponent(next)}` : '';
   return (
     <AuthCard title="Ingresar" subtitle="Entrá a tu cuenta para inscribirte o pagar tus cuotas." footer={<>¿Primera vez? <a href={`/account/registro${q}`}>Creá tu cuenta</a></>}>
+      <GoogleButton next={next && next.startsWith('/account/') ? next : ''} label="Ingresar con Google" />
       <form onSubmit={submit} noValidate>
         <Alert kind="bad">{error}</Alert>
         <Field label="Email"><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>

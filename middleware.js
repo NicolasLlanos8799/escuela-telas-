@@ -27,6 +27,7 @@ const PUBLIC_ACCOUNT_PATHS = ['/account/login', '/account/registro', '/account/v
 
 const PUBLIC_ACCOUNT_API = [
   '/api/account/auth/login',
+  '/api/account/auth/google',
   '/api/account/auth/register',
   '/api/account/auth/verify-email',
   '/api/account/auth/forgot-password',

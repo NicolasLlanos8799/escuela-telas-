@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AuthCard from '@/components/AuthCard';
 import { Alert, Field } from '@/components/ui';
+import GoogleButton from '@/components/GoogleButton';
 import { api } from '@/lib/clientApi';
 
 function Form() {
@@ -33,6 +34,7 @@ function Form() {
   }
   return (
     <AuthCard title="Crear cuenta" subtitle="Es la cuenta de la mamá, papá o tutor (o de la alumna, si es mayor). Desde acá se inscribe y se pagan las cuotas." footer={<>¿Ya tenés cuenta? <a href="/account/login">Ingresá</a></>}>
+      <GoogleButton next={next && next.startsWith('/account/') ? next : ''} label="Registrarme con Google" />
       <form onSubmit={submit} noValidate>
         <Alert kind="bad">{error}</Alert>
         <Field label="Nombre y apellido"><input type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></Field>
