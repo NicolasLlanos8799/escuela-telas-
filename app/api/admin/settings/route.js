@@ -20,6 +20,8 @@ const FIELDS = {
   surcharge_value: (v) => { const n = Number(v); if (!(n >= 0) || n > 1e7) throw new Error('Recargo inválido.'); return Math.round(n * 100) / 100; },
   new_enrollment_grace_days: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 31) throw new Error('Días de gracia inválidos.'); return n; },
   payment_instructions: trimmed(1000),
+  waitlist_enabled: (v) => v === true,
+  waitlist_hold_hours: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 720) throw new Error('Las horas de reserva tienen que estar entre 1 y 720.'); return n; },
   billing_months: (v) => {
     const list = [...new Set((Array.isArray(v) ? v : []).map(Number))].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
     if (!list.length) throw new Error('Elegí al menos un mes de cobro.');

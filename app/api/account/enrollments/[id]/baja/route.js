@@ -6,6 +6,7 @@ import { cancelEnrollment } from '@/lib/enroll';
 import { sendBajaEmail } from '@/lib/emails';
 import { notifyOwner } from '@/lib/notify';
 import { withClient, ok, idParam } from '@/lib/api';
+import { processWaitlists } from '@/lib/waitlist';
 
 export const POST = withClient(async (request, ctx, client) => {
   const id = await idParam(ctx);
@@ -20,6 +21,7 @@ export const POST = withClient(async (request, ctx, client) => {
     return { ...r, studentName: rows[0].n };
   });
 
+  await processWaitlists(settings); // el lugar liberado se ofrece a la primera de la fila
   await Promise.allSettled([
     sendBajaEmail(settings, { to: client.email, clientName: client.name.split(' ')[0], studentName, label: enrollment.label }),
     notifyOwner(settings, {

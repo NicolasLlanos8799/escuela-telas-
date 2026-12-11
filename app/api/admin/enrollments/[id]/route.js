@@ -6,6 +6,7 @@ import { approveEnrollment, rejectEnrollment, cancelEnrollment } from '@/lib/enr
 import { sendEnrollmentApprovedEmail, sendBajaEmail } from '@/lib/emails';
 import { sendPushToClient } from '@/lib/clientPush';
 import { withAdmin, ok, fail, idParam } from '@/lib/api';
+import { processWaitlists } from '@/lib/waitlist';
 
 export const PATCH = withAdmin(async (request, ctx) => {
   const id = await idParam(ctx);
@@ -38,5 +39,6 @@ export const PATCH = withAdmin(async (request, ctx) => {
       await sendBajaEmail(settings, base);
     }
   }
+  if (action === 'baja' || action === 'reject') await processWaitlists(settings);
   return ok({ status: result.enrollment.status, cancelledFees: result.cancelledFees ?? 0 });
 });

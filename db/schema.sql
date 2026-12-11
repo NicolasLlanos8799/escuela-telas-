@@ -318,3 +318,56 @@ CREATE TABLE IF NOT EXISTS client_push_subscriptions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_client_push_client ON client_push_subscriptions(client_id);
+
+-- ============================================================================
+-- v2 — lista de espera, renovación anual y acceso de profes
+-- ============================================================================
+
+-- Configuración nueva
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS waitlist_enabled    BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS waitlist_hold_hours INTEGER NOT NULL DEFAULT 48 CHECK (waitlist_hold_hours BETWEEN 1 AND 720);
+-- Renovación: mientras está abierta, las alumnas actuales pueden asegurar su
+-- lugar del año siguiente (renewal_year) antes de que se abra la inscripción general.
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS renewal_open BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS renewal_year INTEGER;
+
+-- Acceso de las profes (sólo lectura de sus grupos y cuotas)
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS reset_token   TEXT;
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS reset_expires TIMESTAMPTZ;
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_teachers_email ON teachers (lower(email)) WHERE email IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS teacher_sessions (
+  id         SERIAL      PRIMARY KEY,
+  teacher_id INTEGER     NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  token_hash TEXT        NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_teacher_sessions_teacher ON teacher_sessions(teacher_id);
+
+-- ---------------------------------------------------------------------------
+-- Lista de espera por grupo (sólo clases regulares).
+--   waiting   → en la fila, por orden de llegada
+--   offered   → se liberó un lugar: queda RESERVADO hasta offer_expires_at
+--   enrolled  → se inscribió
+--   expired   → no aprovechó la oferta a tiempo
+--   cancelled → salió de la lista (ella o la escuela)
+-- Mientras una oferta está vigente cuenta como lugar ocupado para el resto.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS waitlist (
+  id               SERIAL      PRIMARY KEY,
+  group_id         INTEGER     NOT NULL REFERENCES class_groups(id) ON DELETE CASCADE,
+  student_id       INTEGER     NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  year             INTEGER     NOT NULL,
+  status           VARCHAR(10) NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'offered', 'enrolled', 'expired', 'cancelled')),
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  offered_at       TIMESTAMPTZ,
+  offer_expires_at TIMESTAMPTZ,
+  notified_at      TIMESTAMPTZ,
+  closed_at        TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_waitlist_open ON waitlist(group_id, student_id) WHERE status IN ('waiting', 'offered');
+CREATE INDEX IF NOT EXISTS idx_waitlist_group ON waitlist(group_id, status, created_at);
+CREATE INDEX IF NOT EXISTS idx_waitlist_student ON waitlist(student_id);

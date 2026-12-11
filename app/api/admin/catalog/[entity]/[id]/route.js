@@ -7,10 +7,11 @@ import { getSettings } from '@/lib/settings';
 import { todayIn, periodOf } from '@/lib/dates';
 import { ENTITIES, coerce } from '@/lib/catalogCrud';
 import { withAdmin, ok, fail, idParam } from '@/lib/api';
+import { processWaitlists } from '@/lib/waitlist';
 
 export const PATCH = withAdmin(async (request, ctx) => {
   const { entity: name } = await ctx.params;
-  const entity = ENTITIES[name];
+  const entity = Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : null;
   if (!entity) return fail('No encontrado', 404);
   const id = await idParam(ctx);
   const body = await request.json();
@@ -46,12 +47,14 @@ export const PATCH = withAdmin(async (request, ctx) => {
     }
     return { item: rows[0], updatedEnrollments };
   });
+  // Más cupo o un grupo reactivado puede abrir lugar para la lista de espera.
+  if (result && (name === 'group' || name === 'program')) await processWaitlists(await getSettings());
   return result ? ok(result) : fail('No encontrado', 404);
 });
 
 export const DELETE = withAdmin(async (request, ctx) => {
   const { entity: name } = await ctx.params;
-  const entity = ENTITIES[name];
+  const entity = Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : null;
   if (!entity) return fail('No encontrado', 404);
   const id = await idParam(ctx);
   const { rows } = await query(entity.inUse, [id]);

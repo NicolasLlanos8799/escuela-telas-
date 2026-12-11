@@ -5,7 +5,7 @@ import { withAdmin, ok, fail } from '@/lib/api';
 
 export const POST = withAdmin(async (request, ctx) => {
   const { entity: name } = await ctx.params;
-  const entity = ENTITIES[name];
+  const entity = Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : null;
   if (!entity) return fail('No encontrado', 404);
   const data = coerce(entity, await request.json(), { partial: false });
   const cols = Object.keys(data);
