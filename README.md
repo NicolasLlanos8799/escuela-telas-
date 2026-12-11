@@ -18,6 +18,23 @@ Mercado Pago de `bookea-saas`) pero es una app independiente: **no toca el sitio
   grupos/precios/cupos (con opción de aplicar el nuevo precio a inscriptas vigentes), aprobación de Competencia,
   configuración.
 
+## Funciones extra
+
+- **Lista de espera**: si un grupo está completo, la familia se anota. Al liberarse un lugar (baja, rechazo,
+  más cupo) se le ofrece a la primera de la fila y queda **reservado** `waitlist_hold_hours` horas (48 por
+  defecto, en Configuración); nadie puede saltearla. Si no se inscribe a tiempo, pasa a la siguiente. El cron
+  también vence las ofertas. La competencia no tiene lista de espera (se aprueba a mano).
+- **Renovación anual**: Configuración → *Abrir renovación*. Las alumnas actuales renuevan con un click
+  (`/account/renovar`) en el mismo grupo y con el precio vigente; sus lugares quedan reservados antes de la
+  inscripción general. *Cerrar y abrir inscripción* pasa el año vigente al siguiente y reinicia la lista de
+  espera. Las cuotas del año nuevo las genera el cron desde enero. La competencia renovada vuelve a quedar pendiente de aprobación.
+- **Inscripción manual** (`/admin/inscribir`): la dueña inscribe por teléfono o en persona, con familia nueva
+  o existente. Puede confirmar competencia directo y pasarse del cupo. Si la familia es nueva y tiene email,
+  recibe un enlace para crear su contraseña (también se muestra para pasarlo por WhatsApp).
+- **Panel de profes** (`/profe`): Clases y grupos → editar la profe → *Darle acceso* (necesita email). Ve sus
+  grupos, sus alumnas (contacto de emergencia y nota médica, sin DNI) y si pagaron o están vencidas. Es solo
+  lectura y no ve montos de otras profes ni comprobantes.
+
 ## Puesta en marcha
 
 ```bash
@@ -62,4 +79,5 @@ hora Argentina); Vercel manda `Authorization: Bearer $CRON_SECRET`. Webhook de M
 npm test                         # lógica pura (recargos, vencimientos, horarios, validaciones)
 npm run build && npm start       # contra una base DESCARTABLE:
 node scripts/e2e.mjs             # 48 chequeos de punta a punta (borra familias/alumnas/cuotas)
+node scripts/e2e-v2.mjs          # 50 chequeos: lista de espera, carga manual, renovación y profes
 ```

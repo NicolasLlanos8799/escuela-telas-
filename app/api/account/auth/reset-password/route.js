@@ -32,7 +32,7 @@ export async function POST(request) {
     const newHash = await hashPassword(password);
 
     await query(
-      `UPDATE clients SET password_hash = $1, reset_token = NULL, reset_expires = NULL, updated_at = now() WHERE id = $2`,
+      `UPDATE clients SET password_hash = $1, email_verified = true, reset_token = NULL, reset_expires = NULL, updated_at = now() WHERE id = $2`,
       [newHash, clientId]
     );
 

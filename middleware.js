@@ -4,6 +4,7 @@
 //
 //   · /admin/* y /api/admin/*  → cookie HMAC `admin_session` firmada con SESSION_SECRET
 //   · /account/* y /api/account/* → tiene que existir la cookie `client_session`
+//   · /profe/* y /api/profe/*     → tiene que existir la cookie `teacher_session`
 //
 // La sesión de las familias se VALIDA contra la base en cada API
 // (lib/clientAuth.js → requireClientId) y en el shell de la cuenta (que
@@ -32,6 +33,9 @@ const PUBLIC_ACCOUNT_API = [
   '/api/account/auth/reset-password',
 ];
 
+const PUBLIC_TEACHER_PATHS = ['/profe/login', '/profe/clave', '/profe/olvide'];
+const PUBLIC_TEACHER_API = ['/api/profe/auth/login', '/api/profe/auth/set-password', '/api/profe/auth/forgot-password', '/api/profe/auth/logout'];
+
 const matches = (list, pathname) => list.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
 export async function middleware(request) {
@@ -59,9 +63,18 @@ export async function middleware(request) {
       return NextResponse.redirect(loginUrl);
     }
   }
+
+  const isTeacherPage = pathname.startsWith('/profe') && !matches(PUBLIC_TEACHER_PATHS, pathname);
+  const isTeacherApi = pathname.startsWith('/api/profe') && !matches(PUBLIC_TEACHER_API, pathname);
+  if (isTeacherPage || isTeacherApi) {
+    if (!request.cookies.get('teacher_session')?.value) {
+      if (isTeacherApi) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+      return NextResponse.redirect(new URL('/profe/login', request.url));
+    }
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*', '/account/:path*', '/api/account/:path*'],
+  matcher: ['/admin/:path*', '/api/admin/:path*', '/account/:path*', '/api/account/:path*', '/profe/:path*', '/api/profe/:path*'],
 };

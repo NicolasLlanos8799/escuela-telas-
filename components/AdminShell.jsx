@@ -7,6 +7,8 @@ const NAV = [
   ['/admin', 'Resumen', true],
   ['/admin/cuotas', 'Cuotas'],
   ['/admin/alumnas', 'Alumnas'],
+  ['/admin/inscribir', 'Inscribir'],
+  ['/admin/espera', 'Lista de espera'],
   ['/admin/grupos', 'Clases y grupos'],
   ['/admin/configuracion', 'Configuración'],
 ];

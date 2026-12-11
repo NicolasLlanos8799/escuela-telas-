@@ -35,14 +35,32 @@ function Form() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
+  const [notice, setNotice] = useState('');
 
+  const load = () => Promise.all([api('/api/account/catalog'), api('/api/account/students')]).then(([c, st]) => { setCat(c); setStudents(st.students); return st; });
   useEffect(() => {
-    Promise.all([api('/api/account/catalog'), api('/api/account/students')]).then(([c, st]) => {
-      setCat(c);
-      setStudents(st.students);
+    load().then((st) => {
       if (!st.students.some((x) => String(x.id) === String(preselected))) setStudentId(st.students.length === 1 && !preselected ? String(st.students[0].id) : 'new');
     }).catch((e) => setError(e.message));
   }, [preselected]);
+
+  // Lista de espera: ofertas vigentes (lugar reservado) y filas de la alumna elegida
+  const waitFor = (g, status) => cat?.waitlist?.find((w) => w.group_id === g.id && w.status === status && existing && w.student_id === existing.id);
+  async function joinWait(g) {
+    setError(''); setErrors({}); setNotice('');
+    try {
+      const body = existing ? { studentId: existing.id, groupId: g.id } : { student: s, groupId: g.id };
+      const d = await api('/api/account/waitlist', { method: 'POST', json: body });
+      await load();
+      setStudentId(String(d.studentId));
+      setNotice(`Listo: quedaste en la lista de espera (puesto ${d.position}). Te avisamos apenas se libere un lugar.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) { setError(err.message); setErrors(err.fields || {}); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }
+  async function leaveWait(w) {
+    if (!confirm('¿Salir de la lista de espera?')) return;
+    try { await api(`/api/account/waitlist/${w.id}`, { method: 'DELETE' }); await load(); } catch (err) { setError(err.message); }
+  }
 
   const existing = studentId !== 'new' ? students.find((x) => String(x.id) === String(studentId)) : null;
   const today = new Date().toLocaleDateString('en-CA');
@@ -154,6 +172,8 @@ function Form() {
       <div className="page-head"><h1>Inscripción {cat.year}</h1></div>
       <p className="muted">La inscripción se hace una sola vez en el año. Cada alumna queda en un grupo y horario fijo.</p>
       <Alert kind="bad">{error}</Alert>
+      <Alert kind="ok">{notice}</Alert>
+      {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para alumnas actuales. <a href="/account/renovar">Renovar</a></Alert>}
 
       {students.length > 0 && (
         <div className="card">
@@ -231,14 +251,23 @@ function Form() {
               {alreadyIn(p) && <p className="muted small">Ya está inscripta en esta clase.</p>}
               {!alreadyIn(p) && p.groups.map((g) => {
                 const sel = picks[p.id] === g.id;
-                const off = g.full || (!sel && clash(g));
+                const offer = waitFor(g, 'offered');
+                const entry = waitFor(g, 'waiting');
+                const full = g.full && !offer;
+                const off = full || (!sel && clash(g));
                 const outOfAge = (p.min_age != null && age !== null && age < p.min_age) || (p.max_age != null && age !== null && age > p.max_age);
                 return (
                   <label key={g.id} className={`opt${sel ? ' sel' : ''}${off || outOfAge ? ' off' : ''}`}>
                     <input type="radio" name={`p${p.id}`} checked={sel} disabled={off || outOfAge} onChange={() => setPicks({ ...picks, [p.id]: g.id })} onClick={() => sel && setPicks({ ...picks, [p.id]: null })} />
-                    <span className="grow"><strong>{g.label || 'Horario'}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugar${g.left === 1 ? '' : 'es'} disponible${g.left === 1 ? '' : 's'}`} · {formatMoney(g.monthly_fee)} por mes{!g.full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
+                    <span className="grow"><strong>{g.label || 'Horario'}</strong> — {g.schedule}<br /><span className="muted small">{offer ? `¡Tenés un lugar reservado hasta el ${new Date(offer.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}!` : full ? 'Cupo completo' : `${g.left} lugar${g.left === 1 ? '' : 'es'} disponible${g.left === 1 ? '' : 's'}`} · {formatMoney(g.monthly_fee)} por mes{!full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
                   </label>
                 );
+              })}
+              {!alreadyIn(p) && p.groups.filter((g) => g.full && !waitFor(g, 'offered')).map((g) => {
+                const entry = waitFor(g, 'waiting');
+                if (entry) return <div key={`w${g.id}`} className="small" style={{ margin: '.2rem 0 .5rem .2rem' }}>⏳ {g.label || 'Horario'}: en lista de espera, puesto {entry.position}. <button type="button" className="btn btn-ghost btn-sm" onClick={() => leaveWait(entry)}>Salir de la lista</button></div>;
+                if (!cat.waitlistEnabled) return null;
+                return <div key={`w${g.id}`} className="small" style={{ margin: '.2rem 0 .5rem .2rem' }}>{g.label || 'Horario'} está completo. <button type="button" className="btn btn-ghost btn-sm" onClick={() => joinWait(g)}>Anotarme en la lista de espera</button></div>;
               })}
               {!alreadyIn(p) && picks[p.id] && <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.4rem' }} onClick={() => setPicks({ ...picks, [p.id]: null })}>No quiero esta clase</button>}
             </div>

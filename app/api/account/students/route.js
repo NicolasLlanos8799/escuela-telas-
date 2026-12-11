@@ -8,6 +8,7 @@ import { todayIn } from '@/lib/dates';
 import { enrollStudent, EnrollError } from '@/lib/enroll';
 import { validateStudent, ValidationError } from '@/lib/students';
 import { readUpload, saveFile } from '@/lib/files';
+import { insertStudent } from '@/lib/studentOps';
 import { sendEnrollmentEmail } from '@/lib/emails';
 import { notifyOwner } from '@/lib/notify';
 import { sendPushToClient } from '@/lib/clientPush';
@@ -67,21 +68,8 @@ export const POST = withClient(async (request, ctx, client) => {
       const s = validateStudent(payload.student || {}, today);
       if (!payload.student?.accept_terms) throw new ValidationError('Tenés que aceptar las condiciones para inscribirte.', { accept_terms: 'Aceptá las condiciones.' });
       if (settings.require_docs && (!dni || !medical)) throw new ValidationError('Para inscribirte tenés que subir la foto del DNI y el certificado médico.', { files: 'Subí el DNI y el certificado médico.' });
-      try {
-        const { rows } = await tx.query(
-          `INSERT INTO students (client_id, first_name, last_name, dni, birth_date, phone, email, address, health_insurance,
-                                 emergency_name, emergency_phone, medical_notes, guardian_name, guardian_dni, guardian_phone,
-                                 image_consent, terms_accepted_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now()) RETURNING *`,
-          [client.id, s.first_name, s.last_name, s.dni, s.birth_date, s.phone, s.email, s.address, s.health_insurance,
-           s.emergency_name, s.emergency_phone, s.medical_notes, s.guardian_name, s.guardian_dni, s.guardian_phone, s.image_consent]
-        );
-        student = rows[0];
-        isNew = true;
-      } catch (err) {
-        if (err.code === '23505') throw new ValidationError('Ya hay una alumna inscripta con ese DNI. Si es un error, escribinos.', { dni: 'DNI ya registrado.' });
-        throw err;
-      }
+      student = await insertStudent(tx, client.id, s);
+      isNew = true;
     }
 
     // Documentos (en alumnas nuevas, o al sumar clases si faltaban)

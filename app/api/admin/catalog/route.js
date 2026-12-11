@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withAdmin(async () => {
   const settings = await getSettings();
-  const { rows: teachers } = await query('SELECT * FROM teachers ORDER BY active DESC, name');
+  const { rows: teachers } = await query('SELECT id, name, email, active, created_at, (password_hash IS NOT NULL) AS has_access, last_login_at FROM teachers ORDER BY active DESC, name');
   const programs = await loadCatalog({ query }, settings.enrollment_year, { includeInactive: true });
-  return ok({ year: settings.enrollment_year, teachers, programs, components: COMPONENT_LABELS });
+  return ok({ year: settings.enrollment_year, renewalYear: settings.renewal_open ? settings.renewal_year : null, teachers, programs, components: COMPONENT_LABELS });
 });

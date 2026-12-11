@@ -8,6 +8,32 @@ import { DAY_SHORT } from '@/lib/dates';
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 /** Formulario genérico dentro de un modal: `fields` describe cada input. */
+function TeacherAccess({ teacher, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  async function run(action) {
+    if (action === 'revoke' && !confirm('¿Quitarle el acceso al panel?')) return;
+    setBusy(true); setMsg(null);
+    try {
+      const d = await api(`/api/admin/teachers/${teacher.id}/access`, { method: 'POST', json: { action } });
+      setMsg(action === 'invite' ? { kind: 'ok', link: d.link, sent: d.emailSent } : { kind: 'info', text: 'Acceso quitado.' });
+      onChanged();
+    } catch (e) { setMsg({ kind: 'bad', text: e.message }); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card flat" style={{ margin: '.4rem 0 1rem' }}>
+      <strong>Acceso al panel de profes</strong>
+      <p className="muted small" style={{ margin: '.3rem 0' }}>La profe ve sus grupos, sus alumnas y si pagaron la cuota. No ve montos de otras profes ni puede cambiar nada.{teacher.has_access ? ' Ya tiene acceso.' : ''}</p>
+      <div className="row">
+        <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run('invite')}>{teacher.has_access ? 'Mandar enlace nuevo' : 'Darle acceso'}</button>
+        {teacher.has_access && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run('revoke')}>Quitar acceso</button>}
+      </div>
+      {msg?.kind === 'ok' && <p className="small" style={{ marginTop: '.5rem' }}>{msg.sent ? 'Le mandamos el enlace por email. ' : 'No pudimos mandar el email (¿Resend sin configurar?). '}Si hace falta, pasáselo vos: <input readOnly value={msg.link} onFocus={(e) => e.target.select()} style={{ width: '100%' }} /></p>}
+      {msg && msg.kind !== 'ok' && <p className={`small ${msg.kind === 'bad' ? 'err' : ''}`} style={{ marginTop: '.5rem' }}>{msg.text}</p>}
+    </div>
+  );
+}
+
 function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra }) {
   const [v, setV] = useState(() => ({ ...base, ...item }));
   const [apply, setApply] = useState(false);
@@ -32,6 +58,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
   return (
     <Modal title={title} onClose={onClose}>
       <Alert kind="bad">{error}</Alert>
+      {entity === 'teacher' && item?.id && <TeacherAccess teacher={item} onChanged={() => extra.reload?.()} />}
       {fields.map((f) => {
         if (f.type === 'days') {
           return <Field key={f.key} label={f.label}><div className="row">{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: v.days?.includes(d) ? 'var(--plum)' : '#fff', color: v.days?.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={!!v.days?.includes(d)} onChange={(e) => set('days', e.target.checked ? [...(v.days || []), d] : v.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div></Field>;
@@ -117,7 +144,7 @@ export default function Grupos() {
       <div className="card">
         <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div>
         <div className="row" style={{ marginTop: '.7rem' }}>
-          {cat.teachers.map((t) => <button key={t.id} className={`chip${t.active ? '' : ''}`} style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}</button>)}
+          {cat.teachers.map((t) => <button key={t.id} className={`chip${t.active ? '' : ''}`} style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' 🔑' : ''}</button>)}
           {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
         </div>
       </div>
@@ -168,7 +195,7 @@ export default function Grupos() {
         </div>
       ))}
 
-      {m && <EditModal key={`${m.entity}-${m.item?.id || 'new'}`} title={`${m.item?.id ? 'Editar' : 'Nuevo'} ${titles[m.entity].toLowerCase()}`} entity={m.entity} item={m.item} base={m.base} fields={fieldsFor} extra={{ components: cat.components }} onClose={() => setModal(null)} onSaved={saved} />}
+      {m && <EditModal key={`${m.entity}-${m.item?.id || 'new'}`} title={`${m.item?.id ? 'Editar' : 'Nuevo'} ${titles[m.entity].toLowerCase()}`} entity={m.entity} item={m.item} base={m.base} fields={fieldsFor} extra={{ components: cat.components, reload: load }} onClose={() => setModal(null)} onSaved={saved} />}
       {toastEl}
     </>
   );

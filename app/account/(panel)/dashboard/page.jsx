@@ -12,11 +12,16 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    Promise.all([api('/api/account/students'), api('/api/account/fees')]).then(([s, f]) => setData({ students: s.students, fees: f })).catch(() => setData({ students: [], fees: { fees: [] }, error: true }));
+    Promise.all([api('/api/account/students'), api('/api/account/fees'), api('/api/account/waitlist'), api('/api/account/renewals')])
+      .then(([s, f, w, r]) => setData({ students: s.students, fees: f, waitlist: w.entries, renewal: r }))
+      .catch(() => setData({ students: [], fees: { fees: [] }, waitlist: [], renewal: null, error: true }));
   }, []);
   if (!data) return <Spinner />;
 
-  const { students, fees } = data;
+  const { students, fees, waitlist = [], renewal } = data;
+  const offers = waitlist.filter((w) => w.status === 'offered');
+  const waiting = waitlist.filter((w) => w.status === 'waiting');
+  const toRenew = renewal?.open ? renewal.items.filter((i) => !i.renewed) : [];
   const payable = fees.fees.filter((f) => f.payable);
   const totalDue = payable.reduce((s, f) => s + f.total, 0);
   const late = payable.filter((f) => f.overdue);
@@ -29,12 +34,21 @@ export default function Dashboard() {
       <div className="page-head"><h1>Hola, {first} 👋</h1></div>
       <PushPrompt endpoint="/api/account/push/subscribe" text="Te avisamos cuando vence la cuota y cuando se confirma un pago." />
 
+      {offers.map((w) => <Alert key={w.id} kind="ok"><strong>¡Se liberó un lugar!</strong> Te reservamos {w.label} ({w.schedule}) para {w.first_name} hasta el {new Date(w.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}. <a href="/account/inscripcion">Inscribir ahora</a></Alert>)}
+      {toRenew.length > 0 && <Alert kind="info"><strong>Renovación {renewal.year} abierta:</strong> tenés {toRenew.length} inscripci{toRenew.length > 1 ? 'ones' : 'ón'} para renovar. <a href="/account/renovar">Renovar ahora</a></Alert>}
       {late.length > 0 && <Alert kind="bad"><strong>Tenés {late.length} cuota{late.length > 1 ? 's' : ''} vencida{late.length > 1 ? 's' : ''}.</strong> Ya se aplica el recargo; podés abonar igual desde <a href="/account/cuotas">Mis cuotas</a>.</Alert>}
       {lastDay.length > 0 && <Alert kind="warn"><strong>⏰ Hoy es el último día para pagar sin recargo.</strong> <a href="/account/cuotas">Pagar ahora</a></Alert>}
       {payable.length > 0 && late.length === 0 && lastDay.length === 0 && (
         <Alert kind="info">Tenés {payable.length} cuota{payable.length > 1 ? 's' : ''} para abonar ({formatMoney(totalDue)}). Vence el {formatDateAR(payable[0].due_date)}. <a href="/account/cuotas">Ver cuotas</a></Alert>
       )}
       {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
+
+      {waiting.length > 0 && (
+        <div className="card" style={{ marginTop: '1rem' }}>
+          <h2>Lista de espera</h2>
+          {waiting.map((w) => <div key={w.id} className="muted small">{w.first_name}: {w.label} ({w.schedule}) — puesto {w.position}</div>)}
+        </div>
+      )}
 
       <div className="card" style={{ marginTop: '1rem' }}>
         <h2>Mis alumnas</h2>

@@ -4,6 +4,43 @@ import { Alert, Field, Spinner, useToast } from '@/components/ui';
 import PushPrompt from '@/components/PushPrompt';
 import { api } from '@/lib/clientApi';
 
+function Renewal({ toast }) {
+  const [r, setR] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => api('/api/admin/renewals').then((d) => setR(d.renewal));
+  useEffect(() => { load(); }, []);
+  if (!r) return null;
+  async function act(action, confirmText) {
+    if (confirmText && !confirm(confirmText)) return;
+    setBusy(true);
+    try {
+      const d = await api('/api/admin/renewals', { method: 'POST', json: { action } });
+      setR(d.renewal);
+      toast(action === 'close' ? `Listo: la inscripción general pasó a ${d.year}.` : `Listo. Avisamos a ${d.notified} familia${d.notified === 1 ? '' : 's'}.`);
+    } catch (err) { toast(err.message, 'bad'); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card" style={{ marginTop: '1rem' }}>
+      <h2>Renovación anual</h2>
+      {!r.open ? (
+        <>
+          <p className="muted">Cuando se acerca fin de año, abrí la renovación: las alumnas actuales aseguran su lugar de {r.year + 1} con un click, en el mismo grupo, antes de que se abra la inscripción para todas.</p>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act('open', `¿Abrir la renovación ${r.year + 1} y avisar a las familias?`)}>Abrir renovación {r.year + 1}</button>
+        </>
+      ) : (
+        <>
+          <p><strong>Renovación {r.renewalYear} abierta:</strong> {r.renewed} de {r.total} inscripciones renovadas.</p>
+          {r.pending.length > 0 && <details><summary className="small">Faltan {r.pending.length}</summary><ul className="small">{r.pending.map((p) => <li key={p.id}>{p.student} — {p.label}</li>)}</ul></details>}
+          <div className="row" style={{ marginTop: '.7rem' }}>
+            <button type="button" className="btn btn-ghost" disabled={busy || r.pending.length === 0} onClick={() => act('remind')}>Recordarles a las que faltan</button>
+            <button type="button" className="btn btn-dark" disabled={busy} onClick={() => act('close', `¿Cerrar la renovación y abrir la inscripción general ${r.renewalYear}? Los lugares de quienes no renovaron quedan libres. La lista de espera se reinicia.`)}>Cerrar y abrir inscripción {r.renewalYear}</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export default function Configuracion() {
@@ -69,7 +106,9 @@ export default function Configuracion() {
             <Field label="Año vigente"><input type="number" value={s.enrollment_year} onChange={set('enrollment_year')} /></Field>
           </div>
           <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.enrollment_open} onChange={set('enrollment_open')} /><span>Inscripciones abiertas</span></label>
-          <label className="check"><input type="checkbox" checked={s.require_docs} onChange={set('require_docs')} /><span>Exigir DNI y certificado médico para poder inscribirse</span></label>
+          <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.require_docs} onChange={set('require_docs')} /><span>Exigir DNI y certificado médico para poder inscribirse</span></label>
+          <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.waitlist_enabled} onChange={set('waitlist_enabled')} /><span>Lista de espera en grupos completos</span></label>
+          <Field label="Horas que se reserva un lugar liberado" hint="Cuando se libera un lugar se le ofrece a la primera de la fila; si no se inscribe en este plazo, pasa a la siguiente."><input type="number" min="1" max="720" value={s.waitlist_hold_hours} onChange={set('waitlist_hold_hours')} /></Field>
         </div>
 
         <div className="card">
@@ -95,6 +134,8 @@ export default function Configuracion() {
 
         <div className="total-bar"><div className="container row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-dark" disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button></div></div>
       </form>
+
+      <Renewal toast={toast} />
 
       <form className="card" onSubmit={changePw} style={{ marginTop: '1rem' }}>
         <h2>Contraseña del panel</h2>
