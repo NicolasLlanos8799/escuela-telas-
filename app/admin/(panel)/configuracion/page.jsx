@@ -118,6 +118,7 @@ export default function Configuracion() {
             <Field label="Subtítulo (opcional)"><input type="text" value={s.business_subtitle || ''} onChange={set('business_subtitle')} /></Field>
             <Field label="Teléfono / WhatsApp"><input type="text" value={s.phone || ''} onChange={set('phone')} /></Field>
             <Field label="Dirección"><input type="text" value={s.address || ''} onChange={set('address')} /></Field>
+            <Field label="Instagram" hint="Solo el usuario, sin @ (por ejemplo: ifa.acrobacias)."><input type="text" value={s.instagram || ''} onChange={set('instagram')} /></Field>
           </div>
           <Field label="Email de la escuela" hint="Recibe los avisos de inscripciones, bajas y pagos, y sirve para recuperar la contraseña del panel."><input type="email" value={s.notify_owner_email || ''} onChange={set('notify_owner_email')} /></Field>
           <label className="check"><input type="checkbox" checked={s.notify_owner_email_enabled} onChange={set('notify_owner_email_enabled')} /><span>Recibir avisos por email</span></label>

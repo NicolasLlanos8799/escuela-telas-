@@ -288,3 +288,20 @@ table.t tr.clickable { cursor: pointer; } table.t tr.clickable:hover td { backgr
 .pay-card .lbl { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; font-weight: 700; }
 .pay-card.late { background: linear-gradient(135deg, #8e1d2e, #c0283d); }
 .pay-card .btn-primary { margin-top: .7rem; }
+
+/* ---- Web pública ---- */
+.nav-link { color: #fff; opacity: .85; text-decoration: none; font-size: .9rem; padding: .3rem .5rem; }
+.nav-link:hover { opacity: 1; }
+.hero .hero-sec { color: #fff; border-color: rgba(255,255,255,.45); margin-top: .6rem; }
+.group-right { margin-left: auto; }
+.price { color: var(--plum-2); white-space: nowrap; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .85rem 1rem; margin-bottom: .6rem; }
+.faq summary { cursor: pointer; font-weight: 700; color: var(--plum); }
+.faq details[open] summary { margin-bottom: .5rem; }
+.faq p { margin: 0; color: var(--muted); }
+.contact .row { gap: .6rem; }
+.site-footer a { color: inherit; }
+.legal { max-width: 720px; padding-top: 2rem; padding-bottom: 2rem; }
+.legal h2 { margin-top: 1.6rem; font-size: 1.15rem; }
+.legal p, .legal li { line-height: 1.6; }
+@media (max-width: 640px) { .site-header nav .nav-link { display: none; } .group-right { margin-left: 0; } }

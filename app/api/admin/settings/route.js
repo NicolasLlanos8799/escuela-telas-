@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const trimmed = (max) => (v) => String(v ?? '').trim().slice(0, max) || null;
 const FIELDS = {
   business_name: (v) => { const s = String(v ?? '').trim().slice(0, 150); if (!s) throw new Error('El nombre no puede quedar vacío.'); return s; },
-  business_subtitle: trimmed(150), phone: trimmed(50), address: trimmed(255), notify_owner_email: trimmed(150),
+  business_subtitle: trimmed(150), phone: trimmed(50), instagram: (v) => String(v ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '').slice(0, 100) || null, address: trimmed(255), notify_owner_email: trimmed(150),
   notify_owner_email_enabled: (v) => v === true, enrollment_open: (v) => v === true, notify_fee_open: (v) => v === true,
   require_docs: (v) => v === true,
   enrollment_year: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 2020 || n > 2100) throw new Error('Año inválido.'); return n; },
