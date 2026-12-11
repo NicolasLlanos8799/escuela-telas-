@@ -23,7 +23,9 @@ function FilePick({ label, hint, file, onFile, error }) {
 }
 
 function Form() {
-  const preselected = useSearchParams().get('alumna');
+  const sp = useSearchParams();
+  const preselected = sp.get('alumna');
+  const para = sp.get('para');
   const [cat, setCat] = useState(null);
   const [students, setStudents] = useState([]);
   const user = useUser();
@@ -47,6 +49,10 @@ function Form() {
       if (!st.students.some((x) => String(x.id) === String(preselected))) setStudentId(st.students.length === 1 && !preselected ? String(st.students[0].id) : 'new');
     }).catch((e) => setError(e.message));
   }, [preselected]);
+
+  useEffect(() => {
+    if (user && cat && (para === 'me' || para === 'other') && studentId === 'new' && !forWho) chooseWho(para);
+  }, [user, cat, para]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lista de espera: ofertas vigentes (lugar reservado) y filas de la alumna elegida
   const waitFor = (g, status) => cat?.waitlist?.find((w) => w.group_id === g.id && w.status === status && existing && w.student_id === existing.id);
@@ -186,7 +192,7 @@ function Form() {
       <p className="muted">La inscripción se hace una sola vez en el año. Cada inscripción queda en un grupo y horario fijo.</p>
       <Alert kind="bad">{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
-      {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para alumnas actuales. <a href="/account/renovar">Renovar</a></Alert>}
+      {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para quienes ya cursan. <a href="/account/renovar">Renovar</a></Alert>}
 
       {students.length > 0 && (
         <div className="card">
@@ -227,7 +233,7 @@ function Form() {
             <div className="card">
               <fieldset>
                 <legend>Madre, padre o tutor</legend>
-                <p className="muted small">Como la alumna es menor de edad ({age} años), necesitamos los datos de un responsable.</p>
+                <p className="muted small">Como la persona es menor de edad ({age} años), necesitamos los datos de un responsable.</p>
                 <div className="grid2">
                   <Field label="Nombre y apellido" error={errors.guardian_name}><input type="text" value={s.guardian_name} onChange={set('guardian_name')} /></Field>
                   <Field label="DNI" error={errors.guardian_dni}><input type="text" inputMode="numeric" value={s.guardian_dni} onChange={set('guardian_dni')} /></Field>
@@ -253,7 +259,7 @@ function Form() {
           <div className="card">
             <fieldset>
               <legend>Documentación</legend>
-              <p className="muted small">Son datos sensibles: sólo los ve la escuela. Fotos o PDF de hasta 2 MB (las fotos se reducen solas).{cat.requireDocs ? ' Son obligatorios para inscribirte.' : ' Si no los tenés a mano podés subirlos después desde “Mis alumnas”, pero el lugar se confirma con la documentación completa.'}</p>
+              <p className="muted small">Son datos sensibles: sólo los ve la escuela. Fotos o PDF de hasta 2 MB (las fotos se reducen solas).{cat.requireDocs ? ' Son obligatorios para inscribirte.' : ' Si no los tenés a mano podés subirlos después desde “Mis inscripciones”, pero el lugar se confirma con la documentación completa.'}</p>
               <FilePick label="Foto del DNI (frente y dorso)" hint="Si son dos fotos, juntalas en un PDF o sacá una sola con ambos lados." file={dni} onFile={setDni} error={errors.files} />
               <FilePick label="Certificado médico (apto para actividad física)" file={cert} onFile={setCert} />
             </fieldset>
@@ -340,9 +346,9 @@ function Form() {
 
       {!existing && (
         <div className="card">
-          <label className="check" style={{ marginBottom: '.7rem' }}><input type="checkbox" checked={s.image_consent} onChange={set('image_consent')} /><span>Autorizo el uso de fotos y videos de la alumna en las redes de la escuela. (opcional)</span></label>
+          <label className="check" style={{ marginBottom: '.7rem' }}><input type="checkbox" checked={s.image_consent} onChange={set('image_consent')} /><span>Autorizo el uso de fotos y videos de la persona inscripta en las redes de la escuela. (opcional)</span></label>
           <label className="check"><input type="checkbox" checked={s.accept_terms} onChange={set('accept_terms')} />
-            <span>Declaro que los datos son verdaderos y que la alumna está apta para realizar actividad física. Entiendo que la cuota se abona del 1 al {cat.feeDueDay} de cada mes y que pasada esa fecha se aplica un recargo.</span></label>
+            <span>Declaro que los datos son verdaderos y que la persona inscripta está apta para realizar actividad física. Entiendo que la cuota se abona del 1 al {cat.feeDueDay} de cada mes y que pasada esa fecha se aplica un recargo.</span></label>
           {errors.accept_terms && <p className="err small" style={{ color: 'var(--bad)' }}>{errors.accept_terms}</p>}
         </div>
       )}

@@ -46,7 +46,7 @@ export default function Dashboard() {
           <a className="btn btn-primary" href="/account/cuotas">Ver y pagar</a>
         </div>
       )}
-      {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
+      {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
 
       {waiting.length > 0 && (
         <div className="card" style={{ marginTop: '1rem' }}>
@@ -58,7 +58,13 @@ export default function Dashboard() {
       <div className="card" style={{ marginTop: '1rem' }}>
         <h2>Mis inscripciones</h2>
         {students.length === 0 ? (
-          <><p className="muted">Todavía no inscribiste a nadie.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribir a una alumna</a></>
+          <>
+            <p className="muted">Todavía no hay inscripciones. ¿Quién va a cursar?</p>
+            <div className="stack" style={{ display: 'grid', gap: '.6rem' }}>
+              <a className="btn btn-primary btn-block" href="/account/inscripcion?para=me">Quiero inscribirme yo</a>
+              <a className="btn btn-ghost btn-block" href="/account/inscripcion?para=other">Voy a inscribir a otra persona</a>
+            </div>
+          </>
         ) : (
           <>
             {students.map((s) => (
@@ -70,8 +76,9 @@ export default function Dashboard() {
               </div>
             ))}
             <div className="row" style={{ marginTop: '1rem' }}>
-              <a className="btn btn-primary btn-sm" href="/account/inscripcion">Inscribir otra clase o alumna</a>
-              <a className="btn btn-ghost btn-sm" href="/account/alumnas">Ver detalle</a>
+              <a className="btn btn-primary btn-sm" href="/account/inscripcion">Sumar una clase</a>
+              <a className="btn btn-ghost btn-sm" href="/account/inscripcion?para=other">Inscribir a otra persona</a>
+              <a className="btn btn-ghost btn-sm" href="/account/alumnas">Ver mis inscripciones</a>
             </div>
           </>
         )}

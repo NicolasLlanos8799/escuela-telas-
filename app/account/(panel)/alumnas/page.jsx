@@ -59,7 +59,7 @@ export default function Alumnas() {
         <h1>Mis inscripciones</h1>
         <a className="btn btn-primary" href="/account/inscripcion">+ Inscribir</a>
       </div>
-      {students.length === 0 && <div className="card"><p className="muted">Todavía no hay alumnas inscriptas.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribir a una alumna</a></div>}
+      {students.length === 0 && <div className="card"><p className="muted">Todavía no hay inscripciones.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribirme</a></div>}
 
       {students.map((s) => (
         <div className="card" key={s.id}>

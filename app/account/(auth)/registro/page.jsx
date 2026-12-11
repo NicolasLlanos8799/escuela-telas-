@@ -33,7 +33,7 @@ function Form() {
     );
   }
   return (
-    <AuthCard title="Crear cuenta" subtitle="Es la cuenta de la mamá, papá o tutor (o de la alumna, si es mayor). Desde acá se inscribe y se pagan las cuotas." footer={<>¿Ya tenés cuenta? <a href="/account/login">Ingresá</a></>}>
+    <AuthCard title="Crear cuenta" subtitle="Es tu cuenta personal: desde acá te inscribís (o inscribís a otra persona a tu cargo) y se pagan las cuotas." footer={<>¿Ya tenés cuenta? <a href="/account/login">Ingresá</a></>}>
       <GoogleButton next={next && next.startsWith('/account/') ? next : ''} label="Registrarme con Google" />
       <form onSubmit={submit} noValidate>
         <Alert kind="bad">{error}</Alert>

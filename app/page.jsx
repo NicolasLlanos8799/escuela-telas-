@@ -45,10 +45,10 @@ export default async function Home() {
         <section className="section" id="como">
           <h2>Cómo funciona</h2>
           <ol className="steps">
-            <li><strong>Creá tu cuenta</strong><br /><span className="muted small">Con tu email. Una sola cuenta sirve para inscribir a todas tus alumnas.</span></li>
-            <li><strong>Completá la inscripción</strong><br /><span className="muted small">Datos de la alumna, foto del DNI y certificado médico. Elegís el grupo y el horario.</span></li>
+            <li><strong>Creá tu cuenta</strong><br /><span className="muted small">Con tu email. Una sola cuenta sirve para inscribirte vos o inscribir a otra persona a tu cargo.</span></li>
+            <li><strong>Completá la inscripción</strong><br /><span className="muted small">Tus datos (o los de la persona que cursa), foto del DNI y certificado médico. Elegís el grupo y el horario.</span></li>
             <li><strong>Pagá tu cuota del 1 al {settings.fee_due_day}</strong><br /><span className="muted small">Por transferencia, subiendo el comprobante. Te avisamos antes de que venza.</span></li>
-            <li><strong>¿No seguís? Date de baja</strong><br /><span className="muted small">Desde tu cuenta, cuando quieras. El lugar queda libre para otra alumna.</span></li>
+            <li><strong>¿No seguís? Date de baja</strong><br /><span className="muted small">Desde tu cuenta, cuando quieras. El lugar queda libre para otra persona.</span></li>
           </ol>
         </section>
 
