@@ -22,6 +22,7 @@ const waLink = (phone) => {
   if (!d.startsWith('54')) d = '54' + d.replace(/^0/, '');
   return `https://wa.me/${d}`;
 };
+const dm = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const price = (n) => (Number(n) > 0 ? formatMoney(n) + ' / mes' : null);
 
 const PEOPLE = (n) => (n === 1 ? '1 lugar' : `${n} lugares`);
@@ -74,6 +75,7 @@ export default async function Home() {
                 <h3>{p.kind === 'competencia' ? 'Competencia' : `Clase de ${p.name}`}</h3>
                 <span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span>
               </div>
+              {p.starts_on && <p className="small"><span className="badge info">Temporada</span> Del {dm(p.starts_on)} al {dm(p.ends_on || p.starts_on)}{Number(p.enrollment_fee) > 0 && <> · <strong>Inscripción {formatMoney(p.enrollment_fee)}</strong> (pago único, se suma a la primera cuota)</>}</p>}
               {p.description && <p className="muted small">{p.description}</p>}
               {p.kind === 'competencia' && p.plans.length > 0 && (
                 <p className="small"><strong>Planes:</strong> {p.plans.map((pl) => pl.name + (price(pl.monthly_fee) ? ` (${formatMoney(pl.monthly_fee)})` : '')).join(', ')} — elegís el que mejor se adapte a tu entrenamiento.</p>

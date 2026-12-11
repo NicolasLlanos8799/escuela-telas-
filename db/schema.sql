@@ -374,3 +374,10 @@ CREATE INDEX IF NOT EXISTS idx_waitlist_student ON waitlist(student_id);
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS instagram VARCHAR(100);
 -- Porcentaje de las cuotas cobradas que le corresponde a cada profe (liquidación mensual)
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS commission_percent NUMERIC(5,2) CHECK (commission_percent BETWEEN 0 AND 100);
+
+-- Cursos de temporada (ej. verano): fechas y pago único de inscripción
+ALTER TABLE programs    ADD COLUMN IF NOT EXISTS starts_on DATE;
+ALTER TABLE programs    ADD COLUMN IF NOT EXISTS ends_on   DATE;
+ALTER TABLE programs    ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (enrollment_fee >= 0);
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE fees        ADD COLUMN IF NOT EXISTS inscription_amount NUMERIC(10,2) NOT NULL DEFAULT 0;

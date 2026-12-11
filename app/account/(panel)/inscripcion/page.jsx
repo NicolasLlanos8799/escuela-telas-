@@ -107,6 +107,12 @@ function Form() {
     return t;
   }, [cat, picks, planPick]);
 
+  const oneOff = useMemo(() => {
+    if (!cat) return 0;
+    const ids = new Set([...Object.values(picks).filter(Boolean), ...Object.values(planPick).flatMap((pp) => pp.groupIds)]);
+    return cat.programs.filter((p) => p.groups.some((g) => ids.has(g.id))).reduce((n, p) => n + Number(p.enrollment_fee || 0), 0);
+  }, [cat, picks, planPick]);
+
   function chooseWho(w) {
     setForWho(w);
     const parts = String(user?.name || '').trim().split(/\s+/);
@@ -288,6 +294,7 @@ function Form() {
           {cat.programs.filter((p) => p.kind === 'regular').map((p) => (
             <div key={p.id} style={{ marginBottom: '1.1rem' }}>
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
+              {p.starts_on && <p className="small" style={{ margin: '.2rem 0' }}>Del {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción de ${formatMoney(p.enrollment_fee)}, pago único (se suma a la primera cuota)` : ''}</p>}
               {alreadyIn(p) && <p className="muted small">Ya tiene lugar en esta clase.</p>}
               {!alreadyIn(p) && p.groups.map((g) => {
                 const sel = picks[p.id] === g.id;
@@ -370,7 +377,7 @@ function Form() {
 
       {ready && <div className="total-bar">
         <div className="container row between">
-          <div><span className="muted small">Total por mes</span><div className="fee-amount">{formatMoney(total)}</div></div>
+          <div><span className="muted small">Total por mes</span><div className="fee-amount">{formatMoney(total)}</div>{oneOff > 0 && <div className="muted small">+ {formatMoney(oneOff)} de inscripción (una vez)</div>}</div>
           <button className="btn btn-primary" disabled={busy || chosen.length === 0 && Object.keys(planPick).length === 0}>{busy ? 'Enviando…' : 'Confirmar inscripción'}</button>
         </div>
       </div>}

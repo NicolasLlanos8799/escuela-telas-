@@ -25,7 +25,7 @@ export const GET = withTeacher(async (request, ctx, teacher) => {
     `SELECT eg.group_id, e.id AS enrollment_id, e.status, s.id AS student_id, s.first_name, s.last_name, s.birth_date,
             s.phone, s.emergency_name, s.emergency_phone, s.guardian_name, s.guardian_phone, s.medical_notes
        FROM enrollment_groups eg
-       JOIN enrollments e ON e.id = eg.enrollment_id AND e.status IN ('active', 'pending') AND e.year = $2
+       JOIN enrollments e ON e.id = eg.enrollment_id AND e.status IN ('active', 'pending') AND (e.year = $2 OR EXISTS (SELECT 1 FROM class_groups cg JOIN programs cp ON cp.id = cg.program_id WHERE cg.id = eg.group_id AND cp.starts_on IS NOT NULL))
        JOIN students s ON s.id = e.student_id
       WHERE eg.group_id = ANY($1::int[])
       ORDER BY s.last_name, s.first_name`,

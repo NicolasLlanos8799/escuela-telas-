@@ -28,7 +28,7 @@ export const GET = withAdmin(async () => {
   const { rows: occupancy } = await query(
     `SELECT g.id, p.name AS program_name, g.label, g.capacity, COALESCE(t.name, '') AS teacher_name,
             (SELECT COUNT(*)::int FROM enrollment_groups eg JOIN enrollments e ON e.id = eg.enrollment_id
-              WHERE eg.group_id = g.id AND e.status IN ('pending','active') AND e.year = $1) AS taken
+              WHERE eg.group_id = g.id AND e.status IN ('pending','active') AND (e.year = $1 OR p.starts_on IS NOT NULL)) AS taken
        FROM class_groups g JOIN programs p ON p.id = g.program_id LEFT JOIN teachers t ON t.id = p.teacher_id
       WHERE g.active AND p.active ORDER BY p.sort_order, p.id, g.sort_order, g.start_time`,
     [settings.enrollment_year]

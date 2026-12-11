@@ -1,6 +1,7 @@
 // GET /api/admin/payroll?period=YYYY-MM → liquidación del mes por profe y grupo:
 // cuántas cuotas están pagas, cuánto se cobró y qué le corresponde a cada profe
-// según su porcentaje. La base es el valor de la cuota (sin recargos por mora).
+// según su porcentaje. La base es el valor de la cuota (sin recargos por mora
+// y sin el pago único de inscripción, que queda para la escuela).
 import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn, periodOf } from '@/lib/dates';
@@ -15,7 +16,7 @@ export const GET = withAdmin(async (request) => {
 
   // Una fila por cuota; el grupo sale de la inscripción (la competencia se agrupa por plan).
   const { rows } = await query(
-    `SELECT f.id, f.status, f.amount, f.teacher_id,
+    `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.teacher_id,
             COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent,
             e.kind, p.id AS program_id, p.name AS program_name,
             g.id AS group_id, g.label AS group_label, g.component
