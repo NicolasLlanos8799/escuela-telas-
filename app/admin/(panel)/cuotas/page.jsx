@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Alert, Badge, Field, Modal, Spinner, StatusBadge, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Spinner, StatusBadge, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel } from '@/lib/dates';
@@ -87,6 +87,7 @@ function Cuotas() {
   const [teachers, setTeachers] = useState([]);
   const [modal, setModal] = useState(null);
   const [toastEl, toast] = useToast();
+  const [confirmEl, confirm] = useConfirm();
 
   const load = useCallback(() => {
     const q = new URLSearchParams();
@@ -111,16 +112,13 @@ function Cuotas() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Cuotas</h1>
-        <div className="row">
+      <PageHead title="Cuotas" sub="Cobros por mes, profe y estado">
           <a className="btn btn-ghost btn-sm" href={exportUrl}>Exportar CSV</a>
           <button className="btn btn-ghost btn-sm" onClick={async () => { const d = await api('/api/admin/fees', { method: 'POST' }); toast(d.created ? `Se generaron ${d.created} cuotas.` : 'Las cuotas del mes ya estaban generadas.'); load(); }}>Generar cuotas del mes</button>
-        </div>
-      </div>
+      </PageHead>
 
       <div className="filters">
-        <Field label="Mes"><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} /></Field>
+        <Field label="Mes"><MonthPicker value={period} onChange={setPeriod} /></Field>
         <Field label="Profe">
           <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
             <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
@@ -139,38 +137,38 @@ function Cuotas() {
       <div className="chips">{CHIPS.map(([v, l]) => <button key={v} className={`chip${status === v ? ' on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
 
       {data.byTeacher.length > 1 && !teacher && (
-        <div className="table-wrap" style={{ marginBottom: '1rem' }}>
-          <table className="t">
+        <div className="table-wrap cards" style={{ marginBottom: '1rem' }}>
+          <table className="t cards">
             <thead><tr><th>Profe</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th><th className="num">Vencidas</th></tr></thead>
             <tbody>{data.byTeacher.map((x) => (
               <tr key={x.teacherId ?? 'none'} className="clickable" onClick={() => setTeacher(String(x.teacherId ?? 'none'))}>
-                <td><strong>{x.teacher}</strong></td><td className="num">{formatMoney(x.paidAmount)}</td>
-                <td className="num">{formatMoney(x.pendingAmount + x.reviewAmount + x.overdueAmount)}</td><td className="num">{x.overdue}</td>
+                <td data-l="Profe"><strong>{x.teacher}</strong></td><td className="num" data-l="Cobrado">{formatMoney(x.paidAmount)}</td>
+                <td className="num" data-l="Falta cobrar">{formatMoney(x.pendingAmount + x.reviewAmount + x.overdueAmount)}</td><td className="num" data-l="Vencidas">{x.overdue}</td>
               </tr>))}</tbody>
           </table>
         </div>
       )}
 
-      <div className="table-wrap">
-        <table className="t">
+      <div className="table-wrap cards">
+        <table className="t cards">
           <thead><tr><th>Alumna</th><th>Clase / Profe</th><th>Vence</th><th className="num">Importe</th><th>Estado</th><th></th></tr></thead>
           <tbody>
-            {data.fees.length === 0 && <tr><td colSpan={6} className="muted">No hay cuotas con esos filtros.</td></tr>}
+            {data.fees.length === 0 && <tr><td colSpan={6}><Empty title="No hay cuotas con esos filtros">Probá con otro mes o quitá algún filtro. Las cuotas se generan solas el día 1.</Empty></td></tr>}
             {data.fees.map((f) => (
               <tr key={f.id}>
-                <td><strong>{f.student_name}</strong><div className="muted small">{f.client_name}{f.client_phone ? ` · ${f.client_phone}` : ''}</div></td>
-                <td>{f.description}<div className="muted small">{f.teacher_name}</div></td>
-                <td>{formatDateAR(f.due_date)}</td>
-                <td className="num"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
-                <td><StatusBadge status={f.display_status} />{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
-                <td>
+                <td data-l="Alumna"><strong>{f.student_name}</strong><div className="muted small">{f.client_name}{f.client_phone ? ` · ${f.client_phone}` : ''}</div></td>
+                <td data-l="Clase / Profe">{f.description}<div className="muted small">{f.teacher_name}</div></td>
+                <td data-l="Vence">{formatDateAR(f.due_date)}</td>
+                <td className="num" data-l="Importe"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
+                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
+                <td className="act">
                   <div className="row" style={{ justifyContent: 'flex-end' }}>
                     {f.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}
                     {f.status === 'review' && <><button className="btn btn-ok btn-sm" onClick={act(f, { action: 'paid', method: 'transferencia' }, 'Transferencia aprobada.')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={() => setModal({ type: 'reject', fee: f })}>Rechazar</button></>}
                     {f.status === 'pending' && <button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Registrar pago</button>}
                     {['pending', 'review'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ type: 'edit', fee: f })}>Editar</button>}
-                    {f.status === 'pending' && <button className="btn btn-ghost btn-sm" onClick={() => confirm(`¿Condonar la cuota de ${f.student_name}?`) && act(f, { action: 'waive' }, 'Cuota condonada.')()}>Condonar</button>}
-                    {['paid', 'waived'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={() => confirm('¿Reabrir esta cuota como pendiente?') && act(f, { action: 'reopen' }, 'Cuota reabierta.')()}>Reabrir</button>}
+                    {f.status === 'pending' && <button className="btn btn-ghost btn-sm" onClick={async () => (await confirm({ title: 'Condonar cuota', text: `¿Condonar la cuota de ${f.student_name}? Queda sin cobrar y sin recargo.`, okLabel: 'Condonar' })) && act(f, { action: 'waive' }, 'Cuota condonada.')()}>Condonar</button>}
+                    {['paid', 'waived'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={async () => (await confirm({ title: 'Reabrir cuota', text: 'La cuota vuelve a quedar pendiente y se pierde el registro de pago.', okLabel: 'Reabrir' })) && act(f, { action: 'reopen' }, 'Cuota reabierta.')()}>Reabrir</button>}
                   </div>
                 </td>
               </tr>
@@ -182,6 +180,7 @@ function Cuotas() {
       {modal?.type === 'pay' && <PayModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
       {modal?.type === 'edit' && <EditModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
       {modal?.type === 'reject' && <RejectModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
+      {confirmEl}
       {toastEl}
     </>
   );

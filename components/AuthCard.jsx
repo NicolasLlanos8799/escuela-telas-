@@ -10,7 +10,7 @@ export default function AuthCard({ title, subtitle, children, footer }) {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <a href="/" className="auth-brand">{name}</a>
+        <a href="/" className="auth-brand"><img className="logo lg" src="/logo.png" alt="" />{name}</a>
         <div className="card">
           <h1 style={{ fontSize: '1.4rem' }}>{title}</h1>
           {subtitle && <p className="muted">{subtitle}</p>}

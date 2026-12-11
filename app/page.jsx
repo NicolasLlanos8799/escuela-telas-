@@ -24,7 +24,7 @@ export default async function Home() {
     <>
       <header className="site-header">
         <div className="container">
-          <a href="/" className="brand">{settings.business_name}{settings.business_subtitle && <small>{settings.business_subtitle}</small>}</a>
+          <a href="/" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{settings.business_name}</span>{settings.business_subtitle && <small>{settings.business_subtitle}</small>}</span></a>
           <nav className="row">
             <a className="btn btn-ghost btn-sm" href="/account/login">Ingresar</a>
           </nav>

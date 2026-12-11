@@ -65,3 +65,66 @@ export function StatusBadge({ status }) {
   const [kind, label] = map[status] || ['', status];
   return <Badge kind={kind}>{label}</Badge>;
 }
+
+/**
+ * Diálogo de confirmación propio (reemplaza confirm()/prompt() del navegador).
+ *   const [confirmEl, confirm] = useConfirm();
+ *   if (!(await confirm({ title, text, okLabel, danger, reason: { label, required } }))) return;
+ * Con `reason` pide un texto y devuelve el string (o false si cancela).
+ */
+export function useConfirm() {
+  const [st, setSt] = useState(null);
+  const [reason, setReason] = useState('');
+  const confirm = useCallback((opts) => new Promise((resolve) => { setReason(''); setSt({ ...opts, resolve }); }), []);
+  const close = (v) => { st.resolve(v); setSt(null); };
+  const el = st ? (
+    <Modal title={st.title || 'Confirmar'} onClose={() => close(false)}>
+      {st.text && <p style={{ marginTop: 0 }}>{st.text}</p>}
+      {st.reason && (
+        <Field label={st.reason.label || 'Motivo'}>
+          <textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={st.reason.placeholder || ''} />
+        </Field>
+      )}
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button className="btn btn-ghost" onClick={() => close(false)}>{st.cancelLabel || 'Cancelar'}</button>
+        <button
+          className={`btn ${st.danger ? 'btn-danger-solid' : 'btn-dark'}`}
+          disabled={Boolean(st.reason?.required) && !reason.trim()}
+          onClick={() => close(st.reason ? reason.trim() : true)}
+        >{st.okLabel || 'Confirmar'}</button>
+      </div>
+    </Modal>
+  ) : null;
+  return [el, confirm];
+}
+
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+/** Selector de mes "‹ Diciembre 2026 ›" en español. value/onChange usan 'YYYY-MM'. */
+export function MonthPicker({ value, onChange }) {
+  if (!value) return null;
+  const [y, m] = value.split('-').map(Number);
+  const shift = (d) => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); onChange(`${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`); };
+  return (
+    <div className="monthpick" role="group" aria-label="Mes">
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(-1)} aria-label="Mes anterior">‹</button>
+      <span>{MESES[m - 1]} {y}</span>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(1)} aria-label="Mes siguiente">›</button>
+    </div>
+  );
+}
+
+/** Encabezado de página: título + subtítulo + acciones a la derecha. */
+export function PageHead({ title, sub, children }) {
+  return (
+    <div className="page-head">
+      <div><h1>{title}</h1>{sub && <p className="muted" style={{ margin: '.2rem 0 0' }}>{sub}</p>}</div>
+      {children && <div className="row">{children}</div>}
+    </div>
+  );
+}
+
+/** Estado vacío con mensaje y acción opcional. */
+export function Empty({ title, children }) {
+  return <div className="empty"><strong>{title}</strong>{children && <p className="muted small" style={{ margin: '.3rem 0 0' }}>{children}</p>}</div>;
+}

@@ -1,17 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, Spinner, useToast } from '@/components/ui';
+import { Alert, Field, Spinner, useConfirm, useToast } from '@/components/ui';
 import PushPrompt from '@/components/PushPrompt';
 import { api } from '@/lib/clientApi';
 
 function Renewal({ toast }) {
   const [r, setR] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [confirmEl, confirm] = useConfirm();
   const load = () => api('/api/admin/renewals').then((d) => setR(d.renewal));
   useEffect(() => { load(); }, []);
   if (!r) return null;
   async function act(action, confirmText) {
-    if (confirmText && !confirm(confirmText)) return;
+    if (confirmText && !(await confirm({ title: 'Confirmar', text: confirmText, okLabel: 'Continuar' }))) return;
     setBusy(true);
     try {
       const d = await api('/api/admin/renewals', { method: 'POST', json: { action } });
@@ -21,6 +22,7 @@ function Renewal({ toast }) {
   }
   return (
     <div className="card" style={{ marginTop: '1rem' }}>
+      {confirmEl}
       <h2>Renovación anual</h2>
       {!r.open ? (
         <>

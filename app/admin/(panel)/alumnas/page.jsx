@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Field, Modal, Spinner, StatusBadge, useToast } from '@/components/ui';
+import { Empty, Field, Modal, PageHead, Spinner, StatusBadge, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
@@ -9,6 +9,7 @@ import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
 const CHIPS = [['', 'Todas'], ['active', 'Inscriptas'], ['pending', 'Competencia pendiente'], ['baja', 'Con baja']];
 
 function Detail({ id, onClose, onChange, toast }) {
+  const [confirmEl, confirm] = useConfirm();
   const [d, setD] = useState(null);
   const [note, setNote] = useState('');
   const [obs, setObs] = useState('');
@@ -36,8 +37,8 @@ function Detail({ id, onClose, onChange, toast }) {
           <div style={{ flex: '1 1 260px' }}><strong>{e.label}</strong><div className="muted small">{e.year} · {formatMoney(e.monthly_fee)} por mes{e.teacher_name ? ` · ${e.teacher_name}` : ''}{e.baja_reason ? ` · motivo: ${e.baja_reason}` : ''}</div></div>
           <div className="row">
             <StatusBadge status={e.status} />
-            {e.status === 'pending' && <><button className="btn btn-ok btn-sm" onClick={() => enrollment(e, 'approve')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={() => { const r = prompt('Motivo del rechazo (opcional)'); if (r !== null) enrollment(e, 'reject', r); }}>Rechazar</button></>}
-            {['active', 'pending'].includes(e.status) && <button className="btn btn-danger btn-sm" onClick={() => { if (confirm(`¿Dar de baja a ${s.first_name} de "${e.label}"? Se libera el cupo y no se generan más cuotas.`)) enrollment(e, 'baja', 'Baja registrada por la escuela'); }}>Dar de baja</button>}
+            {e.status === 'pending' && <><button className="btn btn-ok btn-sm" onClick={() => enrollment(e, 'approve')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={async () => { const r = await confirm({ title: 'Rechazar inscripción', text: `${e.label}`, okLabel: 'Rechazar', danger: true, reason: { label: 'Motivo (opcional)' } }); if (r !== false) enrollment(e, 'reject', r === true ? '' : r); }}>Rechazar</button></>}
+            {['active', 'pending'].includes(e.status) && <button className="btn btn-danger btn-sm" onClick={async () => { if (await confirm({ title: 'Dar de baja', text: `¿Dar de baja a ${s.first_name} de "${e.label}"? Se libera el cupo y no se generan más cuotas.`, okLabel: 'Dar de baja', danger: true })) enrollment(e, 'baja', 'Baja registrada por la escuela'); }}>Dar de baja</button>}
           </div>
         </div>
       ))}
@@ -79,6 +80,7 @@ function Detail({ id, onClose, onChange, toast }) {
       <h3 style={{ marginTop: '1.4rem' }}>Notas internas</h3>
       <Field><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sólo las ve la escuela" /></Field>
       <button className="btn btn-dark btn-sm" onClick={() => patchStudent({ admin_notes: note }, 'Notas guardadas.')}>Guardar notas</button>
+      {confirmEl}
     </Modal>
   );
 }
@@ -108,7 +110,7 @@ function Alumnas() {
 
   return (
     <>
-      <div className="page-head"><h1>Alumnas</h1><span className="muted">{list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''}</span></div>
+      <PageHead title="Alumnas" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''} />
       <div className="filters">
         <Field label="Buscar"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI o responsable" /></Field>
         <Field label="Profe"><select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
@@ -119,17 +121,17 @@ function Alumnas() {
       <div className="chips">{CHIPS.map(([v, l]) => <button key={v} className={`chip${status === v ? ' on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
 
       {!list ? <Spinner /> : (
-        <div className="table-wrap">
-          <table className="t">
+        <div className="table-wrap cards">
+          <table className="t cards">
             <thead><tr><th>Alumna</th><th>Clases</th><th>Documentación</th><th>Responsable</th></tr></thead>
             <tbody>
-              {list.length === 0 && <tr><td colSpan={4} className="muted">No hay alumnas con esos filtros.</td></tr>}
+              {list.length === 0 && <tr><td colSpan={4}><Empty title="No hay alumnas con esos filtros">Probá con otra búsqueda o quitá algún filtro.</Empty></td></tr>}
               {list.map((s) => (
                 <tr key={s.id} className="clickable" onClick={() => setOpenId(s.id)}>
-                  <td><strong>{s.last_name}, {s.first_name}</strong><div className="muted small">DNI {s.dni}</div></td>
-                  <td>{s.enrollments.filter((e) => e.status !== 'rejected').map((e) => <div key={e.id} className="small">{e.label} {e.status !== 'active' && <StatusBadge status={e.status} />}</div>)}</td>
-                  <td><StatusBadge status={s.docs_status} />{(!s.has_dni || !s.has_medical) && <div className="small" style={{ color: 'var(--warn)' }}>Falta {[!s.has_dni && 'DNI', !s.has_medical && 'certificado'].filter(Boolean).join(' y ')}</div>}</td>
-                  <td>{s.client_name}<div className="muted small">{s.client_phone || s.client_email}</div></td>
+                  <td data-l="Alumna"><strong>{s.last_name}, {s.first_name}</strong><div className="muted small">DNI {s.dni}</div></td>
+                  <td data-l="Clases">{s.enrollments.filter((e) => e.status !== 'rejected').map((e) => <div key={e.id} className="small">{e.label} {e.status !== 'active' && <StatusBadge status={e.status} />}</div>)}</td>
+                  <td data-l="Documentación"><StatusBadge status={s.docs_status} />{(!s.has_dni || !s.has_medical) && <div className="small" style={{ color: 'var(--warn)' }}>Falta {[!s.has_dni && 'DNI', !s.has_medical && 'certificado'].filter(Boolean).join(' y ')}</div>}</td>
+                  <td data-l="Responsable">{s.client_name}<div className="muted small">{s.client_phone || s.client_email}</div></td>
                 </tr>
               ))}
             </tbody>

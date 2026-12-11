@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Field, Spinner } from '@/components/ui';
+import { Alert, Field, Spinner, useConfirm } from '@/components/ui';
 import { api, prepareFile } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { ageOn, groupsOverlap, formatScheduleShort } from '@/lib/dates';
@@ -32,6 +32,7 @@ function Form() {
   const [picks, setPicks] = useState({});       // programId -> groupId (clases comunes)
   const [planPick, setPlanPick] = useState({}); // programId -> { planId, groupIds: [] }
   const [errors, setErrors] = useState({});
+  const [confirmEl, confirm] = useConfirm();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -58,7 +59,7 @@ function Form() {
     } catch (err) { setError(err.message); setErrors(err.fields || {}); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
   async function leaveWait(w) {
-    if (!confirm('¿Salir de la lista de espera?')) return;
+    if (!(await confirm({ title: 'Salir de la lista', text: '¿Querés salir de la lista de espera? Perdés tu lugar en la fila.', okLabel: 'Salir de la lista', danger: true }))) return;
     try { await api(`/api/account/waitlist/${w.id}`, { method: 'DELETE' }); await load(); } catch (err) { setError(err.message); }
   }
 
@@ -169,6 +170,7 @@ function Form() {
 
   return (
     <form onSubmit={submit} noValidate>
+      {confirmEl}
       <div className="page-head"><h1>Inscripción {cat.year}</h1></div>
       <p className="muted">La inscripción se hace una sola vez en el año. Cada alumna queda en un grupo y horario fijo.</p>
       <Alert kind="bad">{error}</Alert>

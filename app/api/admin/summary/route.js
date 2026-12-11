@@ -21,7 +21,8 @@ export const GET = withAdmin(async () => {
        (SELECT COUNT(*)::int FROM students s WHERE s.docs_status = 'pendiente' AND s.dni_file_id IS NOT NULL AND s.medical_file_id IS NOT NULL) AS docs_to_review,
        (SELECT COUNT(*)::int FROM students s WHERE (s.dni_file_id IS NULL OR s.medical_file_id IS NULL)
           AND EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.status IN ('pending','active'))) AS docs_missing,
-       (SELECT COUNT(*)::int FROM fees WHERE status = 'review') AS transfers_to_review`,
+       (SELECT COUNT(*)::int FROM fees WHERE status = 'review') AS transfers_to_review,
+       (SELECT COUNT(*)::int FROM waitlist WHERE status IN ('waiting','offered')) AS waitlist_open`,
     [settings.enrollment_year]
   );
   const { rows: occupancy } = await query(

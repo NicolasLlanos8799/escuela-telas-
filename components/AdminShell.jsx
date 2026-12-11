@@ -3,49 +3,99 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { api } from '@/lib/clientApi';
 
-const NAV = [
-  ['/admin', 'Resumen', true],
-  ['/admin/cuotas', 'Cuotas'],
-  ['/admin/alumnas', 'Alumnas'],
-  ['/admin/inscribir', 'Inscribir'],
-  ['/admin/espera', 'Lista de espera'],
-  ['/admin/grupos', 'Clases y grupos'],
-  ['/admin/configuracion', 'Configuración'],
+const I = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const ICONS = {
+  home: I(<><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></>),
+  cash: I(<><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></>),
+  users: I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c2 .6 3.3 2.4 3.5 5.2" /></>),
+  plus: I(<><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>),
+  clock: I(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+  grid: I(<><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></>),
+  cog: I(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>),
+};
+
+const GROUPS = [
+  ['Gestión', [
+    ['/admin', 'Resumen', 'home', true],
+    ['/admin/cuotas', 'Cuotas', 'cash'],
+    ['/admin/alumnas', 'Alumnas', 'users'],
+  ]],
+  ['Inscripciones', [
+    ['/admin/inscribir', 'Inscribir alumna', 'plus'],
+    ['/admin/espera', 'Lista de espera', 'clock'],
+  ]],
+  ['Escuela', [
+    ['/admin/grupos', 'Clases y grupos', 'grid'],
+    ['/admin/configuracion', 'Configuración', 'cog'],
+  ]],
 ];
+
+function Links({ pathname, badge, onGo }) {
+  return GROUPS.map(([title, items]) => (
+    <div key={title} style={{ display: 'contents' }}>
+      <div className="nav-group">{title}</div>
+      {items.map(([href, label, icon, exact]) => {
+        const active = exact ? pathname === href : pathname.startsWith(href);
+        return (
+          <a key={href} href={href} onClick={onGo} className={`nav${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+            {ICONS[icon]}<span>{label}</span>{badge[href] > 0 && <span className="count">{badge[href]}</span>}
+          </a>
+        );
+      })}
+    </div>
+  ));
+}
 
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const [counts, setCounts] = useState({});
   const [name, setName] = useState('Escuela de Telas');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     api('/api/admin/summary').then((d) => setCounts(d.counts || {})).catch(() => {});
     fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school?.name && setName(d.school.name)).catch(() => {});
+    setOpen(false);
   }, [pathname]);
 
   const badge = {
     '/admin/cuotas': counts.transfers_to_review,
     '/admin/alumnas': (counts.pending_enrollments || 0) + (counts.docs_to_review || 0),
+    '/admin/espera': counts.waitlist_open,
   };
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = '/admin/login';
   }
+  const foot = (
+    <div className="nav-foot">
+      <a href="/" target="_blank" rel="noreferrer">Ver el sitio ↗</a>
+      <button onClick={logout}>Cerrar sesión</button>
+    </div>
+  );
 
   return (
     <div className="admin">
+      <header className="admin-top">
+        <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú">☰</button>
+        <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
+        {(badge['/admin/cuotas'] > 0) && <a href="/admin/cuotas?status=review" className="count" style={{ background: 'var(--rose)', color: '#fff', borderRadius: 999, padding: '.1rem .55rem', fontWeight: 800, fontSize: '.78rem', textDecoration: 'none' }}>{badge['/admin/cuotas']} por revisar</a>}
+      </header>
+      {open && (
+        <div className="admin-drawer">
+          <div className="scrim" onClick={() => setOpen(false)} />
+          <nav aria-label="Panel">
+            <a href="/admin" className="brand" style={{ padding: '.2rem .85rem .6rem' }}><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
+            <Links pathname={pathname} badge={badge} onGo={() => setOpen(false)} />
+            {foot}
+          </nav>
+        </div>
+      )}
       <nav className="admin-nav" aria-label="Panel">
-        <a href="/admin" className="brand">{name}<small>Panel</small></a>
-        {NAV.map(([href, label, exact]) => {
-          const active = exact ? pathname === href : pathname.startsWith(href);
-          return (
-            <a key={href} href={href} className={`nav${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-              {label}{badge[href] > 0 && <span className="count">{badge[href]}</span>}
-            </a>
-          );
-        })}
-        <button className="btn btn-ghost btn-sm" style={{ color: '#e9d3ee', borderColor: 'rgba(255,255,255,.25)', marginLeft: 'auto', flex: 'none' }} onClick={logout}>Salir</button>
+        <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
+        <Links pathname={pathname} badge={badge} />
+        {foot}
       </nav>
       <main className="admin-main">{children}</main>
     </div>

@@ -34,7 +34,7 @@ export default function AccountShell({ children }) {
     <UserContext.Provider value={user}>
       <header className="shell-top">
         <div className="container">
-          <a href="/" className="brand">{school.name}</a>
+          <a href="/" className="brand"><img className="logo" src="/logo.png" alt="" /><span>{school.name}</span></a>
           <div className="row">
             <span className="muted small hide-sm">{user.name}</span>
             <button className="btn btn-ghost btn-sm" onClick={logout}>Salir</button>

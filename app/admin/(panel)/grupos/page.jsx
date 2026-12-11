@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Field, Modal, Spinner, useToast } from '@/components/ui';
+import { Alert, Badge, Field, Modal, Spinner, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
@@ -9,10 +9,11 @@ const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 /** Formulario genérico dentro de un modal: `fields` describe cada input. */
 function TeacherAccess({ teacher, onChanged }) {
+  const [confirmEl, confirm] = useConfirm();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   async function run(action) {
-    if (action === 'revoke' && !confirm('¿Quitarle el acceso al panel?')) return;
+    if (action === 'revoke' && !(await confirm({ title: 'Quitar acceso', text: 'La profe deja de poder entrar al panel de profes.', okLabel: 'Quitar acceso', danger: true }))) return;
     setBusy(true); setMsg(null);
     try {
       const d = await api(`/api/admin/teachers/${teacher.id}/access`, { method: 'POST', json: { action } });
@@ -22,6 +23,7 @@ function TeacherAccess({ teacher, onChanged }) {
   }
   return (
     <div className="card flat" style={{ margin: '.4rem 0 1rem' }}>
+      {confirmEl}
       <strong>Acceso al panel de profes</strong>
       <p className="muted small" style={{ margin: '.3rem 0' }}>La profe ve sus grupos, sus alumnas y si pagaron la cuota. No ve montos de otras profes ni puede cambiar nada.{teacher.has_access ? ' Ya tiene acceso.' : ''}</p>
       <div className="row">
@@ -35,6 +37,7 @@ function TeacherAccess({ teacher, onChanged }) {
 }
 
 function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra }) {
+  const [confirmEl, confirm] = useConfirm();
   const [v, setV] = useState(() => ({ ...base, ...item }));
   const [apply, setApply] = useState(false);
   const [error, setError] = useState('');
@@ -51,12 +54,13 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
     } catch (e) { setError(e.message); setBusy(false); }
   }
   async function remove() {
-    if (!confirm('¿Borrar definitivamente?')) return;
+    if (!(await confirm({ title: 'Borrar', text: '¿Borrar definitivamente? No se puede deshacer.', okLabel: 'Borrar', danger: true }))) return;
     try { await api(`/api/admin/catalog/${entity}/${item.id}`, { method: 'DELETE' }); onSaved('Borrado.'); } catch (e) { setError(e.message); }
   }
 
   return (
     <Modal title={title} onClose={onClose}>
+      {confirmEl}
       <Alert kind="bad">{error}</Alert>
       {entity === 'teacher' && item?.id && <TeacherAccess teacher={item} onChanged={() => extra.reload?.()} />}
       {fields.map((f) => {
