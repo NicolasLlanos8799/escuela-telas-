@@ -1,7 +1,6 @@
 // GET / PATCH → configuración de la escuela (nunca expone el hash de la contraseña)
 import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
-import { mercadoPagoAvailable } from '@/lib/mercadopago';
 import { isEmailConfigured } from '@/lib/mail';
 import { ensureConfigured as pushConfigured } from '@/lib/push';
 import { withAdmin, ok, fail } from '@/lib/api';
@@ -13,7 +12,7 @@ const FIELDS = {
   business_name: (v) => { const s = String(v ?? '').trim().slice(0, 150); if (!s) throw new Error('El nombre no puede quedar vacío.'); return s; },
   business_subtitle: trimmed(150), phone: trimmed(50), address: trimmed(255), notify_owner_email: trimmed(150),
   notify_owner_email_enabled: (v) => v === true, enrollment_open: (v) => v === true, notify_fee_open: (v) => v === true,
-  require_docs: (v) => v === true, mp_enabled: (v) => v === true,
+  require_docs: (v) => v === true,
   enrollment_year: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 2020 || n > 2100) throw new Error('Año inválido.'); return n; },
   fee_due_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 28) throw new Error('El día de vencimiento tiene que estar entre 1 y 28.'); return n; },
   surcharge_type: (v) => { if (!['percent', 'fixed'].includes(v)) throw new Error('Tipo de recargo inválido.'); return v; },
@@ -33,7 +32,7 @@ export const GET = withAdmin(async () => {
   const settings = await getSettings();
   return ok({
     settings,
-    integrations: { email: isEmailConfigured(), push: pushConfigured(), mercadoPago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN) && mercadoPagoAvailable(settings) },
+    integrations: { email: isEmailConfigured(), push: pushConfigured() },
   });
 });
 

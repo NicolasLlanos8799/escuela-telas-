@@ -58,14 +58,6 @@ function Cuotas() {
   useEffect(() => { load(); }, []);
   if (!data) return <Spinner />;
 
-  async function payMp(fee) {
-    setBusyId(fee.id);
-    try {
-      const d = await api(`/api/account/fees/${fee.id}/mercadopago`, { method: 'POST' });
-      window.location.href = d.url;
-    } catch (err) { toast(err.message, 'bad'); setBusyId(null); }
-  }
-
   const pending = data.fees.filter((f) => f.payable);
   const rest = data.fees.filter((f) => !f.payable);
   const byMonth = (list) => Object.entries(list.reduce((acc, f) => ((acc[f.period] ||= []).push(f), acc), {}));
@@ -92,7 +84,6 @@ function Cuotas() {
               <DueText f={f} />
               {f.note && <Alert kind="warn">{f.note}</Alert>}
               <div className="fee-actions">
-                {data.mercadoPago && <button className="btn btn-primary" onClick={() => payMp(f)} disabled={busyId === f.id}>{busyId === f.id ? 'Abriendo…' : 'Pagar con Mercado Pago'}</button>}
                 <button className="btn btn-ghost" onClick={() => setTransfer(f)}>Pagué por transferencia</button>
               </div>
             </div>

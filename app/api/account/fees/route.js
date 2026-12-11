@@ -3,7 +3,6 @@ import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn } from '@/lib/dates';
 import { feeStatusOn } from '@/lib/fees';
-import { mercadoPagoAvailable } from '@/lib/mercadopago';
 import { withClient, ok } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +28,6 @@ export const GET = withClient(async (request, ctx, client) => {
     dueDay: settings.fee_due_day,
     surcharge: { type: settings.surcharge_type, value: settings.surcharge_value },
     paymentInstructions: settings.payment_instructions || null,
-    mercadoPago: mercadoPagoAvailable(settings),
     fees,
   });
 });

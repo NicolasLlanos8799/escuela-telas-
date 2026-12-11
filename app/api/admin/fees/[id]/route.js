@@ -1,5 +1,5 @@
 // PATCH → { action: 'paid' | 'reject' | 'waive' | 'edit' | 'reopen', ... }
-//   paid:   { method: 'efectivo'|'transferencia'|'mercadopago'|'otro', applySurcharge?: boolean, amount?: number, note? }
+//   paid:   { method: 'efectivo'|'transferencia'|'otro', applySurcharge?: boolean, amount?: number, note? }
 //   reject: { note }      (comprobante de transferencia no válido)
 //   waive:  { note? }     (condonar)
 //   edit:   { amount?, due_date?, note? }
@@ -11,7 +11,7 @@ import { sendPaymentReceivedEmail, sendTransferRejectedEmail } from '@/lib/email
 import { sendPushToClient } from '@/lib/clientPush';
 import { withAdmin, ok, fail, idParam } from '@/lib/api';
 
-const METHODS = ['efectivo', 'transferencia', 'mercadopago', 'otro'];
+const METHODS = ['efectivo', 'transferencia', 'otro'];
 
 export const PATCH = withAdmin(async (request, ctx) => {
   const id = await idParam(ctx);

@@ -27,7 +27,7 @@ function PayModal({ fee, onClose, onDone }) {
     <Modal title="Registrar pago" onClose={onClose}>
       <p><strong>{fee.student_name}</strong><br /><span className="muted small">{fee.description} · {monthLabel(fee.period)}</span></p>
       <Alert kind="bad">{error}</Alert>
-      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="mercadopago">Mercado Pago</option><option value="otro">Otro</option></select></Field>
+      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
       <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
       <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>

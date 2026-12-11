@@ -213,9 +213,6 @@ await F.req(`/api/account/fees/${fee2.id}/transfer`, { method: 'POST', form });
 r = await admin.req(`/api/admin/fees/${fee2.id}`, { method: 'PATCH', json: { action: 'reject', note: 'Importe incorrecto' } });
 assert.equal(r.status, 200);
 assert.equal((await F.req('/api/account/fees')).body.fees[0].status, 'pending'); ok('comprobante rechazado: la cuota vuelve a pendiente con el motivo');
-// Mercado Pago sin configurar
-r = await F.req(`/api/account/fees/${fee2.id}/mercadopago`, { method: 'POST' });
-assert.equal(r.status, 409); ok('Mercado Pago sin credenciales: mensaje claro, sin romper');
 
 // ── 8. Panel: listado por profe, CSV, alumnas ──
 r = await admin.req('/api/admin/fees');
@@ -246,10 +243,6 @@ assert.equal(r.status, 200, JSON.stringify(r.body)); ok(`cron OK: ${JSON.stringi
 const before = (await db.query('SELECT count(*)::int n FROM fees')).rows[0].n;
 await anon.req('/api/cron/fees', { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
 assert.equal((await db.query('SELECT count(*)::int n FROM fees')).rows[0].n, before); ok('el cron es idempotente (no duplica cuotas)');
-
-// ── 11. Webhook ──
-r = await anon.req('/api/webhooks/mercadopago?type=payment&data.id=123', { method: 'POST', json: {} });
-assert.equal(r.status, 200); ok('webhook sin Mercado Pago configurado: responde 200 y no hace nada');
 
 console.log('\nTodo OK ✔');
 await db.end();

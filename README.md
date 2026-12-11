@@ -2,15 +2,14 @@
 
 App web (Next.js 15 + Postgres) para una escuela de telas acrobáticas: catálogo de clases con grupos fijos,
 cupos, inscripción anual con documentación, cuotas mensuales con vencimiento y recargo, baja, y panel de la
-dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `matterhornflow` (y el webhook de
-Mercado Pago de `bookea-saas`) pero es una app independiente: **no toca el sitio MATTERFLOW**.
+dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `matterhornflow` pero es una app independiente: **no toca el sitio MATTERFLOW**.
 
 ## Qué hace
 
 - **Familias**: crean cuenta, cargan alumnas (menores con datos del responsable), suben DNI y certificado médico,
   se inscriben a una o más clases (se valida cupo y que los horarios no se pisen) o a un **Plan 1–5 de Competencia**.
 - **Cuotas**: se generan al inscribirse y cada mes por cron. Se pagan del 1 al 10 (configurable) por
-  transferencia con comprobante (la dueña aprueba) o Mercado Pago. Aviso el día 1, aviso "hoy es el último día",
+  transferencia con comprobante (la dueña aprueba) (no hay pago online). Aviso el día 1, aviso "hoy es el último día",
   aviso de vencida. Pasado el vencimiento se suma recargo (10 % por defecto, o monto fijo).
 - **Baja**: la alumna se da de baja sola; libera el cupo y cancela las cuotas de meses futuros. La del mes en
   curso queda (la dueña puede condonarla desde el panel).
@@ -48,12 +47,10 @@ npm run dev
 
 Variables: `DATABASE_URL`, `SESSION_SECRET` (obligatoria: sin ella el panel queda bloqueado), `ADMIN_PASSWORD`
 (contraseña inicial; luego se cambia desde el panel), `NEXT_PUBLIC_BASE_URL`, `CRON_SECRET`, opcionales:
-`RESEND_API_KEY` / `EMAIL_FROM` (emails), claves VAPID (`node scripts/generate-vapid-keys.js`) para push,
-`MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`.
+`RESEND_API_KEY` / `EMAIL_FROM` (emails), claves VAPID (`node scripts/generate-vapid-keys.js`) para push,.
 
 **Vercel**: Root Directory = `escuela-telas`. `vercel.json` programa el cron `/api/cron/fees` (09:00 y 12:00
-hora Argentina); Vercel manda `Authorization: Bearer $CRON_SECRET`. Webhook de Mercado Pago:
-`/api/webhooks/mercadopago`.
+hora Argentina); Vercel manda `Authorization: Bearer $CRON_SECRET`.
 
 ## Lo que tiene que cargar la dueña antes de abrir
 
@@ -68,8 +65,7 @@ hora Argentina); Vercel manda `Authorization: Bearer $CRON_SECRET`. Webhook de M
   autenticadas (familia dueña o admin). Máx. 2 MB, se valida el contenido real (PNG/JPG/WebP/PDF); las fotos se
   comprimen en el navegador.
 - El recargo se fija por fecha de **envío del comprobante**: si la familia informó la transferencia a tiempo no
-  paga recargo aunque la dueña la apruebe tarde. Los links de Mercado Pago vencen al fin del día para que el
-  recargo siempre coincida con el día de pago.
+  paga recargo aunque la dueña la apruebe tarde.
 - Competencia queda **pendiente de aprobación** y recién ahí se genera la cuota del plan.
 - Cada cuota guarda la profe del grupo, por eso el reporte por profe no cambia si después se reasignan grupos.
 

@@ -47,7 +47,7 @@ export default async function Home() {
           <ol className="steps">
             <li><strong>Creá tu cuenta</strong><br /><span className="muted small">Con tu email. Una sola cuenta sirve para inscribir a todas tus alumnas.</span></li>
             <li><strong>Completá la inscripción</strong><br /><span className="muted small">Datos de la alumna, foto del DNI y certificado médico. Elegís el grupo y el horario.</span></li>
-            <li><strong>Pagá tu cuota del 1 al {settings.fee_due_day}</strong><br /><span className="muted small">Con Mercado Pago o por transferencia. Te avisamos antes de que venza.</span></li>
+            <li><strong>Pagá tu cuota del 1 al {settings.fee_due_day}</strong><br /><span className="muted small">Por transferencia, subiendo el comprobante. Te avisamos antes de que venza.</span></li>
             <li><strong>¿No seguís? Date de baja</strong><br /><span className="muted small">Desde tu cuenta, cuando quieras. El lugar queda libre para otra alumna.</span></li>
           </ol>
         </section>

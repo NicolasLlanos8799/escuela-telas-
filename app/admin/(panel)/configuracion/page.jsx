@@ -96,8 +96,6 @@ export default function Configuracion() {
         <div className="card">
           <h2>Cómo pagan</h2>
           <Field label="Datos para transferir" hint="Se muestran en “Mis cuotas” cuando eligen pagar por transferencia."><textarea value={s.payment_instructions || ''} onChange={set('payment_instructions')} placeholder={'Alias: escuela.telas\nCBU: 0000…\nTitular: …'} /></Field>
-          <label className="check"><input type="checkbox" checked={s.mp_enabled} onChange={set('mp_enabled')} /><span>Permitir pago online con Mercado Pago</span></label>
-          {!ints.mercadoPago && <p className="small muted" style={{ marginTop: '.5rem' }}>Mercado Pago todavía no está conectado en el servidor (falta <code>MERCADOPAGO_ACCESS_TOKEN</code>); mientras tanto sólo se muestra la transferencia.</p>}
         </div>
 
         <div className="card">
@@ -128,7 +126,6 @@ export default function Configuracion() {
           <div className="row">
             <span className={`badge ${ints.email ? 'ok' : 'bad'}`}>Email {ints.email ? 'activo' : 'sin configurar'}</span>
             <span className={`badge ${ints.push ? 'ok' : 'warn'}`}>Push {ints.push ? 'activo' : 'sin configurar'}</span>
-            <span className={`badge ${ints.mercadoPago ? 'ok' : 'warn'}`}>Mercado Pago {ints.mercadoPago ? 'activo' : 'sin conectar'}</span>
           </div>
         </div>
 
