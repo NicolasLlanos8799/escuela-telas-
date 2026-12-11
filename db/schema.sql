@@ -372,3 +372,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_waitlist_open ON waitlist(group_id, student
 CREATE INDEX IF NOT EXISTS idx_waitlist_group ON waitlist(group_id, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_waitlist_student ON waitlist(student_id);
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS instagram VARCHAR(100);
+-- Porcentaje de las cuotas cobradas que le corresponde a cada profe (liquidación mensual)
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS commission_percent NUMERIC(5,2) CHECK (commission_percent BETWEEN 0 AND 100);

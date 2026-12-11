@@ -111,7 +111,7 @@ export default function Grupos() {
   const saved = (msg) => { setModal(null); toast(msg); load(); };
 
   const FIELDS = {
-    teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'active', label: 'Activa', type: 'bool' }],
+    teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje que cobra (%)', type: 'number', min: 0, step: '0.01', hint: 'Del total de cuotas cobradas de sus grupos. Se usa en Liquidación a profes.' }, { key: 'active', label: 'Activa', type: 'bool' }],
     program: (p) => [
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },

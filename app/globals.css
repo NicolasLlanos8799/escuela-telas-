@@ -305,3 +305,6 @@ table.t tr.clickable { cursor: pointer; } table.t tr.clickable:hover td { backgr
 .legal h2 { margin-top: 1.6rem; font-size: 1.15rem; }
 .legal p, .legal li { line-height: 1.6; }
 @media (max-width: 640px) { .site-header nav .nav-link { display: none; } .group-right { margin-left: 0; } }
+table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
+@media (max-width: 720px) { table.t.cards tfoot { display: block; } table.t.cards tfoot tr { background: var(--cream); } table.t.cards tfoot td:empty { display: none; } }
+.pct input { padding: .35rem .5rem; }
