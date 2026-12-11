@@ -26,7 +26,7 @@ function Renewal({ toast }) {
       <h2>Renovación anual</h2>
       {!r.open ? (
         <>
-          <p className="muted">Cuando se acerca fin de año, abrí la renovación: las alumnas actuales aseguran su lugar de {r.year + 1} con un click, en el mismo grupo, antes de que se abra la inscripción para todas.</p>
+          <p className="muted">Cuando se acerca fin de año, abrí la renovación: quienes ya cursan aseguran su lugar de {r.year + 1} con un click, en el mismo grupo, antes de que se abra la inscripción para todo el mundo.</p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act('open', `¿Abrir la renovación ${r.year + 1} y avisar a las personas inscriptas?`)}>Abrir renovación {r.year + 1}</button>
         </>
       ) : (

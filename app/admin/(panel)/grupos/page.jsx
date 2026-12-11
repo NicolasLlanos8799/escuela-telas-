@@ -168,16 +168,16 @@ export default function Grupos() {
           </div>
 
           <div className="table-wrap" style={{ marginTop: '.8rem' }}>
-            <table className="t"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Cupo</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
+            <table className="t cards"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Cupo</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
               <tbody>
                 {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía.</td></tr>}
                 {p.groups.map((g) => (
                   <tr key={g.id} style={{ opacity: g.active ? 1 : .55 }}>
-                    <td><strong>{g.label || '—'}</strong>{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
-                    <td>{g.schedule}</td>
-                    <td className="num"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}</td>
-                    {p.kind === 'regular' && <td className="num">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
-                    <td className="num"><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button></td>
+                    <td data-l="Grupo"><strong>{g.label || '—'}</strong>{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
+                    <td data-l="Horario">{g.schedule}</td>
+                    <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}</td>
+                    {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
+                    <td className="num act"><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button></td>
                   </tr>
                 ))}
               </tbody></table>

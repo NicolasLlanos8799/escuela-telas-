@@ -70,7 +70,7 @@ export default function Inscribir() {
   return (
     <form onSubmit={submit} noValidate>
       <div className="page-head"><h1>Inscribir a mano</h1></div>
-      <p className="muted">Para cuando alguien te escribe o viene en persona. La inscripción queda hecha igual que si la cargara ella, y se genera la cuota del mes.</p>
+      <p className="muted">Para cuando alguien te escribe o viene en persona. La inscripción queda hecha igual que si la cargara la propia persona, y se genera la cuota del mes.</p>
       <Alert kind="bad">{error}</Alert>
 
       <div className="card">
@@ -89,7 +89,7 @@ export default function Inscribir() {
           </>
         ) : (
           <>
-            <Field label="Buscar cuenta o alumna" hint="Nombre, email, teléfono o DNI."><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribí al menos 2 letras" /></Field>
+            <Field label="Buscar cuenta o persona" hint="Nombre, email, teléfono o DNI."><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribí al menos 2 letras" /></Field>
             {found.map((f) => (
               <button type="button" key={f.id} className="opt" style={{ width: '100%', textAlign: 'left' }} onClick={() => { setClient(f); setFound([]); setQ(''); setOpt((o) => ({ ...o, invite: false })); if (f.students.length) setStudentId(String(f.students[0].id)); }}>
                 <span><strong>{f.name}</strong> <span className="muted small">{[f.email, f.phone].filter(Boolean).join(' · ')}</span><br /><span className="muted small">{f.students.map((x) => `${x.first_name} ${x.last_name}`).join(', ') || 'Sin alumnas'}</span></span>
@@ -123,7 +123,7 @@ export default function Inscribir() {
                 <Field label="Teléfono del responsable" error={errors.guardian_phone}><input value={s.guardian_phone} onChange={setS1('guardian_phone')} /></Field>
               </div>
               <Field label="Lesiones o alergias (opcional)"><textarea value={s.medical_notes} onChange={setS1('medical_notes')} /></Field>
-              <p className="muted small">El DNI y el certificado los puede subir quien tiene la cuenta después, o los ves en la ficha de la alumna.</p>
+              <p className="muted small">El DNI y el certificado los puede subir quien tiene la cuenta después, o los ves en la ficha de la persona.</p>
             </>
           )}
         </div>
