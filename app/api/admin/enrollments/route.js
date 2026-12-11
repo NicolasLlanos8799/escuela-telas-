@@ -35,15 +35,15 @@ export const POST = withAdmin(async (request) => {
     if (body.clientId) {
       const { rows } = await tx.query('SELECT * FROM clients WHERE id = $1 FOR UPDATE', [Number(body.clientId)]);
       client = rows[0];
-      if (!client) throw new EnrollError('Familia no encontrada.', 404);
+      if (!client) throw new EnrollError('Cuenta no encontrada.', 404);
     } else {
       const name = String(body.client?.name || '').trim().slice(0, 150);
       const email = String(body.client?.email || '').trim().toLowerCase() || null;
-      if (!name) throw new EnrollError('Cargá el nombre de la familia.', 400, { client_name: 'Falta el nombre.' });
-      if (email && !EMAIL_RE.test(email)) throw new EnrollError('El email de la familia no parece válido.', 400, { client_email: 'Email inválido.' });
+      if (!name) throw new EnrollError('Cargá el nombre de quien se inscribe.', 400, { client_name: 'Falta el nombre.' });
+      if (email && !EMAIL_RE.test(email)) throw new EnrollError('El email no parece válido.', 400, { client_email: 'Email inválido.' });
       if (email) {
         const { rows } = await tx.query('SELECT id FROM clients WHERE lower(email) = $1', [email]);
-        if (rows[0]) throw new EnrollError('Ya hay una familia con ese email: buscala y elegila en la lista.', 409, { client_email: 'Email ya registrado.' });
+        if (rows[0]) throw new EnrollError('Ya hay una cuenta con ese email: buscala y elegila en la lista.', 409, { client_email: 'Email ya registrado.' });
       }
       const { rows } = await tx.query(
         `INSERT INTO clients (name, email, phone) VALUES ($1, $2, $3) RETURNING *`,
@@ -58,7 +58,7 @@ export const POST = withAdmin(async (request) => {
     if (body.studentId) {
       const { rows } = await tx.query('SELECT * FROM students WHERE id = $1 AND client_id = $2 FOR UPDATE', [Number(body.studentId), client.id]);
       student = rows[0];
-      if (!student) throw new EnrollError('Esa alumna no pertenece a la familia elegida.', 404);
+      if (!student) throw new EnrollError('Esa alumna no pertenece a la cuenta elegida.', 404);
     } else {
       student = await insertStudent(tx, client.id, validateStudent(body.student || {}, today), { termsAccepted: false });
     }

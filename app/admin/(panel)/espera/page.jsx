@@ -23,13 +23,13 @@ export default function Espera() {
     <>
       <PageHead title="Lista de espera" sub="Personas esperando un lugar, por grupo" />
       <p className="muted">Cuando se libera un lugar, se le ofrece a la primera de la fila y queda reservado {data.holdHours} horas. {data.enabled ? '' : 'La lista está desactivada en Configuración.'}</p>
-      {groups.length === 0 && <div className="card"><Empty title="No hay nadie en lista de espera">Cuando un grupo se llene, las familias pueden anotarse desde su cuenta.</Empty></div>}
+      {groups.length === 0 && <div className="card"><Empty title="No hay nadie en lista de espera">Cuando un grupo se llene, se pueden anotar desde su cuenta.</Empty></div>}
       {confirmEl}
       {groups.map((g) => (
         <div className="card" key={g.id}>
           <h3 style={{ margin: 0 }}>{g.label} <span className="muted small">{g.schedule}</span></h3>
           <div className="table-wrap" style={{ marginTop: '.7rem' }}>
-            <table className="t"><thead><tr><th>#</th><th>Alumna</th><th>Familia</th><th>Estado</th><th></th></tr></thead>
+            <table className="t"><thead><tr><th>#</th><th>Alumna</th><th>Cuenta</th><th>Estado</th><th></th></tr></thead>
               <tbody>{data.entries.filter((e) => e.group_id === g.id).map((e) => (
                 <tr key={e.id}>
                   <td>{e.position ?? '—'}</td>

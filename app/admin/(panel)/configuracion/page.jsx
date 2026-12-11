@@ -17,7 +17,7 @@ function Renewal({ toast }) {
     try {
       const d = await api('/api/admin/renewals', { method: 'POST', json: { action } });
       setR(d.renewal);
-      toast(action === 'close' ? `Listo: la inscripción general pasó a ${d.year}.` : `Listo. Avisamos a ${d.notified} familia${d.notified === 1 ? '' : 's'}.`);
+      toast(action === 'close' ? `Listo: la inscripción general pasó a ${d.year}.` : `Listo. Avisamos a ${d.notified} persona${d.notified === 1 ? '' : 's'}.`);
     } catch (err) { toast(err.message, 'bad'); } finally { setBusy(false); }
   }
   return (
@@ -27,7 +27,7 @@ function Renewal({ toast }) {
       {!r.open ? (
         <>
           <p className="muted">Cuando se acerca fin de año, abrí la renovación: las alumnas actuales aseguran su lugar de {r.year + 1} con un click, en el mismo grupo, antes de que se abra la inscripción para todas.</p>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act('open', `¿Abrir la renovación ${r.year + 1} y avisar a las familias?`)}>Abrir renovación {r.year + 1}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act('open', `¿Abrir la renovación ${r.year + 1} y avisar a las personas inscriptas?`)}>Abrir renovación {r.year + 1}</button>
         </>
       ) : (
         <>
@@ -92,7 +92,7 @@ export default function Configuracion() {
           <div className="field"><label>Meses en que se cobra</label>
             <div className="row">{MONTHS.map((n, i) => <button type="button" key={n} className={`chip${s.billing_months.includes(i + 1) ? ' on' : ''}`} onClick={() => toggleMonth(i + 1)}>{n}</button>)}</div>
             <span className="hint">Los meses sin tilde (por ejemplo enero y febrero) no generan cuotas.</span></div>
-          <label className="check"><input type="checkbox" checked={s.notify_fee_open} onChange={set('notify_fee_open')} /><span>Avisar a las familias el día 1 que ya pueden pagar</span></label>
+          <label className="check"><input type="checkbox" checked={s.notify_fee_open} onChange={set('notify_fee_open')} /><span>Avisar a quienes tienen cuenta el día 1 que ya pueden pagar</span></label>
         </div>
 
         <div className="card">

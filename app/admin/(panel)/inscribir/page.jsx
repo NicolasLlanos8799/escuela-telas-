@@ -10,7 +10,7 @@ export default function Inscribir() {
   const [cat, setCat] = useState(null);
   const [q, setQ] = useState('');
   const [found, setFound] = useState([]);
-  const [client, setClient] = useState(null);       // familia existente
+  const [client, setClient] = useState(null);       // cuenta existente
   const [newClient, setNewClient] = useState(false);
   const [c, setC] = useState({ name: '', email: '', phone: '' });
   const [studentId, setStudentId] = useState('new');
@@ -58,10 +58,10 @@ export default function Inscribir() {
     return (
       <div className="card">
         <h1>Inscripción cargada</h1>
-        <p>{done.student.name} quedó inscripta{done.client.created ? ` (familia nueva: ${done.client.name})` : ''}:</p>
+        <p>{done.student.name} quedó inscripta{done.client.created ? ` (cuenta nueva: ${done.client.name})` : ''}:</p>
         <ul>{done.enrollments.map((x) => <li key={x.id}>{x.label} {x.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
         {done.emailSent && <p className="muted">Le mandamos el resumen por email.</p>}
-        {done.inviteLink && <Alert kind="info">Para que la familia entre a ver y pagar sus cuotas, le mandamos un enlace para crear su contraseña. Si no le llega, pasale este: <br /><input readOnly value={done.inviteLink} onFocus={(e) => e.target.select()} style={{ width: '100%' }} /></Alert>}
+        {done.inviteLink && <Alert kind="info">Para que pueda entrar a ver y pagar sus cuotas, le mandamos un enlace para crear su contraseña. Si no le llega, pasale este: <br /><input readOnly value={done.inviteLink} onFocus={(e) => e.target.select()} style={{ width: '100%' }} /></Alert>}
         <div className="row"><a className="btn btn-primary" href="/admin/inscribir">Cargar otra</a><a className="btn btn-ghost" href={`/admin/alumnas?id=${done.student.id}`}>Ver la ficha</a></div>
       </div>
     );
@@ -70,11 +70,11 @@ export default function Inscribir() {
   return (
     <form onSubmit={submit} noValidate>
       <div className="page-head"><h1>Inscribir a mano</h1></div>
-      <p className="muted">Para cuando la familia te escribe o viene en persona. La inscripción queda hecha igual que si la cargara ella, y se genera la cuota del mes.</p>
+      <p className="muted">Para cuando alguien te escribe o viene en persona. La inscripción queda hecha igual que si la cargara ella, y se genera la cuota del mes.</p>
       <Alert kind="bad">{error}</Alert>
 
       <div className="card">
-        <h2>1. Familia</h2>
+        <h2>1. Cuenta (quien se inscribe)</h2>
         {client ? (
           <div className="row between"><div><strong>{client.name}</strong><div className="muted small">{[client.email, client.phone].filter(Boolean).join(' · ') || 'Sin datos de contacto'}{client.has_account ? ' · ya tiene cuenta' : ''}</div></div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setClient(null); setStudentId('new'); }}>Cambiar</button></div>
@@ -85,17 +85,17 @@ export default function Inscribir() {
               <Field label="Teléfono"><input value={c.phone} onChange={setC1('phone')} /></Field>
             </div>
             <Field label="Email (opcional)" hint="Si lo cargás, le llegan el resumen y un enlace para crear su contraseña." error={errors.client_email}><input type="email" value={c.email} onChange={setC1('email')} /></Field>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setNewClient(false)}>Buscar una familia existente</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setNewClient(false)}>Buscar una cuenta existente</button>
           </>
         ) : (
           <>
-            <Field label="Buscar familia o alumna" hint="Nombre, email, teléfono o DNI."><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribí al menos 2 letras" /></Field>
+            <Field label="Buscar cuenta o alumna" hint="Nombre, email, teléfono o DNI."><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribí al menos 2 letras" /></Field>
             {found.map((f) => (
               <button type="button" key={f.id} className="opt" style={{ width: '100%', textAlign: 'left' }} onClick={() => { setClient(f); setFound([]); setQ(''); setOpt((o) => ({ ...o, invite: false })); if (f.students.length) setStudentId(String(f.students[0].id)); }}>
                 <span><strong>{f.name}</strong> <span className="muted small">{[f.email, f.phone].filter(Boolean).join(' · ')}</span><br /><span className="muted small">{f.students.map((x) => `${x.first_name} ${x.last_name}`).join(', ') || 'Sin alumnas'}</span></span>
               </button>
             ))}
-            <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.6rem' }} onClick={() => { setNewClient(true); setOpt((o) => ({ ...o, invite: true })); }}>+ Es una familia nueva</button>
+            <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.6rem' }} onClick={() => { setNewClient(true); setOpt((o) => ({ ...o, invite: true })); }}>+ Es una cuenta nueva</button>
           </>
         )}
       </div>
@@ -123,7 +123,7 @@ export default function Inscribir() {
                 <Field label="Teléfono del responsable" error={errors.guardian_phone}><input value={s.guardian_phone} onChange={setS1('guardian_phone')} /></Field>
               </div>
               <Field label="Lesiones o alergias (opcional)"><textarea value={s.medical_notes} onChange={setS1('medical_notes')} /></Field>
-              <p className="muted small">El DNI y el certificado los puede subir la familia después, o los ves en la ficha de la alumna.</p>
+              <p className="muted small">El DNI y el certificado los puede subir quien tiene la cuenta después, o los ves en la ficha de la alumna.</p>
             </>
           )}
         </div>
@@ -173,7 +173,7 @@ export default function Inscribir() {
           {cat.renewalYear && <Field label="Año"><select value={opt.year} onChange={(e) => setOpt({ ...opt, year: e.target.value })}><option value={cat.year}>{cat.year} (actual)</option><option value={cat.renewalYear}>{cat.renewalYear} (renovación)</option></select></Field>}
           <label className="check"><input type="checkbox" checked={opt.approve} onChange={(e) => setOpt({ ...opt, approve: e.target.checked })} /><span>Competencia: confirmar directamente (sin pasar por aprobación)</span></label>
           <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.force} onChange={(e) => setOpt({ ...opt, force: e.target.checked })} /><span>Permitir pasarse del cupo y de la edad indicada de la clase</span></label>
-          <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.notify} onChange={(e) => setOpt({ ...opt, notify: e.target.checked })} /><span>Avisar a la familia por email</span></label>
+          <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.notify} onChange={(e) => setOpt({ ...opt, notify: e.target.checked })} /><span>Avisar por email</span></label>
           {(newClient || !client?.has_account) && <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.invite} onChange={(e) => setOpt({ ...opt, invite: e.target.checked })} /><span>Mandarle un enlace para crear su contraseña (si tiene email){!newClient && ' — anula el enlace anterior'}</span></label>}
         </div>
       )}
