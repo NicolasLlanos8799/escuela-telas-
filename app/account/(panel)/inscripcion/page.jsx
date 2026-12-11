@@ -164,6 +164,11 @@ function Form() {
     } finally { setBusy(false); }
   }
 
+  const ready = Boolean(existing || forWho);
+  const dataOk = Boolean(existing) || (s.first_name.trim() && s.last_name.trim() && s.dni.trim() && s.birth_date && s.emergency_name.trim() && s.emergency_phone.trim() && (!minor || (s.guardian_name.trim() && s.guardian_dni.trim() && s.guardian_phone.trim())));
+  const classesOk = chosen.length > 0;
+  const step = !ready ? 1 : !dataOk ? 2 : !classesOk ? 3 : 4;
+
   if (!cat) return error ? <Alert kind="bad">{error}</Alert> : <Spinner />;
 
   if (done) {
@@ -171,7 +176,7 @@ function Form() {
       <div className="card center">
         <div style={{ fontSize: '2.4rem' }}>🎉</div>
         <h1>¡Inscripción recibida!</h1>
-        <p>{done.student.name} quedó anotada en:</p>
+        <p>Inscripción registrada para {done.student.name}:</p>
         <ul style={{ textAlign: 'left', maxWidth: 460, margin: '0 auto 1rem' }}>{done.enrollments.map((e) => <li key={e.id}>{e.label} {e.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
         {done.docsMissing.length > 0 && <Alert kind="warn">Todavía falta subir {done.docsMissing.join(' y ')}. Podés hacerlo desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
         <p className="muted">Te mandamos un email con el resumen. La cuota se abona del 1 al {cat.feeDueDay} de cada mes.</p>
@@ -194,12 +199,18 @@ function Form() {
       <Alert kind="ok">{notice}</Alert>
       {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para quienes ya cursan. <a href="/account/renovar">Renovar</a></Alert>}
 
+      <ol className="stepper" aria-label="Pasos de la inscripción">
+        {['Quién', 'Datos', 'Clases', 'Confirmar'].map((l, i) => (
+          <li key={l} className={step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? '✓' : i + 1}</span>{l}</li>
+        ))}
+      </ol>
+
       {students.length > 0 && (
         <div className="card">
           <Field label="¿A quién inscribís?">
             <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-              {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya cargada)</option>)}
-              <option value="new">Otra persona nueva</option>
+              {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya cargado/a)</option>)}
+              <option value="new">Otra persona (cargar datos nuevos)</option>
             </select>
           </Field>
         </div>
@@ -209,14 +220,16 @@ function Form() {
         <>
           <div className="card">
             <fieldset>
-              <legend>¿Para quién es la inscripción?</legend>
+              <legend>1 · ¿Para quién es la inscripción?</legend>
               <label className={`opt${forWho === 'me' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'me'} onChange={() => chooseWho('me')} /><span><strong>Para mí</strong><br /><span className="muted small">Soy quien va a cursar. Completamos tus datos de contacto.</span></span></label>
               <label className={`opt${forWho === 'other' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'other'} onChange={() => chooseWho('other')} /><span><strong>Para otra persona</strong><br /><span className="muted small">Una hija, un hijo u otra persona a mi cargo. Si es menor, pedimos tus datos como responsable.</span></span></label>
             </fieldset>
           </div>
+          {!forWho && <p className="muted center small">Elegí una opción para continuar.</p>}
+          {forWho && <>
           <div className="card">
             <fieldset>
-              <legend>{forWho === 'me' ? 'Tus datos' : 'Datos de la persona que cursa'}</legend>
+              <legend>2 · {forWho === 'me' ? 'Tus datos' : 'Datos de la persona que cursa'}</legend>
               <div className="grid2">
                 <Field label="Nombre" error={errors.first_name}><input type="text" value={s.first_name} onChange={set('first_name')} autoComplete="off" /></Field>
                 <Field label="Apellido" error={errors.last_name}><input type="text" value={s.last_name} onChange={set('last_name')} autoComplete="off" /></Field>
@@ -264,17 +277,18 @@ function Form() {
               <FilePick label="Certificado médico (apto para actividad física)" file={cert} onFile={setCert} />
             </fieldset>
           </div>
+          </>}
         </>
       )}
 
-      <div className="card">
+      {ready && <div className="card">
         <fieldset>
-          <legend>Clases</legend>
+          <legend>3 · Clases</legend>
           <p className="muted small">Elegí un grupo por clase. Los horarios que se pisan con otros ya elegidos aparecen deshabilitados.</p>
           {cat.programs.filter((p) => p.kind === 'regular').map((p) => (
             <div key={p.id} style={{ marginBottom: '1.1rem' }}>
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
-              {alreadyIn(p) && <p className="muted small">Ya está inscripta en esta clase.</p>}
+              {alreadyIn(p) && <p className="muted small">Ya tiene lugar en esta clase.</p>}
               {!alreadyIn(p) && p.groups.map((g) => {
                 const sel = picks[p.id] === g.id;
                 const offer = waitFor(g, 'offered');
@@ -306,7 +320,7 @@ function Form() {
               <div key={p.id} style={{ marginTop: '1.4rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
                 <div className="row between"><strong>Competencia</strong><span className="muted small">Exclusivo para el equipo · Prof. {p.teacher_name}</span></div>
                 <p className="muted small">La cuota de competencia se divide por planes. Tu inscripción queda pendiente hasta que la profe la confirme.</p>
-                {alreadyIn(p) ? <p className="muted small">Ya está inscripta en competencia.</p> : (
+                {alreadyIn(p) ? <p className="muted small">Ya tiene lugar en competencia.</p> : (
                   <>
                     <Field label="Plan">
                       <select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
@@ -342,10 +356,11 @@ function Form() {
             );
           })}
         </fieldset>
-      </div>
+      </div>}
 
-      {!existing && (
+      {ready && !existing && (
         <div className="card">
+          <legend style={{ fontWeight: 700, color: 'var(--plum)', marginBottom: '.6rem' }}>4 · Confirmar</legend>
           <label className="check" style={{ marginBottom: '.7rem' }}><input type="checkbox" checked={s.image_consent} onChange={set('image_consent')} /><span>Autorizo el uso de fotos y videos de la persona inscripta en las redes de la escuela. (opcional)</span></label>
           <label className="check"><input type="checkbox" checked={s.accept_terms} onChange={set('accept_terms')} />
             <span>Declaro que los datos son verdaderos y que la persona inscripta está apta para realizar actividad física. Entiendo que la cuota se abona del 1 al {cat.feeDueDay} de cada mes y que pasada esa fecha se aplica un recargo.</span></label>
@@ -353,12 +368,12 @@ function Form() {
         </div>
       )}
 
-      <div className="total-bar">
+      {ready && <div className="total-bar">
         <div className="container row between">
           <div><span className="muted small">Total por mes</span><div className="fee-amount">{formatMoney(total)}</div></div>
           <button className="btn btn-primary" disabled={busy || chosen.length === 0 && Object.keys(planPick).length === 0}>{busy ? 'Enviando…' : 'Confirmar inscripción'}</button>
         </div>
-      </div>
+      </div>}
     </form>
   );
 }

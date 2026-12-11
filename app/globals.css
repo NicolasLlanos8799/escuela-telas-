@@ -308,3 +308,12 @@ table.t tr.clickable { cursor: pointer; } table.t tr.clickable:hover td { backgr
 table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
 @media (max-width: 720px) { table.t.cards tfoot { display: block; } table.t.cards tfoot tr { background: var(--cream); } table.t.cards tfoot td:empty { display: none; } }
 .pct input { padding: .35rem .5rem; }
+.stepper { display: flex; list-style: none; padding: 0; margin: 0 0 1rem; gap: .3rem; }
+.stepper li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: .75rem; font-weight: 600; color: var(--muted); position: relative; text-align: center; }
+.stepper li span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); font-weight: 800; font-size: .8rem; position: relative; z-index: 1; }
+.stepper li::before { content: ''; position: absolute; top: 14px; left: -50%; width: 100%; height: 2px; background: var(--line); }
+.stepper li:first-child::before { display: none; }
+.stepper li.done span { background: var(--plum-2); border-color: var(--plum-2); color: #fff; }
+.stepper li.done::before, .stepper li.now::before { background: var(--plum-2); }
+.stepper li.now span { border-color: var(--rose); color: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
+.stepper li.now { color: var(--plum); }
