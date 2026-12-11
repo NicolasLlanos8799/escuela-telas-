@@ -1,0 +1,21 @@
+import './globals.css';
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+
+export const metadata = {
+  metadataBase: new URL(BASE_URL),
+  title: 'Escuela de Telas — Inscripciones y cuotas online',
+  description: 'Clases de acrobacia en telas para todas las edades. Inscribite online, pagá tu cuota mensual y seguí tus clases.',
+  robots: { index: true, follow: true },
+  appleWebApp: { capable: true, title: 'Escuela de Telas', statusBarStyle: 'default' },
+};
+
+export const viewport = { themeColor: '#4a1d52', width: 'device-width', initialScale: 1 };
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="es-AR">
+      <body>{children}</body>
+    </html>
+  );
+}

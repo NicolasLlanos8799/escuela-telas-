@@ -1,0 +1,190 @@
+'use client';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { Alert, Badge, Field, Modal, Spinner, StatusBadge, useToast } from '@/components/ui';
+import { api } from '@/lib/clientApi';
+import { formatMoney } from '@/lib/money';
+import { formatDateAR, monthLabel } from '@/lib/dates';
+
+const CHIPS = [['', 'Todas'], ['pending', 'Pendientes'], ['overdue', 'Vencidas'], ['review', 'En revisión'], ['paid', 'Pagadas'], ['waived', 'Condonadas']];
+
+function PayModal({ fee, onClose, onDone }) {
+  const [method, setMethod] = useState('efectivo');
+  const [surcharge, setSurcharge] = useState(fee.status === 'review' ? fee.surcharge > 0 : fee.overdue);
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save() {
+    setBusy(true); setError('');
+    try {
+      await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'paid', method, applySurcharge: surcharge, amount: amount === '' ? undefined : amount, note } });
+      onDone('Pago registrado.');
+    } catch (e) { setError(e.message); setBusy(false); }
+  }
+  return (
+    <Modal title="Registrar pago" onClose={onClose}>
+      <p><strong>{fee.student_name}</strong><br /><span className="muted small">{fee.description} · {monthLabel(fee.period)}</span></p>
+      <Alert kind="bad">{error}</Alert>
+      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="mercadopago">Mercado Pago</option><option value="otro">Otro</option></select></Field>
+      <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
+      <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+      <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-ok" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Registrar pago'}</button></div>
+    </Modal>
+  );
+}
+
+function EditModal({ fee, onClose, onDone }) {
+  const [amount, setAmount] = useState(String(fee.amount));
+  const [due, setDue] = useState(fee.due_date);
+  const [note, setNote] = useState(fee.note || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function save() {
+    setBusy(true); setError('');
+    try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'edit', amount, due_date: due, note } }); onDone('Cuota actualizada.'); }
+    catch (e) { setError(e.message); setBusy(false); }
+  }
+  return (
+    <Modal title="Editar cuota" onClose={onClose}>
+      <p className="muted small">{fee.student_name} · {fee.description}</p>
+      <Alert kind="bad">{error}</Alert>
+      <Field label="Importe de la cuota"><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+      <Field label="Vencimiento (después se aplica recargo)"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
+      <Field label="Nota"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-dark" onClick={save} disabled={busy}>Guardar</button></div>
+    </Modal>
+  );
+}
+
+function RejectModal({ fee, onClose, onDone }) {
+  const [note, setNote] = useState('El comprobante no es legible / no coincide el importe.');
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'reject', note } }); onDone('Comprobante rechazado; se avisó a la familia.'); }
+    catch (e) { alert(e.message); setBusy(false); }
+  }
+  return (
+    <Modal title="Rechazar comprobante" onClose={onClose}>
+      <p className="muted small">{fee.student_name} · {fee.description}</p>
+      <Field label="Motivo (se le muestra a la familia)"><textarea value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-danger" onClick={save} disabled={busy}>Rechazar</button></div>
+    </Modal>
+  );
+}
+
+function Cuotas() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const [period, setPeriod] = useState(sp.get('period') || '');
+  const [teacher, setTeacher] = useState(sp.get('teacher') || '');
+  const [status, setStatus] = useState(sp.get('status') || '');
+  const [search, setSearch] = useState('');
+  const [data, setData] = useState(null);
+  const [teachers, setTeachers] = useState([]);
+  const [modal, setModal] = useState(null);
+  const [toastEl, toast] = useToast();
+
+  const load = useCallback(() => {
+    const q = new URLSearchParams();
+    if (period) q.set('period', period);
+    if (teacher) q.set('teacher', teacher);
+    if (status) q.set('status', status);
+    if (search) q.set('search', search);
+    return api(`/api/admin/fees?${q}`).then((d) => { setData(d); if (!period) setPeriod(d.period); });
+  }, [period, teacher, status, search]);
+
+  useEffect(() => { const t = setTimeout(() => load().catch((e) => toast(e.message, 'bad')), search ? 250 : 0); return () => clearTimeout(t); }, [load]);
+  useEffect(() => { api('/api/admin/catalog').then((d) => setTeachers(d.teachers)); }, []);
+
+  const act = (fee, json, okMsg) => async () => {
+    try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json }); toast(okMsg); load(); } catch (e) { toast(e.message, 'bad'); }
+  };
+  const done = (msg) => { setModal(null); toast(msg); load(); };
+  const exportUrl = `/api/admin/fees/export?${new URLSearchParams({ ...(period && { period }), ...(teacher && { teacher }), ...(status && { status }) })}`;
+
+  if (!data) return <Spinner />;
+  const t = data.total;
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>Cuotas</h1>
+        <div className="row">
+          <a className="btn btn-ghost btn-sm" href={exportUrl}>Exportar CSV</a>
+          <button className="btn btn-ghost btn-sm" onClick={async () => { const d = await api('/api/admin/fees', { method: 'POST' }); toast(d.created ? `Se generaron ${d.created} cuotas.` : 'Las cuotas del mes ya estaban generadas.'); load(); }}>Generar cuotas del mes</button>
+        </div>
+      </div>
+
+      <div className="filters">
+        <Field label="Mes"><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} /></Field>
+        <Field label="Profe">
+          <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
+            <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
+          </select>
+        </Field>
+        <Field label="Buscar alumna"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre" /></Field>
+      </div>
+
+      <div className="stats" style={{ marginBottom: '1rem' }}>
+        <div className="stat ok"><div className="n">{formatMoney(t.paidAmount)}</div><div className="l">Cobrado · {t.paid} cuota{t.paid === 1 ? '' : 's'}</div></div>
+        <div className="stat warn"><div className="n">{formatMoney(t.pendingAmount)}</div><div className="l">Pendiente en término · {t.pending}</div></div>
+        <div className="stat bad"><div className="n">{formatMoney(t.overdueAmount)}</div><div className="l">Vencido (con recargo) · {t.overdue}</div></div>
+        <div className="stat"><div className="n">{formatMoney(t.reviewAmount)}</div><div className="l">En revisión · {t.review}</div></div>
+      </div>
+
+      <div className="chips">{CHIPS.map(([v, l]) => <button key={v} className={`chip${status === v ? ' on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
+
+      {data.byTeacher.length > 1 && !teacher && (
+        <div className="table-wrap" style={{ marginBottom: '1rem' }}>
+          <table className="t">
+            <thead><tr><th>Profe</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th><th className="num">Vencidas</th></tr></thead>
+            <tbody>{data.byTeacher.map((x) => (
+              <tr key={x.teacherId ?? 'none'} className="clickable" onClick={() => setTeacher(String(x.teacherId ?? 'none'))}>
+                <td><strong>{x.teacher}</strong></td><td className="num">{formatMoney(x.paidAmount)}</td>
+                <td className="num">{formatMoney(x.pendingAmount + x.reviewAmount + x.overdueAmount)}</td><td className="num">{x.overdue}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="table-wrap">
+        <table className="t">
+          <thead><tr><th>Alumna</th><th>Clase / Profe</th><th>Vence</th><th className="num">Importe</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            {data.fees.length === 0 && <tr><td colSpan={6} className="muted">No hay cuotas con esos filtros.</td></tr>}
+            {data.fees.map((f) => (
+              <tr key={f.id}>
+                <td><strong>{f.student_name}</strong><div className="muted small">{f.client_name}{f.client_phone ? ` · ${f.client_phone}` : ''}</div></td>
+                <td>{f.description}<div className="muted small">{f.teacher_name}</div></td>
+                <td>{formatDateAR(f.due_date)}</td>
+                <td className="num"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
+                <td><StatusBadge status={f.display_status} />{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
+                <td>
+                  <div className="row" style={{ justifyContent: 'flex-end' }}>
+                    {f.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}
+                    {f.status === 'review' && <><button className="btn btn-ok btn-sm" onClick={act(f, { action: 'paid', method: 'transferencia' }, 'Transferencia aprobada.')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={() => setModal({ type: 'reject', fee: f })}>Rechazar</button></>}
+                    {f.status === 'pending' && <button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Registrar pago</button>}
+                    {['pending', 'review'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ type: 'edit', fee: f })}>Editar</button>}
+                    {f.status === 'pending' && <button className="btn btn-ghost btn-sm" onClick={() => confirm(`¿Condonar la cuota de ${f.student_name}?`) && act(f, { action: 'waive' }, 'Cuota condonada.')()}>Condonar</button>}
+                    {['paid', 'waived'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={() => confirm('¿Reabrir esta cuota como pendiente?') && act(f, { action: 'reopen' }, 'Cuota reabierta.')()}>Reabrir</button>}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {modal?.type === 'pay' && <PayModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.type === 'edit' && <EditModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.type === 'reject' && <RejectModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
+      {toastEl}
+    </>
+  );
+}
+
+export default function Page() { return <Suspense><Cuotas /></Suspense>; }

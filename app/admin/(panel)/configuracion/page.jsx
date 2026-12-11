@@ -1,0 +1,110 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Alert, Field, Spinner, useToast } from '@/components/ui';
+import PushPrompt from '@/components/PushPrompt';
+import { api } from '@/lib/clientApi';
+
+const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+export default function Configuracion() {
+  const [data, setData] = useState(null);
+  const [s, setS] = useState(null);
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [toastEl, toast] = useToast();
+
+  useEffect(() => { api('/api/admin/settings').then((d) => { setData(d); setS(d.settings); }); }, []);
+  if (!s) return <Spinner />;
+  const set = (k) => (e) => setS((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      const { id, updated_at, last_overdue_digest, ...body } = s;
+      const d = await api('/api/admin/settings', { method: 'PATCH', json: body });
+      setS(d.settings); toast('Configuración guardada.');
+    } catch (err) { setError(err.message); window.scrollTo({ top: 0, behavior: 'smooth' }); } finally { setBusy(false); }
+  }
+  async function changePw(e) {
+    e.preventDefault();
+    try { await api('/api/admin/auth/change-password', { method: 'POST', json: pw }); setPw({ currentPassword: '', newPassword: '' }); toast('Contraseña actualizada.'); }
+    catch (err) { toast(err.message, 'bad'); }
+  }
+  const toggleMonth = (m) => setS((x) => ({ ...x, billing_months: x.billing_months.includes(m) ? x.billing_months.filter((y) => y !== m) : [...x.billing_months, m] }));
+  const ints = data.integrations;
+
+  return (
+    <>
+      <div className="page-head"><h1>Configuración</h1></div>
+      <PushPrompt endpoint="/api/admin/push/subscribe" text="Recibí un aviso en este dispositivo con cada inscripción, baja y pago." />
+      <form onSubmit={save}>
+        <Alert kind="bad">{error}</Alert>
+
+        <div className="card">
+          <h2>Cuotas y recargo</h2>
+          <div className="grid2">
+            <Field label="Se paga del día 1 al día…" hint="Ese día es el último sin recargo (y el del aviso “hoy vence”)."><input type="number" min="1" max="28" value={s.fee_due_day} onChange={set('fee_due_day')} /></Field>
+            <Field label="Días para pagar la primera cuota" hint="Si alguien se inscribe pasado el vencimiento, tiene estos días antes del recargo."><input type="number" min="0" max="31" value={s.new_enrollment_grace_days} onChange={set('new_enrollment_grace_days')} /></Field>
+            <Field label="Tipo de recargo"><select value={s.surcharge_type} onChange={set('surcharge_type')}><option value="percent">Porcentaje de la cuota</option><option value="fixed">Monto fijo ($)</option></select></Field>
+            <Field label={s.surcharge_type === 'percent' ? 'Recargo (%)' : 'Recargo ($)'}><input type="number" min="0" step="0.01" value={s.surcharge_value} onChange={set('surcharge_value')} /></Field>
+          </div>
+          <div className="field"><label>Meses en que se cobra</label>
+            <div className="row">{MONTHS.map((n, i) => <button type="button" key={n} className={`chip${s.billing_months.includes(i + 1) ? ' on' : ''}`} onClick={() => toggleMonth(i + 1)}>{n}</button>)}</div>
+            <span className="hint">Los meses sin tilde (por ejemplo enero y febrero) no generan cuotas.</span></div>
+          <label className="check"><input type="checkbox" checked={s.notify_fee_open} onChange={set('notify_fee_open')} /><span>Avisar a las familias el día 1 que ya pueden pagar</span></label>
+        </div>
+
+        <div className="card">
+          <h2>Cómo pagan</h2>
+          <Field label="Datos para transferir" hint="Se muestran en “Mis cuotas” cuando eligen pagar por transferencia."><textarea value={s.payment_instructions || ''} onChange={set('payment_instructions')} placeholder={'Alias: escuela.telas\nCBU: 0000…\nTitular: …'} /></Field>
+          <label className="check"><input type="checkbox" checked={s.mp_enabled} onChange={set('mp_enabled')} /><span>Permitir pago online con Mercado Pago</span></label>
+          {!ints.mercadoPago && <p className="small muted" style={{ marginTop: '.5rem' }}>Mercado Pago todavía no está conectado en el servidor (falta <code>MERCADOPAGO_ACCESS_TOKEN</code>); mientras tanto sólo se muestra la transferencia.</p>}
+        </div>
+
+        <div className="card">
+          <h2>Inscripciones</h2>
+          <div className="grid2">
+            <Field label="Año vigente"><input type="number" value={s.enrollment_year} onChange={set('enrollment_year')} /></Field>
+          </div>
+          <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.enrollment_open} onChange={set('enrollment_open')} /><span>Inscripciones abiertas</span></label>
+          <label className="check"><input type="checkbox" checked={s.require_docs} onChange={set('require_docs')} /><span>Exigir DNI y certificado médico para poder inscribirse</span></label>
+        </div>
+
+        <div className="card">
+          <h2>La escuela</h2>
+          <div className="grid2">
+            <Field label="Nombre"><input type="text" value={s.business_name} onChange={set('business_name')} /></Field>
+            <Field label="Subtítulo (opcional)"><input type="text" value={s.business_subtitle || ''} onChange={set('business_subtitle')} /></Field>
+            <Field label="Teléfono / WhatsApp"><input type="text" value={s.phone || ''} onChange={set('phone')} /></Field>
+            <Field label="Dirección"><input type="text" value={s.address || ''} onChange={set('address')} /></Field>
+          </div>
+          <Field label="Email de la escuela" hint="Recibe los avisos de inscripciones, bajas y pagos, y sirve para recuperar la contraseña del panel."><input type="email" value={s.notify_owner_email || ''} onChange={set('notify_owner_email')} /></Field>
+          <label className="check"><input type="checkbox" checked={s.notify_owner_email_enabled} onChange={set('notify_owner_email_enabled')} /><span>Recibir avisos por email</span></label>
+        </div>
+
+        <div className="card flat">
+          <h3>Estado de las conexiones</h3>
+          <div className="row">
+            <span className={`badge ${ints.email ? 'ok' : 'bad'}`}>Email {ints.email ? 'activo' : 'sin configurar'}</span>
+            <span className={`badge ${ints.push ? 'ok' : 'warn'}`}>Push {ints.push ? 'activo' : 'sin configurar'}</span>
+            <span className={`badge ${ints.mercadoPago ? 'ok' : 'warn'}`}>Mercado Pago {ints.mercadoPago ? 'activo' : 'sin conectar'}</span>
+          </div>
+        </div>
+
+        <div className="total-bar"><div className="container row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-dark" disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button></div></div>
+      </form>
+
+      <form className="card" onSubmit={changePw} style={{ marginTop: '1rem' }}>
+        <h2>Contraseña del panel</h2>
+        <div className="grid2">
+          <Field label="Actual"><input type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} /></Field>
+          <Field label="Nueva" hint="Mínimo 8 caracteres."><input type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} /></Field>
+        </div>
+        <button className="btn btn-ghost" disabled={!pw.currentPassword || pw.newPassword.length < 8}>Cambiar contraseña</button>
+      </form>
+      {toastEl}
+    </>
+  );
+}

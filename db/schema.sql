@@ -1,0 +1,320 @@
+-- ============================================================================
+-- ESQUEMA — Escuela de acrobacia en telas
+-- Inscripciones anuales, grupos con cupo, cuotas mensuales y bajas.
+--
+-- Postgres 14+ (probado en 16). Idempotente: se puede correr más de una vez
+-- (`npm run db:schema`). Convención de días: 0=domingo … 6=sábado.
+-- ============================================================================
+
+-- ---------------------------------------------------------------------------
+-- Configuración de la escuela (una sola fila, id = 1)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS settings (
+  id                         INTEGER      PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  business_name              VARCHAR(150) NOT NULL DEFAULT 'Escuela de Telas',
+  business_subtitle          VARCHAR(150),
+  phone                      VARCHAR(50),
+  address                    VARCHAR(255),
+  timezone                   VARCHAR(50)  NOT NULL DEFAULT 'America/Argentina/Buenos_Aires',
+  notify_owner_email         VARCHAR(150),
+  notify_owner_email_enabled BOOLEAN      NOT NULL DEFAULT true,
+
+  -- Inscripciones: se hacen una sola vez por año.
+  enrollment_year            INTEGER      NOT NULL DEFAULT EXTRACT(YEAR FROM now())::int,
+  enrollment_open            BOOLEAN      NOT NULL DEFAULT true,
+
+  -- Cuotas: se abonan del día 1 al `fee_due_day` de cada mes.
+  fee_due_day                INTEGER      NOT NULL DEFAULT 10 CHECK (fee_due_day BETWEEN 1 AND 28),
+  surcharge_type             VARCHAR(10)  NOT NULL DEFAULT 'percent' CHECK (surcharge_type IN ('percent', 'fixed')),
+  surcharge_value            NUMERIC(10,2) NOT NULL DEFAULT 10 CHECK (surcharge_value >= 0),
+  -- Cuota del mes en que se inscribe alguien después del vencimiento:
+  -- vence a los N días de la inscripción (sin recargo hasta entonces).
+  new_enrollment_grace_days  INTEGER      NOT NULL DEFAULT 3 CHECK (new_enrollment_grace_days >= 0),
+  notify_fee_open            BOOLEAN      NOT NULL DEFAULT true,   -- aviso el día 1
+  require_docs               BOOLEAN      NOT NULL DEFAULT false,  -- exigir DNI y certificado para inscribirse
+  last_overdue_digest        CHAR(7),                              -- período del último resumen de morosas al dueño
+  -- Meses del año en que se generan cuotas (1–12). Por defecto todos; si la
+  -- escuela cierra en verano, se destildan enero y febrero desde Configuración.
+  billing_months             INTEGER[]    NOT NULL DEFAULT '{1,2,3,4,5,6,7,8,9,10,11,12}',
+
+  -- Cómo se paga
+  payment_instructions       TEXT,        -- alias / CBU / titular, se muestra en "Mis cuotas"
+  mp_enabled                 BOOLEAN      NOT NULL DEFAULT true,   -- sólo funciona si hay MERCADOPAGO_ACCESS_TOKEN
+
+  -- Acceso del panel (un solo dueño)
+  admin_password_hash        TEXT,
+  password_reset_token       TEXT,
+  password_reset_expires     TIMESTAMPTZ,
+  updated_at                 TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+INSERT INTO settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Profesoras
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS teachers (
+  id         SERIAL       PRIMARY KEY,
+  name       VARCHAR(120) NOT NULL,
+  email      VARCHAR(150),
+  active     BOOLEAN      NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Clases (programas) y sus grupos
+--   programs → "Clase de Tela Infantil · Multinivel · Prof. Tati Argüello"
+--   groups   → "Grupo 2 · lunes y miércoles 19:30–21:00 · cupo 16 · $X"
+--
+-- kind = 'regular'     → la alumna elige un grupo y paga la cuota del grupo.
+-- kind = 'competencia' → se contrata un PLAN (competition_plans); los grupos
+--                        son los horarios de cada componente del plan.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS programs (
+  id          SERIAL       PRIMARY KEY,
+  name        VARCHAR(120) NOT NULL,                 -- "Tela infantil"
+  level_label VARCHAR(120),                          -- "Multinivel", "Nivel intermedio y avanzado"
+  teacher_id  INTEGER      REFERENCES teachers(id) ON DELETE SET NULL,
+  kind        VARCHAR(12)  NOT NULL DEFAULT 'regular' CHECK (kind IN ('regular', 'competencia')),
+  description TEXT,
+  min_age     INTEGER,                               -- informativo (ej. infantil)
+  max_age     INTEGER,
+  active      BOOLEAN      NOT NULL DEFAULT true,
+  sort_order  INTEGER      NOT NULL DEFAULT 0,
+  created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS class_groups (
+  id          SERIAL        PRIMARY KEY,
+  program_id  INTEGER       NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+  label       VARCHAR(80),                           -- "Grupo 1" (vacío si hay uno solo)
+  days        INTEGER[]     NOT NULL,                -- {1,3} = lunes y miércoles
+  start_time  TIME          NOT NULL,
+  end_time    TIME          NOT NULL,
+  capacity    INTEGER       NOT NULL CHECK (capacity >= 1),
+  monthly_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (monthly_fee >= 0), -- ignorado en competencia (cobra el plan)
+  component   VARCHAR(30),                           -- sólo competencia: entrenamiento | preparacion_fisica | tecnica | practica_libre
+  active      BOOLEAN       NOT NULL DEFAULT true,
+  sort_order  INTEGER       NOT NULL DEFAULT 0,
+  created_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  CHECK (end_time > start_time),
+  CHECK (cardinality(days) >= 1)
+);
+
+CREATE INDEX IF NOT EXISTS idx_class_groups_program ON class_groups(program_id);
+
+-- Planes de la cuota de competencia. `items` dice cuántos grupos de cada
+-- componente incluye: [{"component":"entrenamiento","count":2}, …]
+CREATE TABLE IF NOT EXISTS competition_plans (
+  id          SERIAL        PRIMARY KEY,
+  program_id  INTEGER       NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+  name        VARCHAR(80)   NOT NULL,                -- "Plan 3"
+  description TEXT,
+  monthly_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (monthly_fee >= 0),
+  items       JSONB         NOT NULL DEFAULT '[]'::jsonb,
+  active      BOOLEAN       NOT NULL DEFAULT true,
+  sort_order  INTEGER       NOT NULL DEFAULT 0,
+  created_at  TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Responsables con cuenta (ver también clientAuth.js).
+-- Una cuenta puede inscribir a varias alumnas (hijas, hermanas…).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS clients (
+  id                   SERIAL       PRIMARY KEY,
+  name                 VARCHAR(150) NOT NULL,
+  email                VARCHAR(150),
+  phone                VARCHAR(50),
+  notes                TEXT,
+  password_hash        TEXT,
+  email_verified       BOOLEAN      NOT NULL DEFAULT false,
+  verify_token         TEXT,
+  verify_expires       TIMESTAMPTZ,
+  reset_token          TEXT,
+  reset_expires        TIMESTAMPTZ,
+  active               BOOLEAN      NOT NULL DEFAULT true,
+  last_login_at        TIMESTAMPTZ,
+  notify_push_enabled  BOOLEAN      NOT NULL DEFAULT true,
+  notify_email_enabled BOOLEAN      NOT NULL DEFAULT true,
+  created_at           TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clients_email ON clients (lower(email)) WHERE email IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS client_sessions (
+  id         SERIAL      PRIMARY KEY,
+  client_id  INTEGER     NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  token_hash TEXT        NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_client_sessions_client ON client_sessions(client_id);
+
+-- ---------------------------------------------------------------------------
+-- Archivos (DNI, certificado médico, comprobantes de transferencia).
+-- Se guardan en la base —no en un bucket público— porque son datos sensibles
+-- (a menudo de menores). Sólo se sirven por rutas con sesión: la dueña del
+-- archivo (responsable) o el panel admin. Tope de 3 MB por archivo.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS files (
+  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  filename   VARCHAR(200) NOT NULL,
+  mime       VARCHAR(100) NOT NULL,
+  size       INTEGER      NOT NULL,
+  data       BYTEA        NOT NULL,
+  created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Alumnas. `client_id` = la cuenta responsable (madre/padre/tutor o la
+-- propia alumna si es adulta).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS students (
+  id                      SERIAL       PRIMARY KEY,
+  client_id               INTEGER      NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  first_name              VARCHAR(100) NOT NULL,
+  last_name               VARCHAR(100) NOT NULL,
+  dni                     VARCHAR(20)  NOT NULL,
+  birth_date              DATE         NOT NULL,
+  phone                   VARCHAR(50),
+  email                   VARCHAR(150),
+  address                 VARCHAR(255),
+  health_insurance        VARCHAR(150),            -- obra social / prepaga
+  emergency_name          VARCHAR(150) NOT NULL,
+  emergency_phone         VARCHAR(50)  NOT NULL,
+  medical_notes           TEXT,                    -- alergias, lesiones, medicación
+  -- Sólo si es menor de edad
+  guardian_name           VARCHAR(150),
+  guardian_dni            VARCHAR(20),
+  guardian_phone          VARCHAR(50),
+  image_consent           BOOLEAN      NOT NULL DEFAULT false,  -- uso de fotos/videos
+  terms_accepted_at       TIMESTAMPTZ,
+  dni_file_id             UUID         REFERENCES files(id) ON DELETE SET NULL,
+  medical_file_id         UUID         REFERENCES files(id) ON DELETE SET NULL,
+  docs_status             VARCHAR(12)  NOT NULL DEFAULT 'pendiente' CHECK (docs_status IN ('pendiente', 'aprobado', 'observado')),
+  docs_note               TEXT,                    -- motivo si queda "observado"
+  admin_notes             TEXT,
+  created_at              TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  updated_at              TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_students_client ON students(client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_students_dni ON students(regexp_replace(dni, '\D', '', 'g'));
+
+-- ---------------------------------------------------------------------------
+-- Inscripciones (una alumna puede tener varias: por ejemplo Tela juvenil +
+-- Flexibilidad). El grupo queda fijo para todo el año.
+--
+--   kind = 'group' → program_id + un grupo en enrollment_groups
+--   kind = 'plan'  → competencia: plan_id + un grupo por cada ítem del plan
+--
+-- `teacher_id`, `label` y `monthly_fee` son SNAPSHOTS: si después cambia el
+-- precio o la profe, las cuotas ya generadas y el historial no se alteran.
+-- status: pending (esperando aprobación de la escuela — competencia)
+--         active · baja · rejected
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS enrollments (
+  id          SERIAL        PRIMARY KEY,
+  student_id  INTEGER       NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  year        INTEGER       NOT NULL,
+  kind        VARCHAR(8)    NOT NULL CHECK (kind IN ('group', 'plan')),
+  program_id  INTEGER       NOT NULL REFERENCES programs(id),
+  plan_id     INTEGER       REFERENCES competition_plans(id),
+  teacher_id  INTEGER       REFERENCES teachers(id) ON DELETE SET NULL,
+  label       VARCHAR(255)  NOT NULL,
+  monthly_fee NUMERIC(10,2) NOT NULL,
+  status      VARCHAR(10)   NOT NULL DEFAULT 'active' CHECK (status IN ('pending', 'active', 'baja', 'rejected')),
+  enrolled_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  approved_at TIMESTAMPTZ,
+  baja_at     TIMESTAMPTZ,
+  baja_reason TEXT,
+  baja_by     VARCHAR(10),                       -- 'client' | 'admin'
+  CHECK ((kind = 'plan') = (plan_id IS NOT NULL))
+);
+
+CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
+CREATE INDEX IF NOT EXISTS idx_enrollments_status ON enrollments(status);
+-- Una alumna no puede estar dos veces en la misma clase el mismo año.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enrollment_program
+  ON enrollments(student_id, program_id, year) WHERE status IN ('pending', 'active');
+
+CREATE TABLE IF NOT EXISTS enrollment_groups (
+  enrollment_id INTEGER NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+  group_id      INTEGER NOT NULL REFERENCES class_groups(id),
+  PRIMARY KEY (enrollment_id, group_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_enrollment_groups_group ON enrollment_groups(group_id);
+
+-- ---------------------------------------------------------------------------
+-- Cuotas mensuales — una por inscripción y mes.
+--
+-- status: pending → (la alumna avisa su transferencia) review → paid
+--         waived (condonada) · cancelled (baja antes del mes)
+--
+-- `surcharge` se fija en el momento en que se paga o se informa el pago
+-- (nunca se recalcula después), por eso la fecha que cuenta es
+-- `submitted_at` y no cuándo la escuela lo aprueba.
+-- teacher_id se copia de la inscripción: es lo que permite que cada profe
+-- controle las cuotas de sus grupos.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS fees (
+  id               SERIAL        PRIMARY KEY,
+  enrollment_id    INTEGER       NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+  student_id       INTEGER       NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  teacher_id       INTEGER       REFERENCES teachers(id) ON DELETE SET NULL,
+  period           CHAR(7)       NOT NULL,                   -- 'YYYY-MM'
+  description      VARCHAR(255)  NOT NULL,
+  amount           NUMERIC(10,2) NOT NULL CHECK (amount >= 0),
+  due_date         DATE          NOT NULL,
+  status           VARCHAR(10)   NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'review', 'paid', 'waived', 'cancelled')),
+  surcharge        NUMERIC(10,2) NOT NULL DEFAULT 0,
+  paid_amount      NUMERIC(10,2),
+  paid_at          TIMESTAMPTZ,
+  paid_method      VARCHAR(20),                              -- mercadopago | transferencia | efectivo | otro
+  submitted_at     TIMESTAMPTZ,                              -- cuando la alumna informó el pago
+  proof_file_id    UUID          REFERENCES files(id) ON DELETE SET NULL,
+  mp_payment_id    VARCHAR(40),
+  note             TEXT,
+  reminder_open_at    TIMESTAMPTZ,
+  reminder_last_at    TIMESTAMPTZ,
+  reminder_overdue_at TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  UNIQUE (enrollment_id, period)
+);
+
+CREATE INDEX IF NOT EXISTS idx_fees_period ON fees(period);
+CREATE INDEX IF NOT EXISTS idx_fees_status ON fees(status);
+CREATE INDEX IF NOT EXISTS idx_fees_teacher ON fees(teacher_id, period);
+CREATE INDEX IF NOT EXISTS idx_fees_student ON fees(student_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fees_mp_payment ON fees(mp_payment_id) WHERE mp_payment_id IS NOT NULL;
+
+-- ---------------------------------------------------------------------------
+-- Notificaciones push (ver lib/push.js y lib/clientPush.js)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS admin_push_subscriptions (
+  id           SERIAL      PRIMARY KEY,
+  endpoint     TEXT        NOT NULL UNIQUE,
+  p256dh       TEXT        NOT NULL,
+  auth         TEXT        NOT NULL,
+  user_agent   TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS client_push_subscriptions (
+  id           SERIAL      PRIMARY KEY,
+  client_id    INTEGER     NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  endpoint     TEXT        NOT NULL UNIQUE,
+  p256dh       TEXT        NOT NULL,
+  auth         TEXT        NOT NULL,
+  user_agent   TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_client_push_client ON client_push_subscriptions(client_id);

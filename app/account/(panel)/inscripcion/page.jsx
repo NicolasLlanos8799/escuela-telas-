@@ -1,0 +1,311 @@
+'use client';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Alert, Field, Spinner } from '@/components/ui';
+import { api, prepareFile } from '@/lib/clientApi';
+import { formatMoney } from '@/lib/money';
+import { ageOn, groupsOverlap, formatScheduleShort } from '@/lib/dates';
+
+const COMPONENT = { entrenamiento: 'Entrenamiento de competencia', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
+const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', address: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '', image_consent: false, accept_terms: false };
+
+function FilePick({ label, hint, file, onFile, error }) {
+  const ref = useRef();
+  return (
+    <Field label={label} hint={hint} error={error}>
+      <div className={`filebox${file ? ' has' : ''}`}>
+        <input ref={ref} type="file" accept="image/*,application/pdf" onChange={async (e) => { const f = e.target.files?.[0]; onFile(f ? await prepareFile(f) : null); }} />
+        {file && <div className="small" style={{ marginTop: '.4rem' }}>✓ {file.name} · {(file.size / 1024).toFixed(0)} KB <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onFile(null); if (ref.current) ref.current.value = ''; }}>Quitar</button></div>}
+      </div>
+    </Field>
+  );
+}
+
+function Form() {
+  const preselected = useSearchParams().get('alumna');
+  const [cat, setCat] = useState(null);
+  const [students, setStudents] = useState([]);
+  const [studentId, setStudentId] = useState(preselected || 'new');
+  const [s, setS] = useState(EMPTY);
+  const [dni, setDni] = useState(null);
+  const [cert, setCert] = useState(null);
+  const [picks, setPicks] = useState({});       // programId -> groupId (clases comunes)
+  const [planPick, setPlanPick] = useState({}); // programId -> { planId, groupIds: [] }
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+
+  useEffect(() => {
+    Promise.all([api('/api/account/catalog'), api('/api/account/students')]).then(([c, st]) => {
+      setCat(c);
+      setStudents(st.students);
+      if (!st.students.some((x) => String(x.id) === String(preselected))) setStudentId(st.students.length === 1 && !preselected ? String(st.students[0].id) : 'new');
+    }).catch((e) => setError(e.message));
+  }, [preselected]);
+
+  const existing = studentId !== 'new' ? students.find((x) => String(x.id) === String(studentId)) : null;
+  const today = new Date().toLocaleDateString('en-CA');
+  const age = existing ? ageOn(existing.birth_date, today) : (/^\d{4}-\d{2}-\d{2}$/.test(s.birth_date) ? ageOn(s.birth_date, today) : null);
+  const minor = age !== null && age < 18;
+
+  // Todos los grupos elegidos (para superposición y total)
+  const chosen = useMemo(() => {
+    if (!cat) return [];
+    const byId = new Map(cat.programs.flatMap((p) => p.groups.map((g) => [g.id, { ...g, program: p }])));
+    const list = [];
+    for (const gid of Object.values(picks)) if (gid) list.push(byId.get(gid));
+    for (const pp of Object.values(planPick)) for (const gid of pp.groupIds) list.push(byId.get(gid));
+    return list.filter(Boolean);
+  }, [cat, picks, planPick]);
+
+  const occupied = useMemo(() => {
+    const list = [];
+    if (existing && cat) {
+      const byId = new Map(cat.programs.flatMap((p) => p.groups.map((g) => [g.id, g])));
+      for (const e of existing.enrollments.filter((x) => ['active', 'pending'].includes(x.status) && x.year === cat.year)) for (const g of e.groups || []) { const gg = byId.get(g.id); if (gg) list.push(gg); }
+    }
+    return list;
+  }, [existing, cat]);
+
+  const clash = (g) => [...occupied, ...chosen.filter((c) => c.id !== g.id)].some((o) => o.id !== g.id && groupsOverlap(g, o));
+  const alreadyIn = (program) => existing?.enrollments.some((e) => ['active', 'pending'].includes(e.status) && e.year === cat.year && e.program_id === program.id);
+
+  const total = useMemo(() => {
+    if (!cat) return 0;
+    let t = 0;
+    for (const [pid, gid] of Object.entries(picks)) { const p = cat.programs.find((x) => x.id === Number(pid)); const g = p?.groups.find((x) => x.id === gid); if (g) t += g.monthly_fee; }
+    for (const [pid, pp] of Object.entries(planPick)) { const p = cat.programs.find((x) => x.id === Number(pid)); const pl = p?.plans.find((x) => x.id === pp.planId); if (pl) t += pl.monthly_fee; }
+    return t;
+  }, [cat, picks, planPick]);
+
+  const set = (k) => (e) => setS((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+
+  function togglePlanGroup(program, plan, group) {
+    setPlanPick((cur) => {
+      const now = cur[program.id] || { planId: plan.id, groupIds: [] };
+      const has = now.groupIds.includes(group.id);
+      const needed = plan.items.find((it) => it.component === group.component)?.count || 0;
+      const sameComp = now.groupIds.filter((id) => program.groups.find((g) => g.id === id)?.component === group.component);
+      let groupIds = has ? now.groupIds.filter((id) => id !== group.id) : [...now.groupIds, group.id];
+      if (!has && sameComp.length >= needed) groupIds = groupIds.filter((id) => id !== sameComp[0]); // reemplaza el más viejo
+      return { ...cur, [program.id]: { planId: plan.id, groupIds } };
+    });
+  }
+
+  const planComplete = (program) => {
+    const pp = planPick[program.id];
+    const plan = pp && program.plans.find((p) => p.id === pp.planId);
+    if (!plan) return false;
+    return plan.items.every((it) => pp.groupIds.filter((id) => program.groups.find((g) => g.id === id)?.component === it.component).length === it.count);
+  };
+
+  async function submit(e) {
+    e.preventDefault();
+    setError(''); setErrors({});
+    const selections = [
+      ...Object.values(picks).filter(Boolean).map((groupId) => ({ groupId })),
+      ...Object.values(planPick).filter((pp) => pp.groupIds.length).map((pp) => ({ planId: pp.planId, groupIds: pp.groupIds })),
+    ];
+    if (!selections.length) return setError('Elegí al menos una clase.');
+    for (const p of cat.programs.filter((x) => x.kind === 'competencia')) {
+      if (planPick[p.id]?.groupIds.length && !planComplete(p)) return setError(`Completá los horarios del plan de ${p.name}: tenés que elegir todos los grupos que incluye.`);
+    }
+    if (!existing && !s.accept_terms) return setErrors({ accept_terms: 'Tenés que aceptar las condiciones.' }) || setError('Tenés que aceptar las condiciones para inscribirte.');
+
+    const form = new FormData();
+    form.set('data', JSON.stringify(existing ? { studentId: existing.id, selections } : { student: s, selections }));
+    if (dni) form.set('dni', dni);
+    if (cert) form.set('certificado', cert);
+    setBusy(true);
+    try {
+      const d = await api('/api/account/students', { method: 'POST', form });
+      setDone(d);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setError(err.message); setErrors(err.fields || {});
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally { setBusy(false); }
+  }
+
+  if (!cat) return error ? <Alert kind="bad">{error}</Alert> : <Spinner />;
+
+  if (done) {
+    return (
+      <div className="card center">
+        <div style={{ fontSize: '2.4rem' }}>🎉</div>
+        <h1>¡Inscripción recibida!</h1>
+        <p>{done.student.name} quedó anotada en:</p>
+        <ul style={{ textAlign: 'left', maxWidth: 460, margin: '0 auto 1rem' }}>{done.enrollments.map((e) => <li key={e.id}>{e.label} {e.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
+        {done.docsMissing.length > 0 && <Alert kind="warn">Todavía falta subir {done.docsMissing.join(' y ')}. Podés hacerlo desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
+        <p className="muted">Te mandamos un email con el resumen. La cuota se abona del 1 al {cat.feeDueDay} de cada mes.</p>
+        <div className="row" style={{ justifyContent: 'center' }}>
+          <a className="btn btn-primary" href="/account/cuotas">Ver mis cuotas</a>
+          <a className="btn btn-ghost" href="/account/alumnas">Mis alumnas</a>
+        </div>
+      </div>
+    );
+  }
+
+  if (!cat.enrollmentOpen) return <Alert kind="warn">Las inscripciones están cerradas por el momento.</Alert>;
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <div className="page-head"><h1>Inscripción {cat.year}</h1></div>
+      <p className="muted">La inscripción se hace una sola vez en el año. Cada alumna queda en un grupo y horario fijo.</p>
+      <Alert kind="bad">{error}</Alert>
+
+      {students.length > 0 && (
+        <div className="card">
+          <Field label="¿A quién inscribís?">
+            <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+              {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya registrada)</option>)}
+              <option value="new">Otra alumna nueva</option>
+            </select>
+          </Field>
+        </div>
+      )}
+
+      {!existing && (
+        <>
+          <div className="card">
+            <fieldset>
+              <legend>Datos de la alumna</legend>
+              <div className="grid2">
+                <Field label="Nombre" error={errors.first_name}><input type="text" value={s.first_name} onChange={set('first_name')} autoComplete="off" /></Field>
+                <Field label="Apellido" error={errors.last_name}><input type="text" value={s.last_name} onChange={set('last_name')} autoComplete="off" /></Field>
+                <Field label="DNI" error={errors.dni}><input type="text" inputMode="numeric" value={s.dni} onChange={set('dni')} placeholder="Sin puntos" /></Field>
+                <Field label="Fecha de nacimiento" error={errors.birth_date}><input type="date" value={s.birth_date} onChange={set('birth_date')} max={today} /></Field>
+                <Field label="Celular (opcional)" error={errors.phone}><input type="tel" value={s.phone} onChange={set('phone')} /></Field>
+                <Field label="Email (opcional)" error={errors.email}><input type="email" value={s.email} onChange={set('email')} /></Field>
+              </div>
+              <Field label="Domicilio (opcional)"><input type="text" value={s.address} onChange={set('address')} /></Field>
+            </fieldset>
+          </div>
+
+          {minor && (
+            <div className="card">
+              <fieldset>
+                <legend>Madre, padre o tutor</legend>
+                <p className="muted small">Como la alumna es menor de edad ({age} años), necesitamos los datos de un responsable.</p>
+                <div className="grid2">
+                  <Field label="Nombre y apellido" error={errors.guardian_name}><input type="text" value={s.guardian_name} onChange={set('guardian_name')} /></Field>
+                  <Field label="DNI" error={errors.guardian_dni}><input type="text" inputMode="numeric" value={s.guardian_dni} onChange={set('guardian_dni')} /></Field>
+                  <Field label="Celular" error={errors.guardian_phone}><input type="tel" value={s.guardian_phone} onChange={set('guardian_phone')} /></Field>
+                </div>
+              </fieldset>
+            </div>
+          )}
+
+          <div className="card">
+            <fieldset>
+              <legend>Salud y emergencias</legend>
+              <div className="grid2">
+                <Field label="Obra social / prepaga (opcional)"><input type="text" value={s.health_insurance} onChange={set('health_insurance')} /></Field>
+                <span />
+                <Field label="Contacto de emergencia" error={errors.emergency_name}><input type="text" value={s.emergency_name} onChange={set('emergency_name')} placeholder="Nombre y vínculo" /></Field>
+                <Field label="Teléfono de emergencia" error={errors.emergency_phone}><input type="tel" value={s.emergency_phone} onChange={set('emergency_phone')} /></Field>
+              </div>
+              <Field label="Lesiones, alergias o algo que debamos saber (opcional)"><textarea value={s.medical_notes} onChange={set('medical_notes')} /></Field>
+            </fieldset>
+          </div>
+
+          <div className="card">
+            <fieldset>
+              <legend>Documentación</legend>
+              <p className="muted small">Son datos sensibles: sólo los ve la escuela. Fotos o PDF de hasta 2 MB (las fotos se reducen solas).{cat.requireDocs ? ' Son obligatorios para inscribirte.' : ' Si no los tenés a mano podés subirlos después desde “Mis alumnas”, pero el lugar se confirma con la documentación completa.'}</p>
+              <FilePick label="Foto del DNI (frente y dorso)" hint="Si son dos fotos, juntalas en un PDF o sacá una sola con ambos lados." file={dni} onFile={setDni} error={errors.files} />
+              <FilePick label="Certificado médico (apto para actividad física)" file={cert} onFile={setCert} />
+            </fieldset>
+          </div>
+        </>
+      )}
+
+      <div className="card">
+        <fieldset>
+          <legend>Clases</legend>
+          <p className="muted small">Elegí un grupo por clase. Los horarios que se pisan con otros ya elegidos aparecen deshabilitados.</p>
+          {cat.programs.filter((p) => p.kind === 'regular').map((p) => (
+            <div key={p.id} style={{ marginBottom: '1.1rem' }}>
+              <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
+              {alreadyIn(p) && <p className="muted small">Ya está inscripta en esta clase.</p>}
+              {!alreadyIn(p) && p.groups.map((g) => {
+                const sel = picks[p.id] === g.id;
+                const off = g.full || (!sel && clash(g));
+                const outOfAge = (p.min_age != null && age !== null && age < p.min_age) || (p.max_age != null && age !== null && age > p.max_age);
+                return (
+                  <label key={g.id} className={`opt${sel ? ' sel' : ''}${off || outOfAge ? ' off' : ''}`}>
+                    <input type="radio" name={`p${p.id}`} checked={sel} disabled={off || outOfAge} onChange={() => setPicks({ ...picks, [p.id]: g.id })} onClick={() => sel && setPicks({ ...picks, [p.id]: null })} />
+                    <span className="grow"><strong>{g.label || 'Horario'}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugar${g.left === 1 ? '' : 'es'} disponible${g.left === 1 ? '' : 's'}`} · {formatMoney(g.monthly_fee)} por mes{!g.full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
+                  </label>
+                );
+              })}
+              {!alreadyIn(p) && picks[p.id] && <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.4rem' }} onClick={() => setPicks({ ...picks, [p.id]: null })}>No quiero esta clase</button>}
+            </div>
+          ))}
+
+          {cat.programs.filter((p) => p.kind === 'competencia').map((p) => {
+            const pp = planPick[p.id];
+            const plan = pp && p.plans.find((x) => x.id === pp.planId);
+            return (
+              <div key={p.id} style={{ marginTop: '1.4rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+                <div className="row between"><strong>Competencia</strong><span className="muted small">Exclusivo para el equipo · Prof. {p.teacher_name}</span></div>
+                <p className="muted small">La cuota de competencia se divide por planes. Tu inscripción queda pendiente hasta que la profe la confirme.</p>
+                {alreadyIn(p) ? <p className="muted small">Ya está inscripta en competencia.</p> : (
+                  <>
+                    <Field label="Plan">
+                      <select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
+                        <option value="">No me interesa competencia</option>
+                        {p.plans.map((pl) => <option key={pl.id} value={pl.id}>{pl.name} — {formatMoney(pl.monthly_fee)} por mes</option>)}
+                      </select>
+                    </Field>
+                    {plan && <>
+                      {plan.description && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}
+                      {plan.items.map((it) => {
+                        const groups = p.groups.filter((g) => g.component === it.component);
+                        const n = pp.groupIds.filter((id) => groups.some((g) => g.id === id)).length;
+                        return (
+                          <div key={it.component} style={{ marginBottom: '.8rem' }}>
+                            <div className="label">{COMPONENT[it.component]} — elegí {it.count} horario{it.count > 1 ? 's' : ''} {n === it.count ? '✓' : `(${n}/${it.count})`}</div>
+                            {groups.map((g) => {
+                              const sel = pp.groupIds.includes(g.id);
+                              const off = g.full || (!sel && clash(g));
+                              return (
+                                <label key={g.id} className={`opt${sel ? ' sel' : ''}${off ? ' off' : ''}`}>
+                                  <input type={it.count > 1 ? 'checkbox' : 'radio'} name={`c${it.component}`} checked={sel} disabled={off} onChange={() => togglePlanGroup(p, plan, g)} />
+                                  <span><strong>{g.label}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugares disponibles`}{!g.full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </>}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
+      </div>
+
+      {!existing && (
+        <div className="card">
+          <label className="check" style={{ marginBottom: '.7rem' }}><input type="checkbox" checked={s.image_consent} onChange={set('image_consent')} /><span>Autorizo el uso de fotos y videos de la alumna en las redes de la escuela. (opcional)</span></label>
+          <label className="check"><input type="checkbox" checked={s.accept_terms} onChange={set('accept_terms')} />
+            <span>Declaro que los datos son verdaderos y que la alumna está apta para realizar actividad física. Entiendo que la cuota se abona del 1 al {cat.feeDueDay} de cada mes y que pasada esa fecha se aplica un recargo.</span></label>
+          {errors.accept_terms && <p className="err small" style={{ color: 'var(--bad)' }}>{errors.accept_terms}</p>}
+        </div>
+      )}
+
+      <div className="total-bar">
+        <div className="container row between">
+          <div><span className="muted small">Total por mes</span><div className="fee-amount">{formatMoney(total)}</div></div>
+          <button className="btn btn-primary" disabled={busy || chosen.length === 0 && Object.keys(planPick).length === 0}>{busy ? 'Enviando…' : 'Confirmar inscripción'}</button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export default function Page() { return <Suspense><Form /></Suspense>; }

@@ -1,0 +1,62 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Alert, Spinner } from '@/components/ui';
+import PushPrompt from '@/components/PushPrompt';
+import { useUser } from '@/components/AccountShell';
+import { api } from '@/lib/clientApi';
+import { formatMoney } from '@/lib/money';
+import { formatDateAR } from '@/lib/dates';
+
+export default function Dashboard() {
+  const user = useUser();
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    Promise.all([api('/api/account/students'), api('/api/account/fees')]).then(([s, f]) => setData({ students: s.students, fees: f })).catch(() => setData({ students: [], fees: { fees: [] }, error: true }));
+  }, []);
+  if (!data) return <Spinner />;
+
+  const { students, fees } = data;
+  const payable = fees.fees.filter((f) => f.payable);
+  const totalDue = payable.reduce((s, f) => s + f.total, 0);
+  const late = payable.filter((f) => f.overdue);
+  const lastDay = payable.filter((f) => f.lastDay);
+  const missingDocs = students.filter((s) => !s.has_dni || !s.has_medical);
+  const first = user.name.split(' ')[0];
+
+  return (
+    <>
+      <div className="page-head"><h1>Hola, {first} 👋</h1></div>
+      <PushPrompt endpoint="/api/account/push/subscribe" text="Te avisamos cuando vence la cuota y cuando se confirma un pago." />
+
+      {late.length > 0 && <Alert kind="bad"><strong>Tenés {late.length} cuota{late.length > 1 ? 's' : ''} vencida{late.length > 1 ? 's' : ''}.</strong> Ya se aplica el recargo; podés abonar igual desde <a href="/account/cuotas">Mis cuotas</a>.</Alert>}
+      {lastDay.length > 0 && <Alert kind="warn"><strong>⏰ Hoy es el último día para pagar sin recargo.</strong> <a href="/account/cuotas">Pagar ahora</a></Alert>}
+      {payable.length > 0 && late.length === 0 && lastDay.length === 0 && (
+        <Alert kind="info">Tenés {payable.length} cuota{payable.length > 1 ? 's' : ''} para abonar ({formatMoney(totalDue)}). Vence el {formatDateAR(payable[0].due_date)}. <a href="/account/cuotas">Ver cuotas</a></Alert>
+      )}
+      {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
+
+      <div className="card" style={{ marginTop: '1rem' }}>
+        <h2>Mis alumnas</h2>
+        {students.length === 0 ? (
+          <><p className="muted">Todavía no inscribiste a nadie.</p><a className="btn btn-primary" href="/account/inscripcion">Inscribir a una alumna</a></>
+        ) : (
+          <>
+            {students.map((s) => (
+              <div key={s.id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)' }}>
+                <strong>{s.first_name} {s.last_name}</strong>
+                {s.enrollments.filter((e) => ['active', 'pending'].includes(e.status)).map((e) => (
+                  <div key={e.id} className="muted small">{e.label}{e.status === 'pending' ? ' — pendiente de aprobación' : ''}</div>
+                ))}
+              </div>
+            ))}
+            <div className="row" style={{ marginTop: '1rem' }}>
+              <a className="btn btn-primary btn-sm" href="/account/inscripcion">Inscribir otra clase o alumna</a>
+              <a className="btn btn-ghost btn-sm" href="/account/alumnas">Ver detalle</a>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

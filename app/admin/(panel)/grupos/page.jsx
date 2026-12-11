@@ -1,0 +1,175 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Badge, Field, Modal, Spinner, useToast } from '@/components/ui';
+import { api } from '@/lib/clientApi';
+import { formatMoney } from '@/lib/money';
+import { DAY_SHORT } from '@/lib/dates';
+
+const ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/** Formulario genérico dentro de un modal: `fields` describe cada input. */
+function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra }) {
+  const [v, setV] = useState(() => ({ ...base, ...item }));
+  const [apply, setApply] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k, val) => setV((x) => ({ ...x, [k]: val }));
+
+  async function save() {
+    setBusy(true); setError('');
+    const body = Object.fromEntries(fields.filter((f) => f.type !== 'info').map((f) => [f.key, v[f.key]]));
+    try {
+      const path = item?.id ? `/api/admin/catalog/${entity}/${item.id}` : `/api/admin/catalog/${entity}`;
+      const d = await api(path, { method: item?.id ? 'PATCH' : 'POST', json: { ...base, ...body, ...(apply ? { apply_to_existing: true } : {}) } });
+      onSaved(d.updatedEnrollments ? `Guardado. Se actualizó la cuota de ${d.updatedEnrollments} inscripci${d.updatedEnrollments > 1 ? 'ones' : 'ón'}.` : 'Guardado.');
+    } catch (e) { setError(e.message); setBusy(false); }
+  }
+  async function remove() {
+    if (!confirm('¿Borrar definitivamente?')) return;
+    try { await api(`/api/admin/catalog/${entity}/${item.id}`, { method: 'DELETE' }); onSaved('Borrado.'); } catch (e) { setError(e.message); }
+  }
+
+  return (
+    <Modal title={title} onClose={onClose}>
+      <Alert kind="bad">{error}</Alert>
+      {fields.map((f) => {
+        if (f.type === 'days') {
+          return <Field key={f.key} label={f.label}><div className="row">{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: v.days?.includes(d) ? 'var(--plum)' : '#fff', color: v.days?.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={!!v.days?.includes(d)} onChange={(e) => set('days', e.target.checked ? [...(v.days || []), d] : v.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div></Field>;
+        }
+        if (f.type === 'bool') return <label key={f.key} className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} /><span>{f.label}</span></label>;
+        if (f.type === 'select') return <Field key={f.key} label={f.label}><select value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select></Field>;
+        if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
+        if (f.type === 'plan-items') {
+          return (
+            <Field key={f.key} label={f.label} hint="Cuántos grupos de cada componente incluye el plan (ej.: Entrenamiento 2 = los dos grupos).">
+              {extra.components && Object.entries(extra.components).map(([comp, label]) => {
+                const cur = (v.items || []).find((i) => i.component === comp)?.count || 0;
+                return (
+                  <div className="row between" key={comp} style={{ padding: '.2rem 0' }}>
+                    <span>{label}</span>
+                    <input type="number" min="0" max="6" style={{ width: 80 }} value={cur} onChange={(e) => { const n = Number(e.target.value); const rest = (v.items || []).filter((i) => i.component !== comp); set('items', n > 0 ? [...rest, { component: comp, count: n }] : rest); }} />
+                  </div>
+                );
+              })}
+            </Field>
+          );
+        }
+        return <Field key={f.key} label={f.label} hint={f.hint}><input type={f.type || 'text'} min={f.min} step={f.step} value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
+      })}
+      {item?.id && 'monthly_fee' in v && (entity === 'group' || entity === 'plan') && (
+        <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={apply} onChange={(e) => setApply(e.target.checked)} />
+          <span>Si cambié el precio: aplicarlo también a las alumnas ya inscriptas y a sus cuotas impagas de este mes en adelante.</span></label>
+      )}
+      <div className="row between">
+        {item?.id ? <button className="btn btn-danger btn-sm" onClick={remove}>Borrar</button> : <span />}
+        <div className="row"><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-dark" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
+      </div>
+    </Modal>
+  );
+}
+
+export default function Grupos() {
+  const [cat, setCat] = useState(null);
+  const [modal, setModal] = useState(null);
+  const [toastEl, toast] = useToast();
+  const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
+  useEffect(() => { load(); }, [load]);
+  if (!cat) return <Spinner />;
+
+  const teacherOpts = [['', 'Sin profe'], ...cat.teachers.filter((t) => t.active).map((t) => [t.id, t.name])];
+  const saved = (msg) => { setModal(null); toast(msg); load(); };
+
+  const FIELDS = {
+    teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'active', label: 'Activa', type: 'bool' }],
+    program: (p) => [
+      { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
+      { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
+      { key: 'kind', label: 'Tipo', type: 'select', options: [['regular', 'Clase regular (cuota por grupo)'], ['competencia', 'Competencia (cuota por plan)']] },
+      { key: 'description', label: 'Descripción (opcional)', type: 'textarea' },
+      { key: 'min_age', label: 'Edad mínima (opcional)', type: 'number', min: 0 }, { key: 'max_age', label: 'Edad máxima (opcional)', type: 'number', min: 0 },
+      { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
+    ],
+    group: (p) => [
+      { key: 'label', label: 'Nombre del grupo', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
+      { key: 'days', label: 'Días', type: 'days' },
+      { key: 'start_time', label: 'Desde', type: 'time' }, { key: 'end_time', label: 'Hasta', type: 'time' },
+      { key: 'capacity', label: 'Cupo máximo', type: 'number', min: 1 },
+      ...(p.kind === 'competencia'
+        ? [{ key: 'component', label: 'Componente', type: 'select', options: [['', '—'], ...Object.entries(cat.components)] }]
+        : [{ key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' }]),
+      { key: 'active', label: 'Activo', type: 'bool' },
+    ],
+    plan: [
+      { key: 'name', label: 'Nombre', hint: 'Ej.: Plan 3' }, { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' },
+      { key: 'items', label: 'Qué incluye', type: 'plan-items' }, { key: 'description', label: 'Descripción (se muestra al inscribirse)', type: 'textarea' }, { key: 'active', label: 'Activo', type: 'bool' },
+    ],
+  };
+
+  const open = (entity, item, base = {}, program) => setModal({ entity, item, base, program });
+  const m = modal;
+  const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program) : FIELDS[m.entity]);
+  const titles = { teacher: 'Profe', program: 'Clase', group: 'Grupo', plan: 'Plan' };
+
+  return (
+    <>
+      <div className="page-head"><h1>Clases y grupos</h1><span className="muted">Año {cat.year}</span></div>
+
+      <div className="card">
+        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div>
+        <div className="row" style={{ marginTop: '.7rem' }}>
+          {cat.teachers.map((t) => <button key={t.id} className={`chip${t.active ? '' : ''}`} style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}</button>)}
+          {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
+        </div>
+      </div>
+
+      <div className="row between" style={{ margin: '1.4rem 0 .6rem' }}>
+        <h2 style={{ margin: 0 }}>Clases</h2>
+        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: 'regular', active: true })}>+ Nueva clase</button>
+      </div>
+
+      {cat.programs.map((p) => (
+        <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
+          <div className="row between">
+            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Oculta</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
+              <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div></div>
+            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
+              {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
+          </div>
+
+          <div className="table-wrap" style={{ marginTop: '.8rem' }}>
+            <table className="t"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Cupo</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
+              <tbody>
+                {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía.</td></tr>}
+                {p.groups.map((g) => (
+                  <tr key={g.id} style={{ opacity: g.active ? 1 : .55 }}>
+                    <td><strong>{g.label || '—'}</strong>{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
+                    <td>{g.schedule}</td>
+                    <td className="num"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}</td>
+                    {p.kind === 'regular' && <td className="num">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
+                    <td className="num"><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button></td>
+                  </tr>
+                ))}
+              </tbody></table>
+          </div>
+
+          {p.kind === 'competencia' && (
+            <>
+              <h3 style={{ marginTop: '1rem' }}>Planes</h3>
+              {p.plans.length === 0 && <p className="muted small">Todavía no hay planes.</p>}
+              {p.plans.map((pl) => (
+                <div className="row between" key={pl.id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)' }}>
+                  <div><strong>{pl.name}</strong> — {pl.monthly_fee > 0 ? formatMoney(pl.monthly_fee) : <span className="badge warn">Sin precio</span>}
+                    <div className="muted small">{pl.items.map((i) => `${cat.components[i.component]} ×${i.count}`).join(' · ')}</div></div>
+                  <button className="btn btn-ghost btn-sm" onClick={() => open('plan', pl, {}, p)}>Editar</button>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      ))}
+
+      {m && <EditModal key={`${m.entity}-${m.item?.id || 'new'}`} title={`${m.item?.id ? 'Editar' : 'Nuevo'} ${titles[m.entity].toLowerCase()}`} entity={m.entity} item={m.item} base={m.base} fields={fieldsFor} extra={{ components: cat.components }} onClose={() => setModal(null)} onSaved={saved} />}
+      {toastEl}
+    </>
+  );
+}

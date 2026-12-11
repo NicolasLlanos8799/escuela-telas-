@@ -1,0 +1,30 @@
+{
+  "name": "escuela-telas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inscripciones, cuotas mensuales y bajas para una escuela de acrobacia en telas",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "node --test tests/*.test.js",
+    "db:schema": "node scripts/apply-schema.js",
+    "db:seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "next": "^15.3.3",
+    "pg": "^8.13.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "resend": "^4.6.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "^15.3.3"
+  }
+}
