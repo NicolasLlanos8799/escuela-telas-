@@ -263,3 +263,11 @@ table.t tr.clickable { cursor: pointer; } table.t tr.clickable:hover td { backgr
   .filters .field { min-width: 0; } .filters .field:first-child { grid-column: 1 / -1; }
   .stats .stat .n { font-size: 1.25rem; }
 }
+
+.seg { display: flex; gap: 1.4rem; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 1rem; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .7rem .1rem; margin-bottom: -1px; font-weight: 650; font-size: .92rem; color: var(--muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; }
+.seg button:hover { color: var(--plum); }
+.seg button.on { color: var(--plum); border-bottom-color: var(--rose); }
+.seg .n { background: var(--line); color: var(--plum); border-radius: 999px; font-size: .72rem; font-weight: 800; padding: .02rem .5rem; }
+.seg button.on .n { background: var(--rose); color: #fff; }

@@ -114,6 +114,19 @@ export function MonthPicker({ value, onChange }) {
   );
 }
 
+/** Pestañas de filtro con subrayado y contador, en una sola fila (se desliza en celular). items: [valor, etiqueta, contador?] */
+export function Tabs({ items, value, onChange }) {
+  return (
+    <div className="seg" role="tablist">
+      {items.map(([v, label, n]) => (
+        <button key={v} role="tab" aria-selected={value === v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>
+          {label}{n !== undefined && n !== null && <span className="n">{n}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Encabezado de página: título + subtítulo + acciones a la derecha. */
 export function PageHead({ title, sub, children }) {
   return (

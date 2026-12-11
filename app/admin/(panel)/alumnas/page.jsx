@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Empty, Field, Modal, PageHead, Spinner, StatusBadge, useConfirm, useToast } from '@/components/ui';
+import { Empty, Field, Modal, PageHead, Spinner, StatusBadge, Tabs, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
@@ -118,7 +118,7 @@ function Alumnas() {
         <Field label="Documentación"><select value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
           <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></select></Field>
       </div>
-      <div className="chips">{CHIPS.map(([v, l]) => <button key={v} className={`chip${status === v ? ' on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
+      <Tabs value={status} onChange={setStatus} items={CHIPS} />
 
       {!list ? <Spinner /> : (
         <div className="table-wrap cards">

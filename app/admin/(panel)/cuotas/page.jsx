@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Spinner, StatusBadge, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Spinner, StatusBadge, Tabs, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel } from '@/lib/dates';
@@ -134,7 +134,7 @@ function Cuotas() {
         <div className="stat"><div className="n">{formatMoney(t.reviewAmount)}</div><div className="l">En revisión · {t.review}</div></div>
       </div>
 
-      <div className="chips">{CHIPS.map(([v, l]) => <button key={v} className={`chip${status === v ? ' on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
+      <Tabs value={status} onChange={setStatus} items={CHIPS.map(([v, l]) => [v, l, { '': t.count, pending: t.pending + t.overdue, overdue: t.overdue, review: t.review, paid: t.paid, waived: t.waived }[v]])} />
 
       {data.byTeacher.length > 1 && !teacher && (
         <div className="table-wrap cards" style={{ marginBottom: '1rem' }}>
