@@ -38,8 +38,13 @@ export default function Dashboard() {
       {toRenew.length > 0 && <Alert kind="info"><strong>Renovación {renewal.year} abierta:</strong> tenés {toRenew.length} inscripci{toRenew.length > 1 ? 'ones' : 'ón'} para renovar. <a href="/account/renovar">Renovar ahora</a></Alert>}
       {late.length > 0 && <Alert kind="bad"><strong>Tenés {late.length} cuota{late.length > 1 ? 's' : ''} vencida{late.length > 1 ? 's' : ''}.</strong> Ya se aplica el recargo; podés abonar igual desde <a href="/account/cuotas">Mis cuotas</a>.</Alert>}
       {lastDay.length > 0 && <Alert kind="warn"><strong>⏰ Hoy es el último día para pagar sin recargo.</strong> <a href="/account/cuotas">Pagar ahora</a></Alert>}
-      {payable.length > 0 && late.length === 0 && lastDay.length === 0 && (
-        <Alert kind="info">Tenés {payable.length} cuota{payable.length > 1 ? 's' : ''} para abonar ({formatMoney(totalDue)}). Vence el {formatDateAR(payable[0].due_date)}. <a href="/account/cuotas">Ver cuotas</a></Alert>
+      {payable.length > 0 && (
+        <div className={`pay-card${late.length ? ' late' : ''}`} style={{ marginBottom: '1rem' }}>
+          <div className="lbl">{late.length ? 'Cuotas vencidas' : 'Para pagar'}</div>
+          <div className="big">{formatMoney(totalDue)}</div>
+          <div style={{ opacity: .9 }}>{payable.length} cuota{payable.length > 1 ? 's' : ''} · vence el {formatDateAR(payable[0].due_date)}</div>
+          <a className="btn btn-primary" href="/account/cuotas">Ver y pagar</a>
+        </div>
       )}
       {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis alumnas</a>.</Alert>}
 

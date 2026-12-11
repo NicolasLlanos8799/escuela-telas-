@@ -34,7 +34,7 @@ export default async function Home() {
       <section className="hero">
         <div className="container">
           <h1>Acrobacia en telas para todas las edades</h1>
-          <p>Clases según edad y nivel, con grupos reducidos y profes especializadas. Inscribite una sola vez en el año, pagá tu cuota online y llevá todo desde el celular.</p>
+          <p>Clases según edad y nivel, con grupos reducidos y profes especializadas. Inscribite una sola vez en el año, pagá tu cuota por transferencia y llevá todo desde el celular.</p>
           {settings.enrollment_open
             ? <a className="btn btn-primary" href="/account/inscripcion">Quiero inscribirme {settings.enrollment_year}</a>
             : <p><strong>Las inscripciones están cerradas por el momento.</strong></p>}
