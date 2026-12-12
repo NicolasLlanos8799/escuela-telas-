@@ -1,0 +1,196 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Badge, Empty, Field, Modal, PageHead, Spinner, useConfirm, useToast } from '@/components/ui';
+import { api } from '@/lib/clientApi';
+
+const pct = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
+
+/** Resumen legible de lo que cobra una profe. */
+function Terms({ t }) {
+  const tiers = [...(t.commission_tiers || [])].sort((a, b) => a.min - b.min);
+  const cuota = pct(t.commission_percent);
+  return (
+    <div className="small">
+      <div><strong>Cuota:</strong> {cuota === null && tiers.length === 0 ? <Badge kind="warn">Sin porcentaje</Badge> : cuota === null ? 'según alumnas' : `${cuota}%`}
+        {tiers.map((x) => <span key={x.min} className="muted"> · desde {x.min} alumnas {x.percent}%</span>)}</div>
+      <div><strong>Inscripción:</strong> {pct(t.inscription_percent) ?? 0}%</div>
+    </div>
+  );
+}
+
+function Access({ teacher, onChanged }) {
+  const [confirmEl, confirm] = useConfirm();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  async function run(action) {
+    if (action === 'revoke' && !(await confirm({ title: 'Quitar acceso', text: 'La profe deja de poder entrar al panel de profes.', okLabel: 'Quitar acceso', danger: true }))) return;
+    setBusy(true); setMsg(null);
+    try {
+      const d = await api(`/api/admin/teachers/${teacher.id}/access`, { method: 'POST', json: { action } });
+      setMsg(action === 'invite' ? { kind: 'ok', link: d.link, sent: d.emailSent } : { kind: 'info', text: 'Acceso quitado.' });
+      onChanged();
+    } catch (e) { setMsg({ kind: 'bad', text: e.message }); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card flat" style={{ margin: '.4rem 0 1rem' }}>
+      {confirmEl}
+      <strong>Acceso al panel de profes</strong>
+      <p className="muted small" style={{ margin: '.3rem 0' }}>Necesita un email cargado. Ve sus grupos y sus alumnas, sin montos ni cambios.{teacher.has_access ? ' Ya tiene acceso.' : ''}</p>
+      <div className="row">
+        <button type="button" className="btn btn-ghost btn-sm" disabled={busy || !teacher.email} onClick={() => run('invite')}>{teacher.has_access ? 'Mandar enlace nuevo' : 'Darle acceso'}</button>
+        {teacher.has_access && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run('revoke')}>Quitar acceso</button>}
+      </div>
+      {msg?.kind === 'ok' && <p className="small" style={{ marginTop: '.5rem' }}>{msg.sent ? 'Le mandamos el enlace por email. ' : 'No pudimos mandar el email. '}Si hace falta, pasáselo vos: <input readOnly value={msg.link} onFocus={(e) => e.target.select()} style={{ width: '100%' }} /></p>}
+      {msg && msg.kind !== 'ok' && <p className={`small ${msg.kind === 'bad' ? 'err' : ''}`} style={{ marginTop: '.5rem' }}>{msg.text}</p>}
+    </div>
+  );
+}
+
+function TeacherModal({ teacher, programs, onClose, onSaved, onReload }) {
+  const isNew = !teacher;
+  const [v, setV] = useState(() => ({
+    name: teacher?.name || '', email: teacher?.email || '', active: teacher?.active ?? true,
+    commission_percent: teacher?.commission_percent ?? '', inscription_percent: teacher?.inscription_percent ?? 0,
+    tiers: (teacher?.commission_tiers || []).map((t) => ({ min: t.min, percent: t.percent })),
+    program_ids: teacher?.program_ids || [],
+  }));
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k, val) => setV((x) => ({ ...x, [k]: val }));
+  const setTier = (i, k, val) => set('tiers', v.tiers.map((t, j) => (j === i ? { ...t, [k]: val } : t)));
+  const toggleProgram = (id) => set('program_ids', v.program_ids.includes(id) ? v.program_ids.filter((x) => x !== id) : [...v.program_ids, id]);
+
+  async function save() {
+    setBusy(true); setError('');
+    try {
+      const body = {
+        name: v.name, email: v.email, active: v.active,
+        commission_percent: v.commission_percent === '' ? null : Number(v.commission_percent),
+        inscription_percent: v.inscription_percent === '' ? null : Number(v.inscription_percent),
+        commission_tiers: v.tiers.map((t) => ({ min: Number(t.min), percent: Number(t.percent) })),
+      };
+      const d = isNew
+        ? await api('/api/admin/catalog/teacher', { method: 'POST', json: body })
+        : await api(`/api/admin/catalog/teacher/${teacher.id}`, { method: 'PATCH', json: body });
+      const id = isNew ? d.item.id : teacher.id;
+      const before = [...(teacher?.program_ids || [])].sort().join(',');
+      if (isNew ? v.program_ids.length > 0 : before !== [...v.program_ids].sort().join(',')) {
+        await api(`/api/admin/teachers/${id}/classes`, { method: 'POST', json: { program_ids: v.program_ids } });
+      }
+      onSaved(isNew ? 'Profe agregada.' : 'Cambios guardados.');
+    } catch (e) { setError(e.message); setBusy(false); }
+  }
+
+  return (
+    <Modal title={isNew ? 'Agregar profe' : `Editar a ${teacher.name}`} onClose={onClose} wide>
+      <Alert kind="bad">{error}</Alert>
+      {!isNew && <Access teacher={teacher} onChanged={onReload} />}
+      <div className="grid2">
+        <Field label="Nombre"><input type="text" value={v.name} onChange={(e) => set('name', e.target.value)} /></Field>
+        <Field label="Email (opcional)" hint="Hace falta si le vas a dar acceso al panel de profes."><input type="email" value={v.email} onChange={(e) => set('email', e.target.value)} /></Field>
+      </div>
+
+      <Field label="Clases que da" hint="Las cuotas de esas clases se le liquidan a ella. Si una clase ya era de otra profe, pasa a esta (también sus alumnas con cuota sin pagar).">
+        <div>
+          {programs.length === 0 && <span className="muted small">Todavía no hay clases cargadas.</span>}
+          {programs.map((p) => {
+            const other = p.teacher_id && p.teacher_id !== teacher?.id ? p.teacher_name : null;
+            return (
+              <label key={p.id} className="check" style={{ marginBottom: '.3rem' }}>
+                <input type="checkbox" checked={v.program_ids.includes(p.id)} onChange={() => toggleProgram(p.id)} />
+                <span>{p.name}{p.level_label ? ` · ${p.level_label}` : ''}{p.kind === 'competencia' ? ' (competencia)' : ''}{other ? <span className="muted small"> — hoy de {other}</span> : null}</span>
+              </label>
+            );
+          })}
+        </div>
+      </Field>
+
+      <div className="card flat" style={{ margin: '.4rem 0 1rem' }}>
+        <strong>Cuánto cobra</strong>
+        <div className="grid2" style={{ marginTop: '.5rem' }}>
+          <Field label="De la cuota (%)" hint="Porcentaje del valor de cada cuota paga de sus alumnas."><input type="number" min="0" max="100" step="0.01" value={v.commission_percent} onChange={(e) => set('commission_percent', e.target.value)} placeholder="Ej.: 60" /></Field>
+          <Field label="De la inscripción (%)" hint="Porcentaje de la inscripción que paga cada alumna nueva. En 0 la inscripción queda toda para la escuela."><input type="number" min="0" max="100" step="0.01" value={v.inscription_percent} onChange={(e) => set('inscription_percent', e.target.value)} placeholder="Ej.: 0" /></Field>
+        </div>
+
+        <div className="field" style={{ marginTop: '.4rem' }}>
+          <label>Porcentaje de la cuota según la cantidad de alumnas (opcional)</label>
+          <span className="hint">Por ejemplo: “desde 16 alumnas, 60 %”. Se cuentan las alumnas con cuota paga en el mes. Si no cargás ningún tramo, vale siempre el porcentaje de arriba.</span>
+          {v.tiers.map((t, i) => (
+            <div className="row" key={i} style={{ marginTop: '.4rem', gap: '.4rem', alignItems: 'center' }}>
+              <span>Desde</span>
+              <input type="number" min="1" max="500" value={t.min} onChange={(e) => setTier(i, 'min', e.target.value)} style={{ width: '5rem' }} />
+              <span>alumnas cobra</span>
+              <input type="number" min="0" max="100" step="0.01" value={t.percent} onChange={(e) => setTier(i, 'percent', e.target.value)} style={{ width: '5rem' }} />
+              <span>%</span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('tiers', v.tiers.filter((_, j) => j !== i))}>Quitar</button>
+            </div>
+          ))}
+          <div style={{ marginTop: '.5rem' }}><button type="button" className="btn btn-ghost btn-sm" onClick={() => set('tiers', [...v.tiers, { min: '', percent: '' }])}>+ Agregar tramo</button></div>
+        </div>
+      </div>
+
+      <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={v.active} onChange={(e) => set('active', e.target.checked)} /><span>Activa (si la desactivás deja de aparecer para asignarle clases nuevas)</span></label>
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
+        <button className="btn btn-dark" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
+      </div>
+    </Modal>
+  );
+}
+
+export default function Profes() {
+  const [data, setData] = useState(null);
+  const [modal, setModal] = useState(null); // null | 'new' | teacher
+  const [toastEl, toast] = useToast();
+  const [confirmEl, confirm] = useConfirm();
+  const load = useCallback(() => api('/api/admin/teachers').then(setData), []);
+  useEffect(() => { load(); }, [load]);
+  if (!data) return <Spinner />;
+
+  const teacherName = Object.fromEntries(data.teachers.map((t) => [t.id, t.name]));
+  const programs = data.programs.map((p) => ({ ...p, teacher_name: teacherName[p.teacher_id] }));
+  const programName = Object.fromEntries(data.programs.map((p) => [p.id, p.name]));
+  const saved = (msg) => { setModal(null); toast(msg); load(); };
+
+  async function toggle(t) {
+    try { await api(`/api/admin/catalog/teacher/${t.id}`, { method: 'PATCH', json: { active: !t.active } }); toast(t.active ? 'Desactivada.' : 'Activada.'); load(); }
+    catch (e) { toast(e.message, 'bad'); }
+  }
+  async function remove(t) {
+    if (!(await confirm({ title: 'Quitar profe', text: `¿Quitar a ${t.name} definitivamente? Solo se puede si no tiene clases ni alumnas asignadas; si ya dio clases, desactivala en su lugar.`, okLabel: 'Quitar', danger: true }))) return;
+    try { await api(`/api/admin/catalog/teacher/${t.id}`, { method: 'DELETE' }); toast('Profe quitada.'); load(); }
+    catch (e) { toast(e.message, 'bad'); }
+  }
+
+  const missing = data.teachers.filter((t) => t.active && t.commission_percent === null && !(t.commission_tiers || []).length);
+  return (
+    <>
+      <PageHead title="Profes" sub="Quién da cada clase y cuánto cobra de la cuota y de la inscripción">
+        <button className="btn btn-primary" onClick={() => setModal('new')}>+ Agregar profe</button>
+      </PageHead>
+      {missing.length > 0 && <Alert kind="warn">Falta cargar el porcentaje de: {missing.map((t) => t.name).join(', ')}. Sin porcentaje no se calcula lo que le corresponde en la liquidación.</Alert>}
+      {data.teachers.length === 0 && <div className="card"><Empty title="Todavía no hay profes">Agregá la primera con “+ Agregar profe”.</Empty></div>}
+      {confirmEl}
+      {data.teachers.map((t) => (
+        <div className="card" key={t.id} style={{ opacity: t.active ? 1 : .6 }}>
+          <div className="row between" style={{ alignItems: 'flex-start' }}>
+            <div>
+              <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
+              <div className="muted small">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
+              <div className="small" style={{ margin: '.5rem 0' }}><strong>Clases:</strong> {t.program_ids.length ? t.program_ids.map((id) => programName[id]).join(', ') : <span className="muted">ninguna asignada</span>}</div>
+              <Terms t={t} />
+            </div>
+            <div className="row">
+              <button className="btn btn-ghost btn-sm" onClick={() => setModal(t)}>Editar</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => toggle(t)}>{t.active ? 'Desactivar' : 'Activar'}</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => remove(t)}>Quitar</button>
+            </div>
+          </div>
+        </div>
+      ))}
+      <p className="muted small">Lo que le corresponde a cada profe cada mes se calcula en <a href="/admin/liquidacion">Liquidación a profes</a>.</p>
+      {modal && <TeacherModal key={modal === 'new' ? 'new' : modal.id} teacher={modal === 'new' ? null : modal} programs={programs} onClose={() => setModal(null)} onSaved={saved} onReload={load} />}
+      {toastEl}
+    </>
+  );
+}

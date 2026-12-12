@@ -28,6 +28,7 @@ const GROUPS = [
   ]],
   ['Escuela', [
     ['/admin/grupos', 'Clases y grupos', 'grid'],
+    ['/admin/profes', 'Profes', 'users'],
     ['/admin/configuracion', 'Configuración', 'cog'],
   ]],
 ];

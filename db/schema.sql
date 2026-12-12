@@ -395,3 +395,14 @@ ALTER TABLE settings ADD COLUMN IF NOT EXISTS surcharge_tier1_until_day   INTEGE
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS block_after_day             INTEGER       NOT NULL DEFAULT 30 CHECK (block_after_day BETWEEN 1 AND 31);
 -- Texto de "Nuestra historia" de la web pública (párrafos separados por una línea en blanco)
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS about_text TEXT;
+
+-- ---------------------------------------------------------------------------
+-- v3 — condiciones de pago a profes
+--   commission_percent  → % de la CUOTA que cobra la profe (ya existía)
+--   inscription_percent → % de la INSCRIPCIÓN que cobra la profe (null = 0)
+--   commission_tiers    → opcional: el % de la cuota sube según la cantidad de
+--     alumnas con cuota paga en el mes. [{"min":16,"percent":60}] = desde 16
+--     alumnas cobra 60 % de la cuota. Sin tramos, vale el porcentaje fijo.
+-- ---------------------------------------------------------------------------
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS inscription_percent NUMERIC(5,2) CHECK (inscription_percent BETWEEN 0 AND 100);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS commission_tiers JSONB NOT NULL DEFAULT '[]'::jsonb;

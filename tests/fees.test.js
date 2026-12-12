@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth, lateTier, monthsWithoutClasses, owesInscription } from '../lib/fees.js';
+import { cuotaPercentFor, owedTo, cleanTiers } from '../lib/payroll.js';
 import { ageOn, formatSchedule, groupsOverlap, addDays, diffDays, addMonths, todayIn } from '../lib/dates.js';
 
 const pct = { surcharge_type: 'percent', surcharge_value: 10, surcharge2_value: 20, fee_due_day: 10, surcharge_tier1_until_day: 20, block_after_day: 30 };
@@ -158,4 +159,37 @@ test('inscripción: los meses sin cobro (verano) no cuentan como meses sin clase
   const verano = { billing_months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
   assert.equal(owesInscription('2025-12', '2026-03', verano), false); // renueva después del receso
   assert.equal(owesInscription('2025-12', '2026-05', verano), true);  // faltaron marzo y abril
+});
+
+const profe = { commission_percent: 50, inscription_percent: 30, commission_tiers: [{ min: 16, percent: 60 }, { min: 10, percent: 55 }] };
+
+test('profe: porcentaje de la cuota fijo o por tramos de alumnas', () => {
+  assert.equal(cuotaPercentFor(profe, 5), 50);
+  assert.equal(cuotaPercentFor(profe, 10), 55);
+  assert.equal(cuotaPercentFor(profe, 15), 55);
+  assert.equal(cuotaPercentFor(profe, 16), 60);
+  assert.equal(cuotaPercentFor({ commission_percent: 40 }, 30), 40);        // sin tramos: fijo
+  assert.equal(cuotaPercentFor({}, 12), null);                              // sin porcentaje cargado
+  assert.equal(cuotaPercentFor({ commission_tiers: [{ min: 8, percent: 45 }] }, 9), 45); // sólo tramos
+});
+
+test('profe: cuota e inscripción tienen porcentajes distintos', () => {
+  // 16 alumnas con cuota de 30.000 = 480.000 cobrados; 2 inscripciones de 10.000
+  const r = owedTo(profe, { fee: 480000, inscription: 20000 }, 16);
+  assert.equal(r.percent, 60);
+  assert.equal(r.fee, 288000);        // 60 % de la cuota
+  assert.equal(r.inscription, 6000);  // 30 % de la inscripción
+  assert.equal(r.total, 294000);
+});
+
+test('profe: sin porcentaje de inscripción la inscripción queda para la escuela', () => {
+  const r = owedTo({ commission_percent: 50 }, { fee: 100000, inscription: 20000 }, 4);
+  assert.equal(r.inscription, 0);
+  assert.equal(r.total, 50000);
+  assert.equal(owedTo({}, { fee: 100, inscription: 0 }, 1).total, null);
+});
+
+test('profe: los tramos inválidos se descartan y se ordenan', () => {
+  assert.deepEqual(cleanTiers([{ min: 16, percent: 60 }, { min: 0, percent: 10 }, { min: 8, percent: 150 }, { min: 4, percent: 45 }, null]),
+    [{ min: 4, percent: 45 }, { min: 16, percent: 60 }]);
 });
