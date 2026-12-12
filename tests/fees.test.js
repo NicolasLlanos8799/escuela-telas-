@@ -243,3 +243,20 @@ test('clase de prueba: valida nombre, email, teléfono y fecha', () => {
   bad({ birthDate: '1995-02-31' }, 'birthDate');
   bad({ birthDate: '2030-01-01' }, 'birthDate');
 });
+
+import { classOccurrences } from '../lib/dates.js';
+test('próxima y última clase de un grupo (lunes y miércoles 18–19:30)', () => {
+  const g = { days: [1, 3], start_time: '18:00', end_time: '19:30' };
+  // jueves 2026-03-05 10:00
+  let o = classOccurrences(g, '2026-03-05', '10:00');
+  assert.equal(o.next.date, '2026-03-09'); assert.equal(o.last.date, '2026-03-04');
+  // lunes 2026-03-09 a las 17:00: hoy es la próxima; la última fue el miércoles
+  o = classOccurrences(g, '2026-03-09', '17:00');
+  assert.equal(o.next.date, '2026-03-09'); assert.equal(o.last.date, '2026-03-04');
+  // lunes 20:00: ya terminó hoy
+  o = classOccurrences(g, '2026-03-09', '20:00');
+  assert.equal(o.next.date, '2026-03-11'); assert.equal(o.last.date, '2026-03-09');
+  // curso de temporada que ya terminó
+  o = classOccurrences(g, '2026-03-05', '10:00', { ends_on: '2026-03-02' });
+  assert.equal(o.next, null); assert.equal(o.last.date, '2026-03-02');
+});

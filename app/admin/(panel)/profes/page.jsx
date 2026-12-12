@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Badge, Empty, Field, Modal, PageHead, Spinner, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
+import { parseDate, DAY_NAMES, formatDateAR } from '@/lib/dates';
+
+const when = (c) => c && `${DAY_NAMES[parseDate(c.date).getUTCDay()]} ${formatDateAR(c.date)} · ${c.start}–${c.end} hs — ${c.program}${c.group ? ` (${c.group})` : ''}`;
 
 const COMPONENT = { entrenamiento: 'Entrenamiento', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
 const pct = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
@@ -178,6 +181,10 @@ export default function Profes() {
             <div>
               <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
               <div className="muted small">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
+              <div className="small" style={{ margin: '.5rem 0' }}>
+                <div><strong>Próxima clase:</strong> {t.next_class ? when(t.next_class) : <span className="muted">sin clases programadas</span>}</div>
+                <div><strong>Última clase:</strong> {t.last_class ? when(t.last_class) : <span className="muted">todavía no dio</span>}</div>
+              </div>
               <div className="small" style={{ margin: '.5rem 0' }}>
                 <strong>Disciplinas, clases y grupos:</strong>
                 {t.classes.length === 0 && <span className="muted"> ninguna asignada</span>}
