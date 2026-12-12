@@ -85,7 +85,7 @@ export default async function Home() {
           <h2>Clases y horarios {settings.enrollment_year}</h2>
           <p className="muted">El cupo es limitado. Cada inscripción queda en un grupo y horario fijo.</p>
           {programs.length === 0 && <div className="card muted">Pronto vamos a publicar los grupos del año.</div>}
-          {[...programs].sort((a, b) => Boolean(a.starts_on) - Boolean(b.starts_on)).map((p, i, arr) => (
+          {[...programs].sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => x.starts_on) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
               <h3 style={{ margin: i === 0 ? '0 0 .6rem' : '1.6rem 0 .6rem' }}>{p.starts_on ? '☀️ Cursos de verano y temporada' : '📚 Año regular (marzo a diciembre)'}</h3>

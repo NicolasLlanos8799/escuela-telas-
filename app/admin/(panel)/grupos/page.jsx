@@ -102,7 +102,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
-  const [season, setSeason] = useState('regular'); // 'regular' (mar–dic) | 'verano' (cursos de temporada)
+  const [season, setSeason] = useState('verano'); // primero el verano (ene–feb); 'regular' = mar–dic
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
@@ -178,7 +178,7 @@ export default function Grupos() {
       </div>
 
       <div style={{ margin: '1.4rem 0 .6rem' }}>
-        <Tabs value={season} onChange={setSeason} items={[['regular', '📚 Regular (marzo a diciembre)', regulars.length], ['verano', '☀️ Verano y temporadas', seasonals.length]]} />
+        <Tabs value={season} onChange={setSeason} items={[['verano', '☀️ Verano (enero y febrero)', seasonals.length], ['regular', '📚 Regular (marzo a diciembre)', regulars.length]]} />
       </div>
       <div className="row between" style={{ margin: '.8rem 0 .6rem' }}>
         <div>

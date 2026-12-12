@@ -286,7 +286,7 @@ function Form() {
         <fieldset>
           <legend>3 · Clases</legend>
           <p className="muted small">Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.</p>
-          {cat.programs.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(a.starts_on) - Boolean(b.starts_on)).map((p, i, arr) => (
+          {cat.programs.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => Boolean(x.starts_on)) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
               <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? '☀️ Cursos de verano / temporada' : '📚 Año regular'}</h3>
