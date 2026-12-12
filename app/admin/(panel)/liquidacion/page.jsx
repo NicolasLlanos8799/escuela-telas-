@@ -3,6 +3,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Empty, MonthPicker, PageHead, Spinner } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
+import { formatDateAR } from '@/lib/dates';
+
+function Situation({ s }) {
+  if (s.status === 'paid') return <span className="badge ok">Pagó{s.paid_at ? ` el ${formatDateAR(String(s.paid_at).slice(0, 10))}` : ''}</span>;
+  if (s.status === 'review') return <span className="badge warn">Transferencia en revisión</span>;
+  if (s.status === 'waived') return <span className="badge">Condonada</span>;
+  if (s.overdue) return <span className="badge bad">Atrasada {s.days_late} día{s.days_late === 1 ? '' : 's'}{s.blocked ? ' · no puede ingresar' : ''}</span>;
+  return <span className="badge warn">Pendiente · vence el {formatDateAR(s.due_date)}</span>;
+}
 
 const thisMonth = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).slice(0, 7);
 
@@ -53,7 +62,7 @@ export default function Liquidacion() {
               <table className="t cards" style={{ marginTop: '.8rem' }}>
                 <thead><tr><th>Grupo</th><th className="num">Pagas</th><th className="num">En revisión</th><th className="num">Pendientes</th><th className="num">Cuotas cobradas</th><th className="num">Inscripciones</th><th className="num">Le corresponde</th></tr></thead>
                 <tbody>
-                  {t.rows.map((r) => (
+                  {t.rows.flatMap((r) => [
                     <tr key={r.key}>
                       <td data-l="Grupo"><strong>{r.program}</strong><div className="muted small">{r.group}</div></td>
                       <td className="num" data-l="Pagas"><strong>{r.paid}</strong> / {r.total}</td>
@@ -62,8 +71,23 @@ export default function Liquidacion() {
                       <td className="num" data-l="Cuotas cobradas">{formatMoney(r.collected)}</td>
                       <td className="num" data-l="Inscripciones">{r.inscription > 0 ? formatMoney(r.inscription) : '—'}</td>
                       <td className="num" data-l="Le corresponde">{r.owed === null ? <span className="muted small">sin %</span> : formatMoney(r.owed)}</td>
-                    </tr>
-                  ))}
+                    </tr>,
+                    <tr key={`${r.key}-d`}>
+                      <td colSpan={7} style={{ paddingTop: 0 }}>
+                        <details>
+                          <summary className="small">Ver alumnas de este grupo ({r.students.length}){r.students.some((s) => s.overdue) ? ` · ${r.students.filter((s) => s.overdue).length} atrasada(s)` : ''}</summary>
+                          <ul className="plain" style={{ margin: '.4rem 0 .6rem', padding: 0, listStyle: 'none' }}>
+                            {r.students.map((s) => (
+                              <li key={s.fee_id} className="row between" style={{ padding: '.25rem 0', borderTop: '1px solid var(--line)' }}>
+                                <span>{s.name}{s.detail && <span className="muted small"> · {s.detail}</span>}</span>
+                                <span className="row"><span className="small">{formatMoney(s.total)}</span><Situation s={s} /></span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      </td>
+                    </tr>,
+                  ])}
                 </tbody>
                 <tfoot><tr>
                   <td><strong>Total de {t.name}</strong></td>
