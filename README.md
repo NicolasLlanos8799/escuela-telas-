@@ -34,6 +34,21 @@ dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `ma
   grupos, sus alumnas (contacto de emergencia y nota médica, sin DNI) y si pagaron o están vencidas. Es solo
   lectura y no ve montos de otras profes ni comprobantes.
 
+## Condiciones de pago, profes y clase de prueba
+
+- **Recargo escalonado**: del 1 al 10 sin recargo; del 11 al 20 recargo del 10 %; del 21 al 30 del 20 %; pasado el 30 la
+  alumna no puede ingresar hasta abonar (igual puede pagar). Porcentajes y días en Configuración → Cuotas y recargo.
+- **Inscripción**: la pagan las alumnas nuevas y las que dejaron de tomar clases 2 meses o más (los meses sin cobro no
+  cuentan). El monto se define por clase (Clases y grupos → Editar clase → Inscripción).
+- **Profes** (`/admin/profes`): la dueña agrega o quita profes, les asigna las clases que dan y fija, para cada una, el
+  % de la **cuota** y el % de la **inscripción**. El % de la cuota puede subir por tramos según las alumnas con cuota paga
+  en el mes (ej.: desde 16 alumnas, 60 %). La liquidación mensual (`/admin/liquidacion`) usa esos porcentajes.
+- **Clase de prueba** (`/prueba`, valor en Configuración, $15.000 por defecto): la puede reservar cualquier persona, con
+  o sin cuenta. Elige actividad y día (desde mañana, con cupo), paga **antes** de la clase por transferencia con
+  comprobante (o en efectivo en la escuela) y la dueña confirma desde `/admin/pruebas`. Las reservas sin pagar se
+  cancelan solas pasado el día. Si después se inscribe, el importe se descuenta de la inscripción (por su cuenta o por
+  el mismo email).
+
 ## Puesta en marcha
 
 ```bash

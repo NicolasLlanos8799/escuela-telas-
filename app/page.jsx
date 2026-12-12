@@ -26,9 +26,15 @@ const dm = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const price = (n) => (Number(n) > 0 ? formatMoney(n) + ' / mes' : null);
 
 const PEOPLE = (n) => (n === 1 ? '1 lugar' : `${n} lugares`);
+const paragraphs = (text) => String(text || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
 
 export default async function Home() {
   const { settings, programs } = await load();
+  const about = paragraphs(settings.about_text);
+  const rate = (v) => (settings.surcharge_type === 'percent' ? `${Number(v)}%` : formatMoney(v));
+  const due = Number(settings.fee_due_day);
+  const tier1 = Number(settings.surcharge_tier1_until_day);
+  const block = Number(settings.block_after_day);
 
   return (
     <>
@@ -36,7 +42,9 @@ export default async function Home() {
         <div className="container">
           <a href="/" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{settings.business_name}</span>{settings.business_subtitle && <small>{settings.business_subtitle}</small>}</span></a>
           <nav className="row">
+            {about.length > 0 && <a className="nav-link" href="#historia">Nuestra historia</a>}
             <a className="nav-link" href="#clases">Clases</a>
+            <a className="nav-link" href="#pagos">Pagos</a>
             <a className="nav-link" href="#preguntas">Preguntas</a>
             <a className="nav-link" href="#contacto">Contacto</a>
             <a className="btn btn-ghost btn-sm" href="/account/login">Ingresar</a>
@@ -49,19 +57,26 @@ export default async function Home() {
           <h1>Acrobacia en telas para todas las edades</h1>
           <p>Clases según edad y nivel, con grupos reducidos y profes especializadas. Inscribite una sola vez en el año, pagá tu cuota por transferencia y llevá todo desde el celular.</p>
           {settings.enrollment_open
-            ? <div className="row"><a className="btn btn-primary" href="/account/inscripcion">Quiero inscribirme {settings.enrollment_year}</a><a className="btn btn-ghost hero-sec" href="#clases">Ver clases y horarios</a></div>
-            : <p><strong>Las inscripciones están cerradas por el momento.</strong></p>}
+            ? <div className="row"><a className="btn btn-primary" href="/account/inscripcion">Quiero inscribirme {settings.enrollment_year}</a>{settings.trial_enabled && <a className="btn btn-ghost hero-sec" href="/prueba">Clase de prueba {formatMoney(settings.trial_price)}</a>}<a className="btn btn-ghost hero-sec" href="#clases">Ver clases y horarios</a></div>
+            : <><p><strong>Las inscripciones están cerradas por el momento.</strong></p>{settings.trial_enabled && <p><a className="btn btn-ghost hero-sec" href="/prueba">Reservar clase de prueba</a></p>}</>}
         </div>
       </section>
 
       <main className="container">
+        {about.length > 0 && (
+          <section className="section" id="historia">
+            <h2>Nuestra historia</h2>
+            <div className="card about">{about.map((t, i) => <p key={i} style={{ whiteSpace: 'pre-line' }}>{t}</p>)}</div>
+          </section>
+        )}
+
         <section className="section" id="como">
           <h2>Cómo funciona</h2>
           <ol className="steps">
             <li><strong>Creá tu cuenta</strong><br /><span className="muted small">Con tu email. Una sola cuenta sirve para inscribirte vos o inscribir a otra persona a tu cargo.</span></li>
             <li><strong>Completá la inscripción</strong><br /><span className="muted small">Tus datos (o los de la persona que cursa), foto del DNI y certificado médico. Elegís el grupo y el horario.</span></li>
             <li><strong>Pagá tu cuota del 1 al {settings.fee_due_day}</strong><br /><span className="muted small">Por transferencia, subiendo el comprobante. Te avisamos antes de que venza.</span></li>
-            <li><strong>¿No seguís? Date de baja</strong><br /><span className="muted small">Desde tu cuenta, cuando quieras. El lugar queda libre para otra persona.</span></li>
+            <li><strong>¿No seguís? Date de baja antes de que empiece el mes</strong><br /><span className="muted small">Desde tu cuenta. El lugar queda libre para otra persona.</span></li>
           </ol>
         </section>
 
@@ -99,14 +114,46 @@ export default async function Home() {
           )}
         </section>
 
+        <section className="section" id="pagos">
+          <h2>Condiciones de pago</h2>
+          <div className="card payment-terms">
+            <h3>Cuota mensual</h3>
+            <ul>
+              <li>Se abona <strong>entre el 1 y el {due}</strong> de cada mes.</li>
+              <li>Del {due + 1} al {tier1}: recargo del <strong>{rate(settings.surcharge_value)}</strong>.</li>
+              <li>Del {tier1 + 1} al {block}: recargo del <strong>{rate(settings.surcharge2_value)}</strong>.</li>
+              <li>Pasado el {block}: <strong>no se puede ingresar a clase</strong> hasta abonar.</li>
+            </ul>
+            <p className="muted small">No hay reintegro si la persona no asistió a clase por causas personales.</p>
+
+            <h3>Clase suelta</h3>
+            <p>Se abona antes de realizarla.</p>
+
+            <h3>Clase de prueba</h3>
+            <ul>
+              <li>Vale <strong>{formatMoney(settings.trial_price)}</strong> y se abona antes de realizarla.</li>
+              <li>Podés reservarla vos, con o sin cuenta, desde <a href="/prueba">Clase de prueba</a>.</li>
+              <li>Si decidís continuar, se descuenta de la inscripción.</li>
+            </ul>
+
+            <h3>Inscripción</h3>
+            <p>La abonan quienes se suman por primera vez y quienes dejaron de tomar clases por 2 meses o más.</p>
+
+            <h3>Bajas</h3>
+            <p>Si no querés continuar, tenés que darte de baja <strong>antes de que comience el mes</strong>. Si no, la cuota de ese mes debe ser abonada.</p>
+          </div>
+        </section>
+
         <section className="section" id="preguntas">
           <h2>Preguntas frecuentes</h2>
           <div className="faq">
-            <details><summary>¿Cuándo y cómo se paga la cuota?</summary><p>Se paga todos los meses del 1 al {settings.fee_due_day}, por transferencia. Subís el comprobante desde tu cuenta y la escuela lo confirma. Pasado el día {settings.fee_due_day} la cuota lleva un recargo{settings.surcharge_type === 'percent' ? ` del ${settings.surcharge_value}%` : ` de ${formatMoney(settings.surcharge_value)}`}.</p></details>
-            <details><summary>¿Hay que pagar matrícula?</summary><p>No. Solo se abona la cuota mensual del grupo elegido.</p></details>
+            <details><summary>¿Cuándo y cómo se paga la cuota?</summary><p>Se paga todos los meses del 1 al {due}, por transferencia. Subís el comprobante desde tu cuenta y la escuela lo confirma. Del {due + 1} al {tier1} la cuota lleva un recargo del {rate(settings.surcharge_value)} y del {tier1 + 1} al {block} del {rate(settings.surcharge2_value)}. Pasado el {block} no se puede ingresar a clase hasta abonar.</p></details>
+            <details><summary>¿Hay que pagar inscripción?</summary><p>Sí, pero solo quienes se suman por primera vez y quienes dejaron de tomar clases por 2 meses o más. Quienes siguen cursando con normalidad no la vuelven a pagar. Si hiciste una clase de prueba, se descuenta de la inscripción.</p></details>
+            <details><summary>¿Puedo hacer una clase de prueba?</summary><p>Sí, en cualquier actividad. Cuesta {formatMoney(settings.trial_price)}, se abona antes de la clase y la podés reservar <a href="/prueba">acá</a> sin necesidad de crear una cuenta. Si después decidís continuar, ese pago se descuenta de la inscripción.</p></details>
+            <details><summary>¿Y una clase suelta?</summary><p>Se abona antes de realizarla. Consultanos por WhatsApp para coordinarla.</p></details>
             <details><summary>¿Cada cuánto me inscribo?</summary><p>Una sola vez al año. Quienes ya cursan pueden renovar con un clic antes de que se abra la inscripción general.</p></details>
             <details><summary>¿Qué pasa si el grupo está completo?</summary><p>Podés anotarte en la lista de espera. Cuando se libera un lugar, se le ofrece a la primera persona de la fila y se le reserva unas horas para confirmar.</p></details>
-            <details><summary>¿Puedo darme de baja?</summary><p>Sí, desde tu cuenta, cuando quieras. El lugar queda libre para otra persona.</p></details>
+            <details><summary>¿Puedo darme de baja?</summary><p>Sí, desde tu cuenta. Tiene que ser antes de que comience el mes: si ya empezó, esa cuota debe abonarse. El lugar queda libre para otra persona.</p></details>
             <details><summary>¿Qué documentación piden?</summary><p>Foto del DNI y certificado médico de la persona que cursa. Se suben desde el celular al inscribirse.</p></details>
             <details><summary>¿Puedo inscribir a mi hija o hijo?</summary><p>Sí. Con tu cuenta podés inscribirte vos y también inscribir a otras personas a tu cargo; en menores de edad se piden los datos del adulto responsable.</p></details>
           </div>

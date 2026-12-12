@@ -160,7 +160,7 @@ function Cuotas() {
                 <td data-l="Clase / Profe">{f.description}<div className="muted small">{f.teacher_name}</div></td>
                 <td data-l="Vence">{formatDateAR(f.due_date)}</td>
                 <td className="num" data-l="Importe"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
-                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
+                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
                 <td className="act">
                   <div className="row" style={{ justifyContent: 'flex-end' }}>
                     {f.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}

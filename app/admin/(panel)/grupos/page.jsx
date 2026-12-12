@@ -103,9 +103,23 @@ export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
   const [toastEl, toast] = useToast();
+  const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
   useEffect(() => { load(); }, [load]);
   if (!cat) return <Spinner />;
+
+  // Activar / desactivar sin abrir el formulario
+  async function toggleActive(entity, item) {
+    try {
+      await api(`/api/admin/catalog/${entity}/${item.id}`, { method: 'PATCH', json: { active: !item.active } });
+      toast(item.active ? 'Desactivado: ya no aparece para inscribirse.' : 'Activado: ya aparece para inscribirse.');
+      load();
+    } catch (e) { toast(e.message, 'bad'); }
+  }
+  async function removeItem(entity, item, what) {
+    if (!(await confirm({ title: `Eliminar ${what}`, text: `¿Eliminar "${item.name || what}" definitivamente? No se puede deshacer. Si ya tiene inscripciones no se puede eliminar: en ese caso desactivalo.`, okLabel: 'Eliminar', danger: true }))) return;
+    try { await api(`/api/admin/catalog/${entity}/${item.id}`, { method: 'DELETE' }); toast('Eliminado.'); load(); } catch (e) { toast(e.message, 'bad'); }
+  }
 
   const teacherOpts = [['', 'Sin profe'], ...cat.teachers.filter((t) => t.active).map((t) => [t.id, t.name])];
   const saved = (msg) => { setModal(null); toast(msg); load(); };
@@ -148,7 +162,7 @@ export default function Grupos() {
       <div className="page-head"><h1>Clases y grupos</h1><span className="muted">Año {cat.year}</span></div>
 
       <div className="card">
-        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div>
+        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><a className="btn btn-ghost btn-sm" href="/admin/profes">Clases y porcentajes de cada profe</a><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
         <div className="row" style={{ marginTop: '.7rem' }}>
           {cat.teachers.map((t) => <button key={t.id} className={`chip${t.active ? '' : ''}`} style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' 🔑' : ''}</button>)}
           {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
@@ -180,7 +194,7 @@ export default function Grupos() {
                     <td data-l="Horario">{g.schedule}</td>
                     <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}</td>
                     {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
-                    <td className="num act"><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button></td>
+                    <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></div></td>
                   </tr>
                 ))}
               </tbody></table>
@@ -188,13 +202,20 @@ export default function Grupos() {
 
           {p.kind === 'competencia' && (
             <>
-              <h3 style={{ marginTop: '1rem' }}>Planes</h3>
-              {p.plans.length === 0 && <p className="muted small">Todavía no hay planes.</p>}
+              <div className="row between" style={{ marginTop: '1rem' }}>
+                <h3 style={{ margin: 0 }}>Planes</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Nuevo plan</button>
+              </div>
+              {p.plans.length === 0 && <p className="muted small">Todavía no hay planes. Creá el primero con “+ Nuevo plan”.</p>}
               {p.plans.map((pl) => (
-                <div className="row between" key={pl.id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)' }}>
-                  <div><strong>{pl.name}</strong> — {pl.monthly_fee > 0 ? formatMoney(pl.monthly_fee) : <span className="badge warn">Sin precio</span>}
+                <div className="row between" key={pl.id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)', opacity: pl.active ? 1 : .6 }}>
+                  <div><strong>{pl.name}</strong> {!pl.active && <Badge>Inactivo</Badge>} — {pl.monthly_fee > 0 ? formatMoney(pl.monthly_fee) : <span className="badge warn">Sin precio</span>}
                     <div className="muted small">{pl.items.map((i) => `${cat.components[i.component]} ×${i.count}`).join(' · ')}</div></div>
-                  <button className="btn btn-ghost btn-sm" onClick={() => open('plan', pl, {}, p)}>Editar</button>
+                  <div className="row">
+                    <button className="btn btn-ghost btn-sm" onClick={() => open('plan', pl, {}, p)}>Editar</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => toggleActive('plan', pl)}>{pl.active ? 'Desactivar' : 'Activar'}</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => removeItem('plan', pl, 'plan')}>Eliminar</button>
+                  </div>
                 </div>
               ))}
             </>
@@ -202,6 +223,7 @@ export default function Grupos() {
         </div>
       ))}
 
+      {confirmEl}
       {m && <EditModal key={`${m.entity}-${m.item?.id || 'new'}`} title={`${m.item?.id ? 'Editar' : 'Nuevo'} ${titles[m.entity].toLowerCase()}`} entity={m.entity} item={m.item} base={m.base} fields={fieldsFor} extra={{ components: cat.components, reload: load }} onClose={() => setModal(null)} onSaved={saved} />}
       {toastEl}
     </>

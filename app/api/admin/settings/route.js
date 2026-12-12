@@ -17,6 +17,12 @@ const FIELDS = {
   fee_due_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 28) throw new Error('El día de vencimiento tiene que estar entre 1 y 28.'); return n; },
   surcharge_type: (v) => { if (!['percent', 'fixed'].includes(v)) throw new Error('Tipo de recargo inválido.'); return v; },
   surcharge_value: (v) => { const n = Number(v); if (!(n >= 0) || n > 1e7) throw new Error('Recargo inválido.'); return Math.round(n * 100) / 100; },
+  surcharge2_value: (v) => { const n = Number(v); if (!(n >= 0) || n > 1e7) throw new Error('Recargo del segundo tramo inválido.'); return Math.round(n * 100) / 100; },
+  surcharge_tier1_until_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 31) throw new Error('El último día del primer recargo tiene que estar entre 1 y 31.'); return n; },
+  block_after_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 31) throw new Error('El día límite antes de no poder ingresar tiene que estar entre 1 y 31.'); return n; },
+  about_text: trimmed(6000),
+  trial_enabled: (v) => v === true,
+  trial_price: (v) => { const n = Number(v); if (!(n >= 0) || n > 1e7) throw new Error('Precio de la clase de prueba inválido.'); return Math.round(n * 100) / 100; },
   new_enrollment_grace_days: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 31) throw new Error('Días de gracia inválidos.'); return n; },
   payment_instructions: trimmed(1000),
   waitlist_enabled: (v) => v === true,
@@ -50,6 +56,14 @@ export const PATCH = withAdmin(async (request) => {
     return fail(err.message);
   }
   if (!sets.length) return fail('No hay cambios.');
+  // Los tramos tienen que ir en orden: vencimiento < fin del primer recargo < límite
+  if (body.fee_due_day !== undefined || body.surcharge_tier1_until_day !== undefined || body.block_after_day !== undefined) {
+    const cur = await getSettings();
+    const due = Number(body.fee_due_day ?? cur.fee_due_day);
+    const t1 = Number(body.surcharge_tier1_until_day ?? cur.surcharge_tier1_until_day);
+    const block = Number(body.block_after_day ?? cur.block_after_day);
+    if (!(due < t1 && t1 <= block)) return fail(`Los días tienen que ir en orden: pago hasta el ${due}, primer recargo hasta un día posterior, y el límite para ingresar no puede ser anterior.`);
+  }
   await query(`UPDATE settings SET ${sets.join(', ')}, updated_at = now() WHERE id = 1`, params);
   return ok({ settings: await getSettings() });
 });

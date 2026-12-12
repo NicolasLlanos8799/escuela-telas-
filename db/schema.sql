@@ -381,3 +381,71 @@ ALTER TABLE programs    ADD COLUMN IF NOT EXISTS ends_on   DATE;
 ALTER TABLE programs    ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (enrollment_fee >= 0);
 ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0;
 ALTER TABLE fees        ADD COLUMN IF NOT EXISTS inscription_amount NUMERIC(10,2) NOT NULL DEFAULT 0;
+
+-- ---------------------------------------------------------------------------
+-- v3 — condiciones de pago escalonadas e historia de la escuela
+--   · Del día 1 al `fee_due_day` (10): sin recargo.
+--   · Del 11 al `surcharge_tier1_until_day` (20): recargo `surcharge_value` (10 %).
+--   · Del 21 al `block_after_day` (30): recargo `surcharge2_value` (20 %).
+--   · Pasado `block_after_day`: la alumna no puede ingresar hasta regularizar.
+-- `surcharge_type` (porcentaje o monto fijo) vale para los dos escalones.
+-- ---------------------------------------------------------------------------
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS surcharge2_value            NUMERIC(10,2) NOT NULL DEFAULT 20 CHECK (surcharge2_value >= 0);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS surcharge_tier1_until_day   INTEGER       NOT NULL DEFAULT 20 CHECK (surcharge_tier1_until_day BETWEEN 1 AND 31);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS block_after_day             INTEGER       NOT NULL DEFAULT 30 CHECK (block_after_day BETWEEN 1 AND 31);
+-- Texto de "Nuestra historia" de la web pública (párrafos separados por una línea en blanco)
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS about_text TEXT;
+
+-- ---------------------------------------------------------------------------
+-- v3 — condiciones de pago a profes
+--   commission_percent  → % de la CUOTA que cobra la profe (ya existía)
+--   inscription_percent → % de la INSCRIPCIÓN que cobra la profe (null = 0)
+--   commission_tiers    → opcional: el % de la cuota sube según la cantidad de
+--     alumnas con cuota paga en el mes. [{"min":16,"percent":60}] = desde 16
+--     alumnas cobra 60 % de la cuota. Sin tramos, vale el porcentaje fijo.
+-- ---------------------------------------------------------------------------
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS inscription_percent NUMERIC(5,2) CHECK (inscription_percent BETWEEN 0 AND 100);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS commission_tiers JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- ---------------------------------------------------------------------------
+-- v3 — clase de prueba (con cuenta o como invitada, sin registrarse)
+--   Se reserva un grupo y un día concreto, se paga ANTES de la clase (transferencia
+--   con comprobante, o en efectivo en la escuela) y, si la persona después se
+--   inscribe, el importe se descuenta de la inscripción.
+--   status: pending (falta pagar) → review (mandó comprobante) → paid (confirmada)
+--           → attended (vino) · cancelled
+--   `token` es el enlace privado con el que quien reservó sin cuenta ve su reserva
+--   y sube el comprobante.
+-- ---------------------------------------------------------------------------
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS trial_price   NUMERIC(10,2) NOT NULL DEFAULT 15000 CHECK (trial_price >= 0);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS trial_enabled BOOLEAN       NOT NULL DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS trial_classes (
+  id                   SERIAL        PRIMARY KEY,
+  token                UUID          NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+  group_id             INTEGER       REFERENCES class_groups(id) ON DELETE SET NULL,
+  program_id           INTEGER       REFERENCES programs(id)     ON DELETE SET NULL,
+  teacher_id           INTEGER       REFERENCES teachers(id)     ON DELETE SET NULL,
+  label                VARCHAR(250)  NOT NULL,                  -- "Tela infantil — Lunes y miércoles de 18:30 a 19:30 hs"
+  class_date           DATE          NOT NULL,
+  full_name            VARCHAR(150)  NOT NULL,
+  email                VARCHAR(150)  NOT NULL,
+  phone                VARCHAR(50)   NOT NULL,
+  birth_date           DATE,
+  guardian_name        VARCHAR(150),                            -- si es menor de edad
+  notes                TEXT,
+  client_id            INTEGER       REFERENCES clients(id) ON DELETE SET NULL,  -- si reservó con su cuenta
+  amount               NUMERIC(10,2) NOT NULL CHECK (amount >= 0),
+  status               VARCHAR(10)   NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'review', 'paid', 'attended', 'cancelled')),
+  proof_file_id        UUID,
+  submitted_at         TIMESTAMPTZ,
+  paid_at              TIMESTAMPTZ,
+  paid_method          VARCHAR(20),
+  note                 TEXT,
+  credit_enrollment_id INTEGER       REFERENCES enrollments(id) ON DELETE SET NULL, -- inscripción en la que se descontó
+  credit_amount        NUMERIC(10,2) NOT NULL DEFAULT 0,
+  created_at           TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_trial_date       ON trial_classes(class_date, status);
+CREATE INDEX IF NOT EXISTS idx_trial_group_date ON trial_classes(group_id, class_date);
+CREATE INDEX IF NOT EXISTS idx_trial_email      ON trial_classes(lower(email));

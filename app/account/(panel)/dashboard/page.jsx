@@ -32,6 +32,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head"><h1>Hola, {first} 👋</h1></div>
+      <Alert kind="info">¿Querés probar otra actividad antes de inscribirte? <a href="/prueba">Reservá una clase de prueba</a>. Lo que pagues se descuenta de la inscripción.</Alert>
       <PushPrompt endpoint="/api/account/push/subscribe" text="Te avisamos cuando vence la cuota y cuando se confirma un pago." />
 
       {offers.map((w) => <Alert key={w.id} kind="ok"><strong>¡Se liberó un lugar!</strong> Te reservamos {w.label} ({w.schedule}) para {w.first_name} hasta el {new Date(w.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}. <a href="/account/inscripcion">Inscribir ahora</a></Alert>)}

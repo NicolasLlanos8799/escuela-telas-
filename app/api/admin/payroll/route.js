@@ -1,10 +1,12 @@
 // GET /api/admin/payroll?period=YYYY-MM → liquidación del mes por profe y grupo:
 // cuántas cuotas están pagas, cuánto se cobró y qué le corresponde a cada profe
-// según su porcentaje. La base es el valor de la cuota (sin recargos por mora
-// y sin el pago único de inscripción, que queda para la escuela).
+// según sus porcentajes: uno para la cuota (fijo o por tramos de alumnas, ver
+// lib/payroll.js) y otro para la inscripción. La base de la cuota es su valor
+// sin recargos por mora; la inscripción se liquida aparte.
 import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn, periodOf } from '@/lib/dates';
+import { owedTo, cleanTiers } from '@/lib/payroll';
 import { withAdmin, ok, fail } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -16,8 +18,8 @@ export const GET = withAdmin(async (request) => {
 
   // Una fila por cuota; el grupo sale de la inscripción (la competencia se agrupa por plan).
   const { rows } = await query(
-    `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.teacher_id,
-            COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent,
+    `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
+            COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers,
             e.kind, p.id AS program_id, p.name AS program_name,
             g.id AS group_id, g.label AS group_label, g.component
        FROM fees f
@@ -38,7 +40,8 @@ export const GET = withAdmin(async (request) => {
     if (!teachers.has(tKey)) {
       teachers.set(tKey, {
         teacher_id: r.teacher_id, name: r.teacher_name,
-        percent: r.commission_percent === null ? null : Number(r.commission_percent),
+        profile: { commission_percent: r.commission_percent, inscription_percent: r.inscription_percent, commission_tiers: r.commission_tiers },
+        students: new Set(),
         rows: new Map(),
       });
     }
@@ -48,13 +51,13 @@ export const GET = withAdmin(async (request) => {
       t.rows.set(key, {
         key, program: r.program_name,
         group: r.kind === 'plan' ? 'Planes de competencia' : (r.group_label || 'Horario único'),
-        total: 0, paid: 0, review: 0, pending: 0, waived: 0, collected: 0,
+        total: 0, paid: 0, review: 0, pending: 0, waived: 0, collected: 0, inscription: 0,
       });
     }
     const row = t.rows.get(key);
     row.total += 1;
     const amount = Number(r.amount);
-    if (r.status === 'paid') { row.paid += 1; row.collected += amount; }
+    if (r.status === 'paid') { row.paid += 1; row.collected += amount; row.inscription += Number(r.inscription_amount); t.students.add(r.student_id); }
     else if (r.status === 'review') row.review += 1;
     else if (r.status === 'waived') row.waived += 1;
     else row.pending += 1;
@@ -63,20 +66,30 @@ export const GET = withAdmin(async (request) => {
   const out = [...teachers.values()].map((t) => {
     const list = [...t.rows.values()].sort((a, b) => a.program.localeCompare(b.program) || a.group.localeCompare(b.group));
     const collected = list.reduce((n, r) => n + r.collected, 0);
+    const inscription = list.reduce((n, r) => n + r.inscription, 0);
     const paid = list.reduce((n, r) => n + r.paid, 0);
     const total = list.reduce((n, r) => n + r.total, 0);
-    const owed = t.percent === null ? null : Math.round(collected * t.percent) / 100;
+    const students = t.students.size; // alumnas distintas con cuota paga: define el tramo
+    const hasProfile = t.teacher_id !== null;
+    const sum = hasProfile ? owedTo(t.profile, { fee: collected, inscription }, students) : { percent: null, inscriptionPercent: 0, fee: null, inscription: 0, total: null };
     return {
-      teacher_id: t.teacher_id, name: t.name, percent: t.percent,
-      rows: list.map((r) => ({ ...r, owed: t.percent === null ? null : Math.round(r.collected * t.percent) / 100 })),
-      total, paid, collected, owed,
+      teacher_id: t.teacher_id, name: t.name,
+      percent: sum.percent, inscriptionPercent: sum.inscriptionPercent,
+      basePercent: t.profile?.commission_percent == null ? null : Number(t.profile.commission_percent),
+      tiers: cleanTiers(t.profile?.commission_tiers),
+      students,
+      rows: list.map((r) => {
+        const o = hasProfile ? owedTo(t.profile, { fee: r.collected, inscription: r.inscription }, students) : { total: null };
+        return { ...r, owed: o.total };
+      }),
+      total, paid, collected, inscription, owedFee: sum.fee, owedInscription: sum.inscription, owed: sum.total,
     };
   }).sort((a, b) => (a.teacher_id === null) - (b.teacher_id === null) || a.name.localeCompare(b.name));
 
   return ok({
     period, teachers: out,
     totals: {
-      collected: out.reduce((n, t) => n + t.collected, 0),
+      collected: out.reduce((n, t) => n + t.collected + t.inscription, 0),
       owed: out.reduce((n, t) => n + (t.owed || 0), 0),
       paid: out.reduce((n, t) => n + t.paid, 0),
       total: out.reduce((n, t) => n + t.total, 0),
