@@ -1,33 +1,30 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PhotoButtons } from '@/components/PhotoPick';
 import { Alert, Badge, Modal, Spinner, StatusBadge, useToast } from '@/components/ui';
 import { api, prepareFile } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR } from '@/lib/dates';
 
 function DocRow({ student, kind, label, has, onDone, toast }) {
-  const ref = useRef();
   const [busy, setBusy] = useState(false);
-  async function upload(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
+  async function upload(file) {
     setBusy(true);
     try {
       const form = new FormData();
-      form.set('file', await prepareFile(f));
+      form.set('file', await prepareFile(file));
       await api(`/api/account/students/${student.id}/files/${kind}`, { method: 'POST', form });
       toast('Archivo subido. Lo revisamos a la brevedad.');
       onDone();
-    } catch (err) { toast(err.message, 'bad'); } finally { setBusy(false); e.target.value = ''; }
+    } catch (err) { toast(err.message, 'bad'); } finally { setBusy(false); }
   }
   return (
-    <div className="row between" style={{ padding: '.4rem 0' }}>
-      <span>{has ? '✓' : '○'} {label}</span>
-      <span className="row">
+    <div style={{ padding: '.4rem 0' }}>
+      <div className="row between">
+        <span>{has ? '✓' : '○'} {label}{!has && <Badge kind="warn"> Pendiente</Badge>}</span>
         {has && <a className="btn btn-ghost btn-sm" href={`/api/account/students/${student.id}/files/${kind}`} target="_blank" rel="noreferrer">Ver</a>}
-        <button className="btn btn-ghost btn-sm" onClick={() => ref.current.click()} disabled={busy}>{busy ? 'Subiendo…' : has ? 'Reemplazar' : 'Subir'}</button>
-        <input ref={ref} type="file" accept="image/*,application/pdf" hidden onChange={upload} />
-      </span>
+      </div>
+      <div style={{ marginTop: '.35rem' }}><PhotoButtons onPick={upload} busy={busy} small hasFile={has} /></div>
     </div>
   );
 }
@@ -67,12 +64,12 @@ export default function Alumnas() {
             <h2 style={{ margin: 0 }}>{s.first_name} {s.last_name}</h2>
             <StatusBadge status={s.docs_status} />
           </div>
-          <div className="muted small">DNI {s.dni} · nació el {formatDateAR(s.birth_date)}</div>
+          <div className="muted small">{s.dni ? `DNI ${s.dni} · ` : ''}nació el {formatDateAR(s.birth_date)}</div>
           {s.docs_status === 'observado' && s.docs_note && <Alert kind="bad">Documentación observada: {s.docs_note}</Alert>}
 
           <hr className="divider" />
           <h3>Documentación</h3>
-          <DocRow student={s} kind="dni" label="DNI" has={s.has_dni} onDone={load} toast={toast} />
+          {s.dni && <DocRow student={s} kind="dni" label="Foto del DNI" has={s.has_dni} onDone={load} toast={toast} />}
           <DocRow student={s} kind="certificado" label="Certificado médico" has={s.has_medical} onDone={load} toast={toast} />
 
           <hr className="divider" />

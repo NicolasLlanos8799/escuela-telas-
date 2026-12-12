@@ -26,7 +26,7 @@ export default function Dashboard() {
   const totalDue = payable.reduce((s, f) => s + f.total, 0);
   const late = payable.filter((f) => f.overdue);
   const lastDay = payable.filter((f) => f.lastDay);
-  const missingDocs = students.filter((s) => !s.has_dni || !s.has_medical);
+  const missingDocs = students.filter((s) => (s.dni && !s.has_dni) || !s.has_medical);
   const first = user.name.split(' ')[0];
 
   return (
@@ -47,7 +47,7 @@ export default function Dashboard() {
           <a className="btn btn-primary" href="/account/cuotas">Ver y pagar</a>
         </div>
       )}
-      {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
+      {missingDocs.length > 0 && <Alert kind="warn">Falta documentación de {missingDocs.map((s) => s.first_name).join(', ')} (foto del DNI o certificado médico). Subila desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
 
       {waiting.length > 0 && (
         <div className="card" style={{ marginTop: '1rem' }}>

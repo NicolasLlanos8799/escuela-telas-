@@ -1,26 +1,15 @@
 'use client';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Alert, Field, Spinner, useConfirm } from '@/components/ui';
 import { useUser } from '@/components/AccountShell';
-import { api, prepareFile } from '@/lib/clientApi';
+import { api } from '@/lib/clientApi';
+import PhotoPick from '@/components/PhotoPick';
 import { formatMoney } from '@/lib/money';
 import { ageOn, groupsOverlap, formatScheduleShort } from '@/lib/dates';
 
 const COMPONENT = { entrenamiento: 'Entrenamiento de competencia', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', address: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '', image_consent: false, accept_terms: false };
-
-function FilePick({ label, hint, file, onFile, error }) {
-  const ref = useRef();
-  return (
-    <Field label={label} hint={hint} error={error}>
-      <div className={`filebox${file ? ' has' : ''}`}>
-        <input ref={ref} type="file" accept="image/*,application/pdf" onChange={async (e) => { const f = e.target.files?.[0]; onFile(f ? await prepareFile(f) : null); }} />
-        {file && <div className="small" style={{ marginTop: '.4rem' }}>✓ {file.name} · {(file.size / 1024).toFixed(0)} KB <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onFile(null); if (ref.current) ref.current.value = ''; }}>Quitar</button></div>}
-      </div>
-    </Field>
-  );
-}
 
 function Form() {
   const sp = useSearchParams();
@@ -59,7 +48,7 @@ function Form() {
   async function joinWait(g) {
     setError(''); setErrors({}); setNotice('');
     try {
-      const body = existing ? { studentId: existing.id, groupId: g.id } : { student: s, groupId: g.id };
+      const body = existing ? { studentId: existing.id, groupId: g.id } : { student: { ...s, for_who: forWho }, groupId: g.id };
       const d = await api('/api/account/waitlist', { method: 'POST', json: body });
       await load();
       setStudentId(String(d.studentId));
@@ -153,11 +142,12 @@ function Form() {
     for (const p of cat.programs.filter((x) => x.kind === 'competencia')) {
       if (planPick[p.id]?.groupIds.length && !planComplete(p)) return setError(`Completá los horarios del plan de ${p.name}: tenés que elegir todos los grupos que incluye.`);
     }
+    if (!existing && forWho === 'me' && !dni) return setErrors({ dni_file: 'Subí la foto del DNI.' }) || setError('Subí la foto del DNI para continuar.');
     if (!existing && !s.accept_terms) return setErrors({ accept_terms: 'Tenés que aceptar las condiciones.' }) || setError('Tenés que aceptar las condiciones para inscribirte.');
 
     const form = new FormData();
-    form.set('data', JSON.stringify(existing ? { studentId: existing.id, selections } : { student: s, selections }));
-    if (dni) form.set('dni', dni);
+    form.set('data', JSON.stringify(existing ? { studentId: existing.id, selections } : { student: { ...s, for_who: forWho }, selections }));
+    if (dni && (existing || forWho === 'me')) form.set('dni', dni);
     if (cert) form.set('certificado', cert);
     setBusy(true);
     try {
@@ -171,7 +161,9 @@ function Form() {
   }
 
   const ready = Boolean(existing || forWho);
-  const dataOk = Boolean(existing) || (s.first_name.trim() && s.last_name.trim() && s.dni.trim() && s.birth_date && s.emergency_name.trim() && s.emergency_phone.trim() && (!minor || (s.guardian_name.trim() && s.guardian_dni.trim() && s.guardian_phone.trim())));
+  const dataOk = Boolean(existing) || (forWho === 'other'
+    ? s.first_name.trim() && s.last_name.trim() && s.phone.trim() && s.address.trim() && s.birth_date
+    : s.first_name.trim() && s.last_name.trim() && s.dni.trim() && s.birth_date && s.phone.trim() && s.email.trim() && s.address.trim() && s.emergency_name.trim() && s.emergency_phone.trim() && dni && (!minor || (s.guardian_name.trim() && s.guardian_dni.trim() && s.guardian_phone.trim())));
   const classesOk = chosen.length > 0;
   const step = !ready ? 1 : !dataOk ? 2 : !classesOk ? 3 : 4;
 
@@ -184,7 +176,7 @@ function Form() {
         <h1>¡Inscripción recibida!</h1>
         <p>Inscripción registrada para {done.student.name}:</p>
         <ul style={{ textAlign: 'left', maxWidth: 460, margin: '0 auto 1rem' }}>{done.enrollments.map((e) => <li key={e.id}>{e.label} {e.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
-        {done.docsMissing.length > 0 && <Alert kind="warn">Todavía falta subir {done.docsMissing.join(' y ')}. Podés hacerlo desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
+        {done.docsMissing.length > 0 && <Alert kind="warn">Quedó pendiente subir {done.docsMissing.join(' y ')}. Te lo vamos a recordar hasta que lo subas; podés hacerlo desde <a href="/account/alumnas">Mis inscripciones</a>.</Alert>}
         <p className="muted">Te mandamos un email con el resumen. La cuota se abona del 1 al {cat.feeDueDay} de cada mes.</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <a className="btn btn-primary" href="/account/cuotas">Ver mis cuotas</a>
@@ -228,7 +220,7 @@ function Form() {
             <fieldset>
               <legend>1 · ¿Para quién es la inscripción?</legend>
               <label className={`opt${forWho === 'me' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'me'} onChange={() => chooseWho('me')} /><span><strong>Para mí</strong><br /><span className="muted small">Soy quien va a cursar. Completamos tus datos de contacto.</span></span></label>
-              <label className={`opt${forWho === 'other' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'other'} onChange={() => chooseWho('other')} /><span><strong>Para otra persona</strong><br /><span className="muted small">Una hija, un hijo u otra persona a mi cargo. Si es menor, pedimos tus datos como responsable.</span></span></label>
+              <label className={`opt${forWho === 'other' ? ' sel' : ''}`}><input type="radio" name="forwho" checked={forWho === 'other'} onChange={() => chooseWho('other')} /><span><strong>Para otra persona</strong><br /><span className="muted small">Una hija, un hijo u otra persona a mi cargo. Pedimos sólo nombre, apellido, celular y domicilio; no hace falta su DNI.</span></span></label>
             </fieldset>
           </div>
           {!forWho && <p className="muted center small">Elegí una opción para continuar.</p>}
@@ -239,16 +231,16 @@ function Form() {
               <div className="grid2">
                 <Field label="Nombre" error={errors.first_name}><input type="text" value={s.first_name} onChange={set('first_name')} autoComplete="off" /></Field>
                 <Field label="Apellido" error={errors.last_name}><input type="text" value={s.last_name} onChange={set('last_name')} autoComplete="off" /></Field>
-                <Field label="DNI" error={errors.dni}><input type="text" inputMode="numeric" value={s.dni} onChange={set('dni')} placeholder="Sin puntos" /></Field>
+                {forWho === 'me' && <Field label="DNI" error={errors.dni}><input type="text" inputMode="numeric" value={s.dni} onChange={set('dni')} placeholder="Sin puntos" /></Field>}
                 <Field label="Fecha de nacimiento" error={errors.birth_date}><input type="date" value={s.birth_date} onChange={set('birth_date')} max={today} /></Field>
-                <Field label="Celular (opcional)" error={errors.phone}><input type="tel" value={s.phone} onChange={set('phone')} /></Field>
-                <Field label="Email (opcional)" error={errors.email}><input type="email" value={s.email} onChange={set('email')} /></Field>
+                <Field label="Celular" error={errors.phone}><input type="tel" inputMode="tel" value={s.phone} onChange={set('phone')} /></Field>
+                {forWho === 'me' && <Field label="Email" error={errors.email}><input type="email" value={s.email} onChange={set('email')} /></Field>}
               </div>
-              <Field label="Domicilio (opcional)"><input type="text" value={s.address} onChange={set('address')} /></Field>
+              <Field label="Domicilio" error={errors.address}><input type="text" value={s.address} onChange={set('address')} autoComplete="street-address" /></Field>
             </fieldset>
           </div>
 
-          {minor && (
+          {forWho === 'me' && minor && (
             <div className="card">
               <fieldset>
                 <legend>Madre, padre o tutor</legend>
@@ -264,13 +256,16 @@ function Form() {
 
           <div className="card">
             <fieldset>
-              <legend>Salud y emergencias</legend>
+              <legend>Salud{forWho === 'me' ? ' y emergencias' : ''}</legend>
               <div className="grid2">
                 <Field label="Obra social / prepaga (opcional)"><input type="text" value={s.health_insurance} onChange={set('health_insurance')} /></Field>
                 <span />
+                {forWho === 'me' && <>
                 <Field label="Contacto de emergencia" error={errors.emergency_name}><input type="text" value={s.emergency_name} onChange={set('emergency_name')} placeholder="Nombre y vínculo" /></Field>
                 <Field label="Teléfono de emergencia" error={errors.emergency_phone}><input type="tel" value={s.emergency_phone} onChange={set('emergency_phone')} /></Field>
+                </>}
               </div>
+              {forWho === 'other' && <p className="muted small">Como la inscripción la hacés vos, usamos tus datos como contacto de emergencia y responsable.</p>}
               <Field label="Lesiones, alergias o algo que debamos saber (opcional)"><textarea value={s.medical_notes} onChange={set('medical_notes')} /></Field>
             </fieldset>
           </div>
@@ -278,9 +273,9 @@ function Form() {
           <div className="card">
             <fieldset>
               <legend>Documentación</legend>
-              <p className="muted small">Son datos sensibles: sólo los ve la escuela. Fotos o PDF de hasta 2 MB (las fotos se reducen solas).{cat.requireDocs ? ' Son obligatorios para inscribirte.' : ' Si no los tenés a mano podés subirlos después desde “Mis inscripciones”, pero el lugar se confirma con la documentación completa.'}</p>
-              <FilePick label="Foto del DNI (frente y dorso)" hint="Si son dos fotos, juntalas en un PDF o sacá una sola con ambos lados." file={dni} onFile={setDni} error={errors.files} />
-              <FilePick label="Certificado médico (apto para actividad física)" file={cert} onFile={setCert} />
+              <p className="muted small">Son datos sensibles: sólo los ve la escuela. Podés sacar la foto con la cámara o elegirla de la galería.</p>
+              {forWho === 'me' && <PhotoPick label="Foto del DNI (obligatoria)" hint="Frente y dorso en una sola foto, o en un PDF." file={dni} onFile={setDni} error={errors.dni_file || errors.files} />}
+              <PhotoPick label="Certificado médico (apto para actividad física)" hint="No es obligatorio para inscribirte: si no lo tenés a mano, queda pendiente y te lo vamos a recordar hasta que lo subas." file={cert} onFile={setCert} />
             </fieldset>
           </div>
           </>}
@@ -290,7 +285,7 @@ function Form() {
       {ready && <div className="card">
         <fieldset>
           <legend>3 · Clases</legend>
-          <p className="muted small">Elegí un grupo por clase. Los horarios que se pisan con otros ya elegidos aparecen deshabilitados.</p>
+          <p className="muted small">Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.</p>
           {cat.programs.filter((p) => p.kind === 'regular').map((p) => (
             <div key={p.id} style={{ marginBottom: '1.1rem' }}>
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
@@ -306,7 +301,7 @@ function Form() {
                 return (
                   <label key={g.id} className={`opt${sel ? ' sel' : ''}${off || outOfAge ? ' off' : ''}`}>
                     <input type="radio" name={`p${p.id}`} checked={sel} disabled={off || outOfAge} onChange={() => setPicks({ ...picks, [p.id]: g.id })} onClick={() => sel && setPicks({ ...picks, [p.id]: null })} />
-                    <span className="grow"><strong>{g.label || 'Horario'}</strong> — {g.schedule}<br /><span className="muted small">{offer ? `¡Tenés un lugar reservado hasta el ${new Date(offer.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}!` : full ? 'Cupo completo' : `${g.left} lugar${g.left === 1 ? '' : 'es'} disponible${g.left === 1 ? '' : 's'}`} · {formatMoney(g.monthly_fee)} por mes{!full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
+                    <span className="grow"><strong>{g.label || 'Horario'}</strong> — {g.schedule}<br /><span className="muted small">{offer ? `¡Tenés un lugar reservado hasta el ${new Date(offer.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}!` : full ? 'Cupo completo' : `${g.left} lugar${g.left === 1 ? '' : 'es'} disponible${g.left === 1 ? '' : 's'}`} · {formatMoney(g.monthly_fee)} por mes{!full && !sel && clash(g) ? ' · coincide con otra clase que elegiste' : ''}</span></span>
                   </label>
                 );
               })}
@@ -349,7 +344,7 @@ function Form() {
                               return (
                                 <label key={g.id} className={`opt${sel ? ' sel' : ''}${off ? ' off' : ''}`}>
                                   <input type={it.count > 1 ? 'checkbox' : 'radio'} name={`c${it.component}`} checked={sel} disabled={off} onChange={() => togglePlanGroup(p, plan, g)} />
-                                  <span><strong>{g.label}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugares disponibles`}{!g.full && !sel && clash(g) ? ' · se superpone con otra clase elegida' : ''}</span></span>
+                                  <span><strong>{g.label}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugares disponibles`}{!g.full && !sel && clash(g) ? ' · coincide con otra clase que elegiste' : ''}</span></span>
                                 </label>
                               );
                             })}

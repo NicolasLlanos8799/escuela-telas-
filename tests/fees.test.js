@@ -86,6 +86,7 @@ import { validateStudent, ValidationError } from '../lib/students.js';
 
 const okStudent = {
   first_name: 'Sofía', last_name: 'Pérez', dni: '45.123.456', birth_date: '2014-05-02',
+  phone: '342 5551234', email: 'sofia@mail.com', address: 'Calle 1 123',
   emergency_name: 'Laura Pérez', emergency_phone: '342 5551234',
   guardian_name: 'Laura Pérez', guardian_dni: '28123456', guardian_phone: '3425551234',
 };
@@ -102,6 +103,15 @@ test('alumna adulta: no exige responsable; valida fecha y DNI', () => {
   assert.throws(() => validateStudent({ ...okStudent, dni: '123' }, '2026-03-01'), (e) => 'dni' in e.fields);
   assert.throws(() => validateStudent({ ...okStudent, birth_date: '2030-01-01' }, '2026-03-01'), (e) => 'birth_date' in e.fields);
   assert.throws(() => validateStudent({ ...okStudent, birth_date: '2014-02-31' }, '2026-03-01'), (e) => 'birth_date' in e.fields);
+});
+
+test('contacto obligatorio en autoservicio; otra persona sin DNI ni email', () => {
+  const rc = { requireContact: true };
+  for (const k of ['phone', 'email', 'address']) assert.throws(() => validateStudent({ ...okStudent, [k]: '' }, '2026-03-01', rc), (e) => k in e.fields);
+  const other = { first_name: 'Ana', last_name: 'Gómez', birth_date: '2015-01-01', phone: '3425551234', address: 'Calle 2 45', emergency_name: 'Madre', emergency_phone: '3425551234', guardian_name: 'Madre', guardian_phone: '3425551234' };
+  const r = validateStudent(other, '2026-03-01', { forOther: true, requireContact: true });
+  assert.equal(r.dni, null);
+  assert.throws(() => validateStudent({ ...other, address: '' }, '2026-03-01', { forOther: true, requireContact: true }), (e) => 'address' in e.fields);
 });
 
 test('recargo escalonado: 10 % del 11 al 20 y 20 % del 21 al 30', () => {

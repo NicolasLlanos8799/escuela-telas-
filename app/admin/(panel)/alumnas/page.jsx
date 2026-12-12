@@ -29,7 +29,7 @@ function Detail({ id, onClose, onChange, toast }) {
   const age = ageOn(s.birth_date, new Date().toLocaleDateString('en-CA'));
   return (
     <Modal title={`${s.first_name} ${s.last_name}`} onClose={onClose} wide>
-      <div className="row"><StatusBadge status={s.docs_status} /><span className="muted small">{age} años · DNI {s.dni}</span></div>
+      <div className="row"><StatusBadge status={s.docs_status} /><span className="muted small">{age} años · {s.dni ? `DNI ${s.dni}` : 'sin DNI (inscripta por su responsable)'}</span></div>
 
       <h3 style={{ marginTop: '1.2rem' }}>Inscripciones</h3>
       {d.enrollments.map((e) => (
@@ -128,7 +128,7 @@ function Alumnas() {
               {list.length === 0 && <tr><td colSpan={4}><Empty title="No hay alumnas con esos filtros">Probá con otra búsqueda o quitá algún filtro.</Empty></td></tr>}
               {list.map((s) => (
                 <tr key={s.id} className="clickable" onClick={() => setOpenId(s.id)}>
-                  <td data-l="Alumna"><strong>{s.last_name}, {s.first_name}</strong><div className="muted small">DNI {s.dni}</div></td>
+                  <td data-l="Alumna"><strong>{s.last_name}, {s.first_name}</strong><div className="muted small">{s.dni ? `DNI ${s.dni}` : "Sin DNI"}</div></td>
                   <td data-l="Clases">{s.enrollments.filter((e) => e.status !== 'rejected').map((e) => <div key={e.id} className="small">{e.label} {e.status !== 'active' && <StatusBadge status={e.status} />}</div>)}</td>
                   <td data-l="Documentación"><StatusBadge status={s.docs_status} />{(!s.has_dni || !s.has_medical) && <div className="small" style={{ color: 'var(--warn)' }}>Falta {[!s.has_dni && 'DNI', !s.has_medical && 'certificado'].filter(Boolean).join(' y ')}</div>}</td>
                   <td data-l="Responsable">{s.client_name}<div className="muted small">{s.client_phone || s.client_email}</div></td>

@@ -16,7 +16,7 @@ export const GET = withAdmin(async (request) => {
     where.push(`((s.first_name || ' ' || s.last_name) ILIKE $${params.length} OR s.dni LIKE $${params.length} OR c.name ILIKE $${params.length})`);
   }
   if (sp.get('docs')) add('s.docs_status = ?', sp.get('docs'));
-  if (sp.get('missing') === '1') where.push('(s.dni_file_id IS NULL OR s.medical_file_id IS NULL)');
+  if (sp.get('missing') === '1') where.push('((s.dni IS NOT NULL AND s.dni_file_id IS NULL) OR s.medical_file_id IS NULL)');
   if (sp.get('teacher')) add(`EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.teacher_id = ? AND e.status IN ('pending','active'))`, Number(sp.get('teacher')));
   if (sp.get('program')) add(`EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.program_id = ? AND e.status IN ('pending','active'))`, Number(sp.get('program')));
   const status = sp.get('status'); // active | pending | baja

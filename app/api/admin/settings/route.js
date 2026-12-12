@@ -12,7 +12,6 @@ const FIELDS = {
   business_name: (v) => { const s = String(v ?? '').trim().slice(0, 150); if (!s) throw new Error('El nombre no puede quedar vacío.'); return s; },
   business_subtitle: trimmed(150), phone: trimmed(50), instagram: (v) => String(v ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '').slice(0, 100) || null, address: trimmed(255), notify_owner_email: trimmed(150),
   notify_owner_email_enabled: (v) => v === true, enrollment_open: (v) => v === true, notify_fee_open: (v) => v === true,
-  require_docs: (v) => v === true,
   enrollment_year: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 2020 || n > 2100) throw new Error('Año inválido.'); return n; },
   fee_due_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 28) throw new Error('El día de vencimiento tiene que estar entre 1 y 28.'); return n; },
   surcharge_type: (v) => { if (!['percent', 'fixed'].includes(v)) throw new Error('Tipo de recargo inválido.'); return v; },
