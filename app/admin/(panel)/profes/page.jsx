@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Badge, Empty, Field, Modal, PageHead, Spinner, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 
+const COMPONENT = { entrenamiento: 'Entrenamiento', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
 const pct = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 
 /** Resumen legible de lo que cobra una profe. */
@@ -177,7 +178,21 @@ export default function Profes() {
             <div>
               <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
               <div className="muted small">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
-              <div className="small" style={{ margin: '.5rem 0' }}><strong>Clases:</strong> {t.program_ids.length ? t.program_ids.map((id) => programName[id]).join(', ') : <span className="muted">ninguna asignada</span>}</div>
+              <div className="small" style={{ margin: '.5rem 0' }}>
+                <strong>Disciplinas, clases y grupos:</strong>
+                {t.classes.length === 0 && <span className="muted"> ninguna asignada</span>}
+                {t.classes.map((c) => (
+                  <div key={c.id} style={{ margin: '.4rem 0 .2rem' }}>
+                    <strong>{c.name}</strong> <span className="muted">{[c.level_label, c.kind === 'competencia' ? 'Competencia' : null, c.active ? null : 'oculta'].filter(Boolean).join(' · ')}</span>
+                    <ul style={{ margin: '.15rem 0 0', paddingLeft: '1.1rem' }}>
+                      {c.groups.filter((g) => g.active).map((g) => (
+                        <li key={g.id}>{[g.component && COMPONENT[g.component], g.label].filter(Boolean).join(' · ') || 'Horario único'} — {g.schedule} · <strong>{g.taken}/{g.capacity}</strong> alumnas</li>
+                      ))}
+                      {c.groups.filter((g) => g.active).length === 0 && <li className="muted">sin grupos cargados</li>}
+                    </ul>
+                  </div>
+                ))}
+              </div>
               <Terms t={t} />
             </div>
             <div className="row">
