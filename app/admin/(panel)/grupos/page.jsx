@@ -177,10 +177,10 @@ export default function Grupos() {
       {cat.programs.map((p) => (
         <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
           <div className="row between">
-            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Oculta</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
+            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
               <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div>
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
-            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
+            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
               {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
           </div>
 
