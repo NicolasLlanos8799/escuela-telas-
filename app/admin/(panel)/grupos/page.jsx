@@ -132,6 +132,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
+  const [area, setArea] = useState('general'); // 'general' (clases comunes) | 'competencia'
   const [season, setSeason] = useState('verano'); // primero el verano (ene–feb); 'regular' = mar–dic
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
@@ -194,8 +195,13 @@ export default function Grupos() {
   };
 
   const isSeasonal = (p) => Boolean(p.starts_on);
-  const regulars = cat.programs.filter((p) => !isSeasonal(p));
-  const seasonals = cat.programs.filter(isSeasonal);
+  const inArea = (p) => (area === 'competencia') === (p.kind === 'competencia');
+  const areaPrograms = cat.programs.filter(inArea);
+  const regulars = areaPrograms.filter((p) => !isSeasonal(p));
+  const seasonals = areaPrograms.filter(isSeasonal);
+  const countArea = (a) => cat.programs.filter((p) => (a === 'competencia') === (p.kind === 'competencia')).length;
+  const comp = area === 'competencia';
+  const seasonName = season === 'verano' ? (comp ? 'Pretemporada' : 'Verano') : (comp ? 'Competencia del año regular' : 'Clases del año regular');
   const shown = season === 'verano' ? seasonals : regulars;
   const nowD = new Date();
   const summerYear = nowD.getMonth() >= 2 ? nowD.getFullYear() + 1 : nowD.getFullYear(); // desde marzo, el próximo verano es el del año siguiente
@@ -218,16 +224,19 @@ export default function Grupos() {
       </div>
 
       <div style={{ margin: '1.4rem 0 .6rem' }}>
-        <Tabs value={season} onChange={setSeason} items={[['verano', '☀️ Verano (enero y febrero)', seasonals.length], ['regular', '📚 Regular (marzo a diciembre)', regulars.length]]} />
+        <Tabs value={area} onChange={setArea} items={[['general', '🎨 Clases generales', countArea('general')], ['competencia', '🏆 Competencia', countArea('competencia')]]} />
+      </div>
+      <div style={{ margin: '0 0 .6rem' }}>
+        <Tabs value={season} onChange={setSeason} items={[['verano', comp ? '☀️ Pretemporada (enero y febrero)' : '☀️ Verano (enero y febrero)', seasonals.length], ['regular', comp ? '📚 Competencia año regular (marzo a diciembre)' : '📚 Año regular (marzo a diciembre)', regulars.length]]} />
       </div>
       <div className="row between" style={{ margin: '.8rem 0 .6rem' }}>
         <div>
-          <h2 style={{ margin: 0 }}>{season === 'verano' ? 'Clases de verano / temporada' : 'Clases del año regular'}</h2>
-          <p className="muted small" style={{ margin: '.2rem 0 0' }}>{season === 'verano' ? 'Cursos con fechas propias (por ejemplo enero y febrero). Las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción.' : 'Clases que se dan durante el año, con las cuotas mensuales de siempre.'}</p>
+          <h2 style={{ margin: 0 }}>{comp ? '🏆' : '🎨'} {seasonName}</h2>
+          <p className="muted small" style={{ margin: '.2rem 0 0' }}>{(season === 'verano' ? 'Con fechas propias (enero y febrero): las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción. ' : 'Durante marzo a diciembre, con las cuotas mensuales de siempre. ') + (comp ? 'En competencia la cuota se cobra por plan.' : 'Cada clase tiene su cuota por grupo.')}</p>
         </div>
-        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, season === 'verano' ? { kind: 'regular', active: true, starts_on: nextSummer.from, ends_on: nextSummer.to } : { kind: 'regular', active: true })}>+ Nueva clase</button>
+        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: comp ? 'competencia' : 'regular', active: true, ...(season === 'verano' ? { starts_on: nextSummer.from, ends_on: nextSummer.to } : {}) })}>+ {comp ? 'Nueva competencia' : 'Nueva clase'}</button>
       </div>
-      {shown.length === 0 && <div className="card"><p className="muted">{season === 'verano' ? 'Todavía no hay clases de verano. Creá la primera con “+ Nueva clase”: ya viene con las fechas de enero y febrero.' : 'Sin clases todavía.'}</p></div>}
+      {shown.length === 0 && <div className="card"><p className="muted">{`Todavía no hay nada cargado en “${seasonName}”. Creá lo primero con el botón de arriba${season === 'verano' ? ': ya viene con las fechas de enero y febrero' : ''}.`}</p></div>}
 
       {shown.map((p) => (
         <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
