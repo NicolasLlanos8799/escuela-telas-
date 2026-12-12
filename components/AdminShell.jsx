@@ -12,6 +12,7 @@ const ICONS = {
   clock: I(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   grid: I(<><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></>),
   wallet: I(<><path d="M3 7a2 2 0 012-2h13v4" /><rect x="3" y="7" width="18" height="13" rx="2" /><circle cx="16.5" cy="13.5" r="1.2" /></>),
+  star: I(<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />),
   cog: I(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>),
 };
 
@@ -24,6 +25,7 @@ const GROUPS = [
   ]],
   ['Inscripciones', [
     ['/admin/inscribir', 'Inscribir', 'plus'],
+    ['/admin/pruebas', 'Clases de prueba', 'star'],
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [
@@ -65,6 +67,7 @@ export default function AdminShell({ children }) {
     '/admin/cuotas': counts.transfers_to_review,
     '/admin/alumnas': (counts.pending_enrollments || 0) + (counts.docs_to_review || 0),
     '/admin/espera': counts.waitlist_open,
+    '/admin/pruebas': counts.trials_to_review,
   };
 
   async function logout() {

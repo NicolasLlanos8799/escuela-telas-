@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth, lateTier, monthsWithoutClasses, owesInscription } from '../lib/fees.js';
+import { trialDates, cleanPerson, TrialError } from '../lib/trialRules.js';
 import { cuotaPercentFor, owedTo, cleanTiers } from '../lib/payroll.js';
 import { ageOn, formatSchedule, groupsOverlap, addDays, diffDays, addMonths, todayIn } from '../lib/dates.js';
 
@@ -192,4 +193,43 @@ test('profe: sin porcentaje de inscripción la inscripción queda para la escuel
 test('profe: los tramos inválidos se descartan y se ordenan', () => {
   assert.deepEqual(cleanTiers([{ min: 16, percent: 60 }, { min: 0, percent: 10 }, { min: 8, percent: 150 }, { min: 4, percent: 45 }, null]),
     [{ min: 4, percent: 45 }, { min: 16, percent: 60 }]);
+});
+
+test('clase de prueba: sólo los días en que da clase, desde mañana', () => {
+  const lunMie = { days: [1, 3] };
+  // 2026-03-04 es miércoles
+  const d = trialDates(lunMie, null, '2026-03-04', 14);
+  assert.deepEqual(d, ['2026-03-09', '2026-03-11', '2026-03-16', '2026-03-18']); // hoy (mié 4) no cuenta
+  assert.equal(trialDates({ days: [3] }, null, '2026-03-03', 3)[0], '2026-03-04'); // mañana sí
+});
+
+test('clase de prueba: un curso de temporada sólo admite sus fechas', () => {
+  const verano = { starts_on: '2026-03-10', ends_on: '2026-03-18' };
+  assert.deepEqual(trialDates({ days: [1, 3] }, verano, '2026-03-01', 30), ['2026-03-11', '2026-03-16', '2026-03-18']);
+});
+
+const person = { fullName: 'Sofía Pérez', email: ' Sofia@Mail.com ', phone: '342 555-1234', birthDate: '1995-05-02' };
+
+test('clase de prueba: datos de una persona adulta', () => {
+  const p = cleanPerson(person, { min_age: null, max_age: null }, '2026-03-11');
+  assert.equal(p.email, 'sofia@mail.com');
+  assert.equal(p.age, 30);
+  assert.equal(p.guardian_name, null);
+});
+
+test('clase de prueba: menores necesitan responsable, y se respetan las edades de la clase', () => {
+  const kid = { ...person, birthDate: '2016-05-02' };
+  assert.throws(() => cleanPerson(kid, {}, '2026-03-11'), (e) => e instanceof TrialError && 'guardianName' in e.fields);
+  assert.equal(cleanPerson({ ...kid, guardianName: 'Laura Pérez' }, {}, '2026-03-11').guardian_name, 'Laura Pérez');
+  assert.throws(() => cleanPerson({ ...person, birthDate: '2016-05-02', guardianName: 'Laura Pérez' }, { min_age: 14 }, '2026-03-11'), (e) => 'birthDate' in e.fields);
+  assert.throws(() => cleanPerson(person, { max_age: 12 }, '2026-03-11'), (e) => 'birthDate' in e.fields);
+});
+
+test('clase de prueba: valida nombre, email, teléfono y fecha', () => {
+  const bad = (o, field) => assert.throws(() => cleanPerson({ ...person, ...o }, {}, '2026-03-11'), (e) => field in e.fields);
+  bad({ fullName: 'Sofía' }, 'fullName');
+  bad({ email: 'sofia@' }, 'email');
+  bad({ phone: '123' }, 'phone');
+  bad({ birthDate: '1995-02-31' }, 'birthDate');
+  bad({ birthDate: '2030-01-01' }, 'birthDate');
 });

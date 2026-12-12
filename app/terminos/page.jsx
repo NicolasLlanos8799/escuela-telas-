@@ -1,4 +1,5 @@
 import { getSettings } from '@/lib/settings';
+import { formatMoney } from '@/lib/money';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Términos y condiciones' };
@@ -20,7 +21,7 @@ export default async function Terminos() {
         <li>Del día {s.fee_due_day + 1} al {s.surcharge_tier1_until_day} se aplica un recargo{s.surcharge_type === 'percent' ? ` del ${s.surcharge_value}%` : ''} sobre la cuota, y del {s.surcharge_tier1_until_day + 1} al {s.block_after_day}{s.surcharge_type === 'percent' ? ` del ${s.surcharge2_value}%` : ''}.</li>
         <li>Pasado el día {s.block_after_day} no se puede ingresar a clase hasta abonar la cuota.</li>
         <li>No hay reintegro si la persona no asistió a clase por causas personales.</li>
-        <li>La clase suelta y la clase de prueba se abonan antes de realizarlas; si se continúa, la clase de prueba se descuenta de la inscripción.</li>
+        <li>La clase suelta se abona antes de realizarla. La clase de prueba (puede reservarse sin cuenta) vale {formatMoney(s.trial_price)}, se abona antes de realizarla y, si se continúa, se descuenta de la inscripción.</li>
       </ul>
 
       <h2>Inscripción</h2>

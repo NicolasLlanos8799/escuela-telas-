@@ -21,6 +21,8 @@ const FIELDS = {
   surcharge_tier1_until_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 31) throw new Error('El último día del primer recargo tiene que estar entre 1 y 31.'); return n; },
   block_after_day: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 31) throw new Error('El día límite antes de no poder ingresar tiene que estar entre 1 y 31.'); return n; },
   about_text: trimmed(6000),
+  trial_enabled: (v) => v === true,
+  trial_price: (v) => { const n = Number(v); if (!(n >= 0) || n > 1e7) throw new Error('Precio de la clase de prueba inválido.'); return Math.round(n * 100) / 100; },
   new_enrollment_grace_days: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 31) throw new Error('Días de gracia inválidos.'); return n; },
   payment_instructions: trimmed(1000),
   waitlist_enabled: (v) => v === true,

@@ -113,6 +113,8 @@ export default function Configuracion() {
           </div>
           <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.enrollment_open} onChange={set('enrollment_open')} /><span>Inscripciones abiertas</span></label>
           <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.require_docs} onChange={set('require_docs')} /><span>Exigir DNI y certificado médico para poder inscribirse</span></label>
+          <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.trial_enabled} onChange={set('trial_enabled')} /><span>Permitir reservar clases de prueba desde la web (con o sin cuenta)</span></label>
+          <Field label="Valor de la clase de prueba ($)" hint="Se paga antes de la clase y, si la persona se inscribe, se descuenta de la inscripción."><input type="number" min="0" step="0.01" value={s.trial_price} onChange={set('trial_price')} /></Field>
           <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.waitlist_enabled} onChange={set('waitlist_enabled')} /><span>Lista de espera en grupos completos</span></label>
           <Field label="Horas que se reserva un lugar liberado" hint="Cuando se libera un lugar se le ofrece a la primera de la fila; si no se inscribe en este plazo, pasa a la siguiente."><input type="number" min="1" max="720" value={s.waitlist_hold_hours} onChange={set('waitlist_hold_hours')} /></Field>
         </div>

@@ -57,8 +57,8 @@ export default async function Home() {
           <h1>Acrobacia en telas para todas las edades</h1>
           <p>Clases según edad y nivel, con grupos reducidos y profes especializadas. Inscribite una sola vez en el año, pagá tu cuota por transferencia y llevá todo desde el celular.</p>
           {settings.enrollment_open
-            ? <div className="row"><a className="btn btn-primary" href="/account/inscripcion">Quiero inscribirme {settings.enrollment_year}</a><a className="btn btn-ghost hero-sec" href="#clases">Ver clases y horarios</a></div>
-            : <p><strong>Las inscripciones están cerradas por el momento.</strong></p>}
+            ? <div className="row"><a className="btn btn-primary" href="/account/inscripcion">Quiero inscribirme {settings.enrollment_year}</a>{settings.trial_enabled && <a className="btn btn-ghost hero-sec" href="/prueba">Clase de prueba {formatMoney(settings.trial_price)}</a>}<a className="btn btn-ghost hero-sec" href="#clases">Ver clases y horarios</a></div>
+            : <><p><strong>Las inscripciones están cerradas por el momento.</strong></p>{settings.trial_enabled && <p><a className="btn btn-ghost hero-sec" href="/prueba">Reservar clase de prueba</a></p>}</>}
         </div>
       </section>
 
@@ -131,7 +131,8 @@ export default async function Home() {
 
             <h3>Clase de prueba</h3>
             <ul>
-              <li>Se abona antes de realizarla.</li>
+              <li>Vale <strong>{formatMoney(settings.trial_price)}</strong> y se abona antes de realizarla.</li>
+              <li>Podés reservarla vos, con o sin cuenta, desde <a href="/prueba">Clase de prueba</a>.</li>
               <li>Si decidís continuar, se descuenta de la inscripción.</li>
             </ul>
 
@@ -148,7 +149,8 @@ export default async function Home() {
           <div className="faq">
             <details><summary>¿Cuándo y cómo se paga la cuota?</summary><p>Se paga todos los meses del 1 al {due}, por transferencia. Subís el comprobante desde tu cuenta y la escuela lo confirma. Del {due + 1} al {tier1} la cuota lleva un recargo del {rate(settings.surcharge_value)} y del {tier1 + 1} al {block} del {rate(settings.surcharge2_value)}. Pasado el {block} no se puede ingresar a clase hasta abonar.</p></details>
             <details><summary>¿Hay que pagar inscripción?</summary><p>Sí, pero solo quienes se suman por primera vez y quienes dejaron de tomar clases por 2 meses o más. Quienes siguen cursando con normalidad no la vuelven a pagar. Si hiciste una clase de prueba, se descuenta de la inscripción.</p></details>
-            <details><summary>¿Puedo hacer una clase de prueba o una clase suelta?</summary><p>Sí. En ambos casos se abona antes de realizarla. Si después de la clase de prueba decidís continuar, ese pago se descuenta de la inscripción.</p></details>
+            <details><summary>¿Puedo hacer una clase de prueba?</summary><p>Sí, en cualquier actividad. Cuesta {formatMoney(settings.trial_price)}, se abona antes de la clase y la podés reservar <a href="/prueba">acá</a> sin necesidad de crear una cuenta. Si después decidís continuar, ese pago se descuenta de la inscripción.</p></details>
+            <details><summary>¿Y una clase suelta?</summary><p>Se abona antes de realizarla. Consultanos por WhatsApp para coordinarla.</p></details>
             <details><summary>¿Cada cuánto me inscribo?</summary><p>Una sola vez al año. Quienes ya cursan pueden renovar con un clic antes de que se abra la inscripción general.</p></details>
             <details><summary>¿Qué pasa si el grupo está completo?</summary><p>Podés anotarte en la lista de espera. Cuando se libera un lugar, se le ofrece a la primera persona de la fila y se le reserva unas horas para confirmar.</p></details>
             <details><summary>¿Puedo darme de baja?</summary><p>Sí, desde tu cuenta. Tiene que ser antes de que comience el mes: si ya empezó, esa cuota debe abonarse. El lugar queda libre para otra persona.</p></details>

@@ -406,3 +406,46 @@ ALTER TABLE settings ADD COLUMN IF NOT EXISTS about_text TEXT;
 -- ---------------------------------------------------------------------------
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS inscription_percent NUMERIC(5,2) CHECK (inscription_percent BETWEEN 0 AND 100);
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS commission_tiers JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- ---------------------------------------------------------------------------
+-- v3 — clase de prueba (con cuenta o como invitada, sin registrarse)
+--   Se reserva un grupo y un día concreto, se paga ANTES de la clase (transferencia
+--   con comprobante, o en efectivo en la escuela) y, si la persona después se
+--   inscribe, el importe se descuenta de la inscripción.
+--   status: pending (falta pagar) → review (mandó comprobante) → paid (confirmada)
+--           → attended (vino) · cancelled
+--   `token` es el enlace privado con el que quien reservó sin cuenta ve su reserva
+--   y sube el comprobante.
+-- ---------------------------------------------------------------------------
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS trial_price   NUMERIC(10,2) NOT NULL DEFAULT 15000 CHECK (trial_price >= 0);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS trial_enabled BOOLEAN       NOT NULL DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS trial_classes (
+  id                   SERIAL        PRIMARY KEY,
+  token                UUID          NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+  group_id             INTEGER       REFERENCES class_groups(id) ON DELETE SET NULL,
+  program_id           INTEGER       REFERENCES programs(id)     ON DELETE SET NULL,
+  teacher_id           INTEGER       REFERENCES teachers(id)     ON DELETE SET NULL,
+  label                VARCHAR(250)  NOT NULL,                  -- "Tela infantil — Lunes y miércoles de 18:30 a 19:30 hs"
+  class_date           DATE          NOT NULL,
+  full_name            VARCHAR(150)  NOT NULL,
+  email                VARCHAR(150)  NOT NULL,
+  phone                VARCHAR(50)   NOT NULL,
+  birth_date           DATE,
+  guardian_name        VARCHAR(150),                            -- si es menor de edad
+  notes                TEXT,
+  client_id            INTEGER       REFERENCES clients(id) ON DELETE SET NULL,  -- si reservó con su cuenta
+  amount               NUMERIC(10,2) NOT NULL CHECK (amount >= 0),
+  status               VARCHAR(10)   NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'review', 'paid', 'attended', 'cancelled')),
+  proof_file_id        UUID,
+  submitted_at         TIMESTAMPTZ,
+  paid_at              TIMESTAMPTZ,
+  paid_method          VARCHAR(20),
+  note                 TEXT,
+  credit_enrollment_id INTEGER       REFERENCES enrollments(id) ON DELETE SET NULL, -- inscripción en la que se descontó
+  credit_amount        NUMERIC(10,2) NOT NULL DEFAULT 0,
+  created_at           TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_trial_date       ON trial_classes(class_date, status);
+CREATE INDEX IF NOT EXISTS idx_trial_group_date ON trial_classes(group_id, class_date);
+CREATE INDEX IF NOT EXISTS idx_trial_email      ON trial_classes(lower(email));
