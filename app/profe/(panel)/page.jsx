@@ -2,11 +2,13 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Spinner, StatusBadge } from '@/components/ui';
 import { api } from '@/lib/clientApi';
+import AttendanceSheet from '@/components/AttendanceSheet';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel, capitalize, addMonths, periodOf } from '@/lib/dates';
 
 function Groups({ data }) {
   const [open, setOpen] = useState({});
+  const [att, setAtt] = useState(null); // grupo con la lista abierta
   if (!data.groups.length) return <Alert kind="info">Todavía no tenés grupos asignados. Pedile a la escuela que te asigne tus clases.</Alert>;
   return data.groups.map((g) => (
     <div className="card" key={g.id}>
@@ -14,6 +16,10 @@ function Groups({ data }) {
         <div><h3 style={{ margin: 0 }}>{g.program_name}{g.label ? ` · ${g.label}` : ''}</h3>
           <div className="muted small">{g.schedule}{g.component ? ` · ${g.component}` : ''}</div></div>
         <div className="row"><Badge kind={g.taken >= g.capacity ? 'bad' : 'ok'}>{g.taken}/{g.capacity} alumnas</Badge>{g.waiting > 0 && <Badge kind="warn">{g.waiting} en espera</Badge>}</div>
+      </div>
+      <div style={{ marginTop: '.6rem' }}>
+        <button className="btn btn-primary btn-sm" onClick={() => setAtt(att === g.id ? null : g.id)}>{att === g.id ? 'Cerrar lista' : '✅ Tomar lista'}</button>
+        {att === g.id && <AttendanceSheet apiBase="/api/profe/attendance" groupId={g.id} />}
       </div>
       <div className="table-wrap" style={{ marginTop: '.7rem' }}>
         <table className="t">

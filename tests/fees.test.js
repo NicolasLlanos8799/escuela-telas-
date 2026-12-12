@@ -260,3 +260,13 @@ test('próxima y última clase de un grupo (lunes y miércoles 18–19:30)', () 
   o = classOccurrences(g, '2026-03-05', '10:00', { ends_on: '2026-03-02' });
   assert.equal(o.next, null); assert.equal(o.last.date, '2026-03-02');
 });
+
+import { summarize, belowMin } from '../lib/attendance.js';
+test('asistencia: porcentaje sobre clases dadas; el aviso cuenta como falta', () => {
+  const s = summarize(['present', 'present', 'present', 'absent', 'excused']);
+  assert.deepEqual([s.held, s.present, s.absent, s.excused, s.percent], [5, 3, 1, 1, 60]);
+  assert.equal(summarize([]).percent, null);
+  assert.equal(belowMin(79, 80), true);
+  assert.equal(belowMin(80, 80), false);
+  assert.equal(belowMin(null, 80), false);
+});

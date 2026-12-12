@@ -456,3 +456,25 @@ ALTER TABLE students ADD COLUMN IF NOT EXISTS docs_reminded_at TIMESTAMPTZ;
 
 -- v4: la dueña también es profe; aparece en la liquidación con su 100 % pero no suma a lo que se paga a profes.
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS is_owner BOOLEAN NOT NULL DEFAULT false;
+
+-- v4: asistencia. Una "clase dada" por grupo y día, y la marca de cada alumna.
+CREATE TABLE IF NOT EXISTS class_sessions (
+  id                  SERIAL      PRIMARY KEY,
+  group_id            INTEGER     NOT NULL REFERENCES class_groups(id) ON DELETE CASCADE,
+  session_date        DATE        NOT NULL,
+  status              VARCHAR(10) NOT NULL DEFAULT 'held' CHECK (status IN ('held', 'cancelled')), -- cancelled = no se dio la clase
+  note                TEXT,
+  taken_by_teacher_id INTEGER     REFERENCES teachers(id) ON DELETE SET NULL,
+  taken_by_admin      BOOLEAN     NOT NULL DEFAULT false,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (group_id, session_date)
+);
+CREATE TABLE IF NOT EXISTS attendance (
+  session_id INTEGER    NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+  student_id INTEGER    NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  status     VARCHAR(8) NOT NULL CHECK (status IN ('present', 'absent', 'excused')),
+  PRIMARY KEY (session_id, student_id)
+);
+CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance(student_id);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS attendance_min_percent INTEGER NOT NULL DEFAULT 80; -- mínimo en competencia

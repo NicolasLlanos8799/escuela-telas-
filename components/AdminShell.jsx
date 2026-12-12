@@ -21,6 +21,7 @@ const GROUPS = [
     ['/admin', 'Resumen', 'home', true],
     ['/admin/cuotas', 'Cuotas', 'cash'],
     ['/admin/alumnas', 'Alumnos/as', 'users'],
+    ['/admin/asistencia', 'Asistencia', 'clock'],
     ['/admin/liquidacion', 'Liquidación a profes', 'wallet'],
   ]],
   ['Inscripciones', [
