@@ -46,10 +46,18 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 
   async function save() {
     setBusy(true); setError('');
-    const body = Object.fromEntries(fields.filter((f) => f.type !== 'info').map((f) => [f.key, v[f.key]]));
+    const GROUP_KEYS = ['g_label', 'days', 'start_time', 'end_time', 'capacity', 'monthly_fee']; // del primer grupo, no de la clase
+    const body = Object.fromEntries(fields.filter((f) => f.type !== 'info' && !(entity === 'program' && GROUP_KEYS.includes(f.key))).map((f) => [f.key, v[f.key]]));
     try {
       const path = item?.id ? `/api/admin/catalog/${entity}/${item.id}` : `/api/admin/catalog/${entity}`;
+      const firstGroup = entity === 'program' && !item?.id && v.kind !== 'competencia';
+      if (firstGroup && (!v.days?.length || !v.start_time || !v.end_time || !(Number(v.capacity) >= 1))) throw new Error('Cargá el primer grupo: días, horario y cupo.');
       const d = await api(path, { method: item?.id ? 'PATCH' : 'POST', json: { ...base, ...body, ...(apply ? { apply_to_existing: true } : {}) } });
+      if (firstGroup) {
+        try {
+          await api('/api/admin/catalog/group', { method: 'POST', json: { program_id: d.item.id, label: v.g_label || '', days: v.days, start_time: v.start_time, end_time: v.end_time, capacity: Number(v.capacity), monthly_fee: Number(v.monthly_fee || 0), active: true } });
+        } catch (ge) { throw new Error(`La clase se creó, pero el grupo no: ${ge.message}. Cargalo con “+ Grupo”.`); }
+      }
       onSaved(d.updatedEnrollments ? `Guardado. Se actualizó la cuota de ${d.updatedEnrollments} inscripci${d.updatedEnrollments > 1 ? 'ones' : 'ón'}.` : 'Guardado.');
     } catch (e) { setError(e.message); setBusy(false); }
   }
@@ -63,7 +71,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
       {confirmEl}
       <Alert kind="bad">{error}</Alert>
       {entity === 'teacher' && item?.id && <TeacherAccess teacher={item} onChanged={() => extra.reload?.()} />}
-      {fields.map((f) => {
+      {fields.filter((f) => !f.showIf || f.showIf(v)).map((f) => {
         if (f.type === 'days') {
           return <Field key={f.key} label={f.label}><div className="row">{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: v.days?.includes(d) ? 'var(--plum)' : '#fff', color: v.days?.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={!!v.days?.includes(d)} onChange={(e) => set('days', e.target.checked ? [...(v.days || []), d] : v.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div></Field>;
         }
@@ -128,8 +136,7 @@ export default function Grupos() {
 
   const FIELDS = {
     teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje de la cuota (%)', type: 'number', min: 0, step: '0.01', hint: 'Del valor de cada cuota paga de sus alumnas. Si tiene tramos por cantidad de alumnas, se editan en Profes.' }, { key: 'inscription_percent', label: 'Porcentaje de la inscripción (%)', type: 'number', min: 0, step: '0.01', hint: 'De la inscripción que paga cada alumna nueva. En 0 queda toda para la escuela.' }, { key: 'active', label: 'Activa', type: 'bool' }],
-    program: (p) => [
-      { key: 'price_info', type: 'info', label: '💰 La cuota mensual no se carga acá: se carga en cada grupo (botón “+ Grupo” o “Editar” en la fila del grupo), porque cada grupo puede tener su valor. En competencia el precio está en cada plan.' },
+    program: (p, isNew) => [
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
       { key: 'kind', label: 'Tipo', type: 'select', options: [['regular', 'Clase regular (cuota por grupo)'], ['competencia', 'Competencia (cuota por plan)']] },
@@ -138,6 +145,15 @@ export default function Grupos() {
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
+      ...(isNew ? [
+        { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: '📅 Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
+        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: '🏆 En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
+        { key: 'g_label', label: 'Nombre del grupo', showIf: (v) => v.kind !== 'competencia', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
+        { key: 'days', label: 'Días', type: 'days', showIf: (v) => v.kind !== 'competencia' },
+        { key: 'start_time', label: 'Desde', type: 'time', showIf: (v) => v.kind !== 'competencia' }, { key: 'end_time', label: 'Hasta', type: 'time', showIf: (v) => v.kind !== 'competencia' },
+        { key: 'capacity', label: 'Cupo máximo', type: 'number', min: 1, showIf: (v) => v.kind !== 'competencia' },
+        { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01', showIf: (v) => v.kind !== 'competencia' },
+      ] : []),
     ],
     group: (p) => [
       { key: 'label', label: 'Nombre del grupo', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
@@ -164,7 +180,7 @@ export default function Grupos() {
   const nextSummer = { from: `${summerYear}-01-01`, to: `${summerYear}-02-${summerYear % 4 === 0 && (summerYear % 100 !== 0 || summerYear % 400 === 0) ? 29 : 28}` };
   const open = (entity, item, base = {}, program) => setModal({ entity, item, base, program });
   const m = modal;
-  const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program) : FIELDS[m.entity]);
+  const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program, !m.item?.id) : FIELDS[m.entity]);
   const titles = { teacher: 'Profe', program: 'Clase', group: 'Grupo', plan: 'Plan' };
 
   return (
@@ -196,7 +212,10 @@ export default function Grupos() {
           <div className="row between">
             <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
               <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div>
-              {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <div className="small" style={{ marginTop: '.2rem' }}><strong>Cuota mensual:</strong> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`}</div>; })()}
+              <div className="small" style={{ marginTop: '.2rem' }}>
+                {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <><strong>Cuota mensual:</strong> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`} · </>; })()}
+                <strong>Inscripción:</strong> {Number(p.enrollment_fee) > 0 ? `${formatMoney(p.enrollment_fee)} (pago único)` : 'sin cargo propio'} · <strong>Grupos:</strong> {p.groups.filter((g) => g.active).length}
+              </div>
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
             <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
               {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
