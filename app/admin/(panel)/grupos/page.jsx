@@ -47,12 +47,21 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
   async function save() {
     setBusy(true); setError('');
     const GROUP_KEYS = ['g_label', 'days', 'start_time', 'end_time', 'capacity', 'monthly_fee']; // del primer grupo, no de la clase
-    const body = Object.fromEntries(fields.filter((f) => f.type !== 'info' && !(entity === 'program' && GROUP_KEYS.includes(f.key))).map((f) => [f.key, v[f.key]]));
+    const body = Object.fromEntries(fields.filter((f) => f.type !== 'info' && f.type !== 'group-caps' && !(entity === 'program' && GROUP_KEYS.includes(f.key))).map((f) => [f.key, v[f.key]]));
     try {
       const path = item?.id ? `/api/admin/catalog/${entity}/${item.id}` : `/api/admin/catalog/${entity}`;
       const firstGroup = entity === 'program' && !item?.id && v.kind !== 'competencia';
       if (firstGroup && (!v.days?.length || !v.start_time || !v.end_time || !(Number(v.capacity) >= 1))) throw new Error('Cargá el primer grupo: días, horario y cupo.');
       const d = await api(path, { method: item?.id ? 'PATCH' : 'POST', json: { ...base, ...body, ...(apply ? { apply_to_existing: true } : {}) } });
+      if (entity === 'program' && item?.id && v.caps) {
+        for (const g of item.groups || []) {
+          const n = Number(v.caps[g.id]);
+          if (v.caps[g.id] !== undefined && n !== g.capacity) {
+            if (!(n >= 1) || n < g.taken) throw new Error(`El cupo de ${g.label || 'este grupo'} no puede ser menor que sus ${g.taken} alumnas inscriptas.`);
+            await api(`/api/admin/catalog/group/${g.id}`, { method: 'PATCH', json: { capacity: n } });
+          }
+        }
+      }
       if (firstGroup) {
         try {
           await api('/api/admin/catalog/group', { method: 'POST', json: { program_id: d.item.id, label: v.g_label || '', days: v.days, start_time: v.start_time, end_time: v.end_time, capacity: Number(v.capacity), monthly_fee: Number(v.monthly_fee || 0), active: true } });
@@ -76,6 +85,18 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
           return <Field key={f.key} label={f.label}><div className="row">{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: v.days?.includes(d) ? 'var(--plum)' : '#fff', color: v.days?.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={!!v.days?.includes(d)} onChange={(e) => set('days', e.target.checked ? [...(v.days || []), d] : v.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div></Field>;
         }
         if (f.type === 'info') return <p key={f.key} className="small" style={{ background: 'var(--info-soft)', color: 'var(--info)', padding: '.6rem .8rem', borderRadius: 8, margin: '0 0 .9rem' }}>{f.label}</p>;
+        if (f.type === 'group-caps') {
+          return (
+            <Field key={f.key} label={f.label} hint="Cuántas alumnas como máximo entran en cada grupo. No puede ser menor que las que ya están inscriptas.">
+              {(item?.groups || []).map((g) => (
+                <div className="row between" key={g.id} style={{ padding: '.25rem 0' }}>
+                  <span className="small"><strong>{[g.component && extra.components?.[g.component], g.label].filter(Boolean).join(' · ') || 'Horario único'}</strong> <span className="muted">{g.schedule} · {g.taken} inscriptas</span></span>
+                  <input type="number" min={Math.max(1, g.taken)} max="200" style={{ width: 90 }} value={v.caps?.[g.id] ?? g.capacity} onChange={(e) => set('caps', { ...(v.caps || {}), [g.id]: e.target.value })} />
+                </div>
+              ))}
+            </Field>
+          );
+        }
         if (f.type === 'bool') return <label key={f.key} className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} /><span>{f.label}</span></label>;
         if (f.type === 'select') return <Field key={f.key} label={f.label}><select value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select></Field>;
         if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
@@ -145,13 +166,14 @@ export default function Grupos() {
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
+      ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Alumnas por grupo (cupo máximo)' }] : []),
       ...(isNew ? [
         { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: '📅 Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
         { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: '🏆 En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
         { key: 'g_label', label: 'Nombre del grupo', showIf: (v) => v.kind !== 'competencia', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
         { key: 'days', label: 'Días', type: 'days', showIf: (v) => v.kind !== 'competencia' },
         { key: 'start_time', label: 'Desde', type: 'time', showIf: (v) => v.kind !== 'competencia' }, { key: 'end_time', label: 'Hasta', type: 'time', showIf: (v) => v.kind !== 'competencia' },
-        { key: 'capacity', label: 'Cupo máximo', type: 'number', min: 1, showIf: (v) => v.kind !== 'competencia' },
+        { key: 'capacity', label: 'Cantidad máxima de alumnas', type: 'number', min: 1, showIf: (v) => v.kind !== 'competencia' },
         { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01', showIf: (v) => v.kind !== 'competencia' },
       ] : []),
     ],
@@ -159,7 +181,7 @@ export default function Grupos() {
       { key: 'label', label: 'Nombre del grupo', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
       { key: 'days', label: 'Días', type: 'days' },
       { key: 'start_time', label: 'Desde', type: 'time' }, { key: 'end_time', label: 'Hasta', type: 'time' },
-      { key: 'capacity', label: 'Cupo máximo', type: 'number', min: 1 },
+      { key: 'capacity', label: 'Cantidad máxima de alumnas', type: 'number', min: 1 },
       ...(p.kind === 'competencia'
         ? [{ key: 'component', label: 'Componente', type: 'select', options: [['', '—'], ...Object.entries(cat.components)] }]
         : [{ key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' }]),
@@ -222,7 +244,7 @@ export default function Grupos() {
           </div>
 
           <div className="table-wrap" style={{ marginTop: '.8rem' }}>
-            <table className="t cards"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Cupo</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
+            <table className="t cards"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Alumnas (inscriptas / máx.)</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
               <tbody>
                 {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía.</td></tr>}
                 {p.groups.map((g) => (
