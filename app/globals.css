@@ -317,3 +317,11 @@ table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
 .stepper li.done::before, .stepper li.now::before { background: var(--plum-2); }
 .stepper li.now span { border-color: var(--rose); color: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
 .stepper li.now { color: var(--plum); }
+
+/* Web pública: condiciones de pago e historia */
+.payment-terms h3 { margin: 1.1rem 0 .3rem; }
+.payment-terms h3:first-child { margin-top: 0; }
+.payment-terms ul { margin: .2rem 0 .4rem; padding-left: 1.2rem; }
+.payment-terms p { margin: .2rem 0; }
+.about p { margin: 0 0 .9rem; line-height: 1.65; }
+.about p:last-child { margin-bottom: 0; }

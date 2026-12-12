@@ -381,3 +381,17 @@ ALTER TABLE programs    ADD COLUMN IF NOT EXISTS ends_on   DATE;
 ALTER TABLE programs    ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (enrollment_fee >= 0);
 ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrollment_fee NUMERIC(10,2) NOT NULL DEFAULT 0;
 ALTER TABLE fees        ADD COLUMN IF NOT EXISTS inscription_amount NUMERIC(10,2) NOT NULL DEFAULT 0;
+
+-- ---------------------------------------------------------------------------
+-- v3 — condiciones de pago escalonadas e historia de la escuela
+--   · Del día 1 al `fee_due_day` (10): sin recargo.
+--   · Del 11 al `surcharge_tier1_until_day` (20): recargo `surcharge_value` (10 %).
+--   · Del 21 al `block_after_day` (30): recargo `surcharge2_value` (20 %).
+--   · Pasado `block_after_day`: la alumna no puede ingresar hasta regularizar.
+-- `surcharge_type` (porcentaje o monto fijo) vale para los dos escalones.
+-- ---------------------------------------------------------------------------
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS surcharge2_value            NUMERIC(10,2) NOT NULL DEFAULT 20 CHECK (surcharge2_value >= 0);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS surcharge_tier1_until_day   INTEGER       NOT NULL DEFAULT 20 CHECK (surcharge_tier1_until_day BETWEEN 1 AND 31);
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS block_after_day             INTEGER       NOT NULL DEFAULT 30 CHECK (block_after_day BETWEEN 1 AND 31);
+-- Texto de "Nuestra historia" de la web pública (párrafos separados por una línea en blanco)
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS about_text TEXT;

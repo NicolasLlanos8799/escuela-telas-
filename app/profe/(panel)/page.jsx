@@ -65,7 +65,7 @@ function Fees() {
               <thead><tr><th>Alumna</th><th>Clase</th><th>Vence</th><th>Estado</th></tr></thead>
               <tbody>
                 {d.fees.length === 0 && <tr><td colSpan={4} className="muted">No hay cuotas este mes.</td></tr>}
-                {d.fees.map((f) => <tr key={f.id}><td>{f.student_name}</td><td className="small">{f.description}</td><td>{formatDateAR(f.due_date)}</td><td><StatusBadge status={f.display_status} /></td></tr>)}
+                {d.fees.map((f) => <tr key={f.id}><td>{f.student_name}</td><td className="small">{f.description}</td><td>{formatDateAR(f.due_date)}</td><td><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}</td></tr>)}
               </tbody>
             </table>
           </div>

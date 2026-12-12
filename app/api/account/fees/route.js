@@ -26,7 +26,7 @@ export const GET = withClient(async (request, ctx, client) => {
   return ok({
     today,
     dueDay: settings.fee_due_day,
-    surcharge: { type: settings.surcharge_type, value: settings.surcharge_value },
+    surcharge: { type: settings.surcharge_type, value: settings.surcharge_value, value2: settings.surcharge2_value, tier1Until: settings.surcharge_tier1_until_day, blockAfter: settings.block_after_day },
     paymentInstructions: settings.payment_instructions || null,
     fees,
   });

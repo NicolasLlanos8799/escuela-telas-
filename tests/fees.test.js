@@ -1,16 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth } from '../lib/fees.js';
+import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth, lateTier, monthsWithoutClasses, owesInscription } from '../lib/fees.js';
 import { ageOn, formatSchedule, groupsOverlap, addDays, diffDays, addMonths, todayIn } from '../lib/dates.js';
 
-const pct = { surcharge_type: 'percent', surcharge_value: 10 };
-const fixed = { surcharge_type: 'fixed', surcharge_value: 2500 };
+const pct = { surcharge_type: 'percent', surcharge_value: 10, surcharge2_value: 20, fee_due_day: 10, surcharge_tier1_until_day: 20, block_after_day: 30 };
+const fixed = { surcharge_type: 'fixed', surcharge_value: 2500, surcharge2_value: 4000 };
 const fee = (o = {}) => ({ amount: 30000, due_date: '2026-03-10', status: 'pending', surcharge: 0, ...o });
 
 test('recargo porcentual y fijo', () => {
   assert.equal(surchargeFor(30000, pct), 3000);
   assert.equal(surchargeFor(33333, pct), 3333.3);
   assert.equal(surchargeFor(30000, fixed), 2500);
+  assert.equal(surchargeFor(30000, pct, 2), 6000);
+  assert.equal(surchargeFor(30000, fixed, 2), 4000);
+  assert.equal(surchargeFor(30000, { surcharge_type: 'percent', surcharge_value: 10 }, 2), 3000); // sin 2º escalón configurado
   assert.equal(surchargeFor(30000, { surcharge_type: 'percent', surcharge_value: 0 }), 0);
 });
 
@@ -97,4 +100,62 @@ test('alumna adulta: no exige responsable; valida fecha y DNI', () => {
   assert.throws(() => validateStudent({ ...okStudent, dni: '123' }, '2026-03-01'), (e) => 'dni' in e.fields);
   assert.throws(() => validateStudent({ ...okStudent, birth_date: '2030-01-01' }, '2026-03-01'), (e) => 'birth_date' in e.fields);
   assert.throws(() => validateStudent({ ...okStudent, birth_date: '2014-02-31' }, '2026-03-01'), (e) => 'birth_date' in e.fields);
+});
+
+test('recargo escalonado: 10 % del 11 al 20 y 20 % del 21 al 30', () => {
+  const at = (d) => feeStatusOn(fee(), pct, `2026-03-${d}`);
+  assert.deepEqual([at('10').tier, at('10').surcharge], [0, 0]);
+  assert.deepEqual([at('11').tier, at('11').surcharge], [1, 3000]);
+  assert.deepEqual([at('20').tier, at('20').surcharge], [1, 3000]);
+  assert.deepEqual([at('21').tier, at('21').surcharge], [2, 6000]);
+  assert.deepEqual([at('30').tier, at('30').surcharge], [2, 6000]);
+  assert.equal(at('30').total, 36000);
+  assert.equal(at('30').blocked, false);
+});
+
+test('pasado el 30 la alumna no puede ingresar (sigue pudiendo pagar con el 20 %)', () => {
+  const s = feeStatusOn(fee(), pct, '2026-03-31');
+  assert.equal(s.blocked, true);
+  assert.equal(s.payable, true);
+  assert.equal(s.surcharge, 6000);
+  assert.equal(feeStatusOn(fee(), pct, '2026-04-15').blocked, true);
+  assert.equal(feeStatusOn(fee(), pct, '2026-03-20').blocked, false);
+});
+
+test('en febrero "el 30" es el último día del mes', () => {
+  const feb = fee({ due_date: '2026-02-10' });
+  assert.equal(lateTier('2026-02-10', '2026-02-28', pct).blocked, false);
+  assert.equal(lateTier('2026-02-10', '2026-03-01', pct).blocked, true);
+  assert.equal(feeStatusOn(feb, pct, '2026-02-28').tier, 2);
+});
+
+test('vencimiento corrido (inscripción tardía): conserva los mismos plazos', () => {
+  const late = fee({ due_date: '2026-03-23' });
+  assert.equal(feeStatusOn(late, pct, '2026-03-23').surcharge, 0);
+  assert.equal(feeStatusOn(late, pct, '2026-03-24').tier, 1);
+  assert.equal(feeStatusOn(late, pct, '2026-03-31').tier, 1);
+  assert.equal(feeStatusOn(late, pct, '2026-04-02').tier, 1);
+  assert.equal(feeStatusOn(late, pct, '2026-04-03').tier, 2);
+  assert.equal(feeStatusOn(late, pct, '2026-04-12').blocked, false);
+  assert.equal(feeStatusOn(late, pct, '2026-04-13').blocked, true);
+});
+
+test('las cuotas en revisión o pagadas no se bloquean ni cambian de escalón', () => {
+  assert.equal(feeStatusOn(fee({ status: 'review', surcharge: 0 }), pct, '2026-04-20').blocked, false);
+  assert.equal(feeStatusOn(fee({ status: 'paid', paid_amount: 33000, surcharge: 3000 }), pct, '2026-04-20').tier, 0);
+});
+
+test('inscripción: pagan las nuevas y quienes dejaron 2 meses o más', () => {
+  const all = {};
+  assert.equal(owesInscription(null, '2026-03', all), true);          // nunca tuvo cuotas
+  assert.equal(owesInscription('2026-02', '2026-03', all), false);    // viene de seguido
+  assert.equal(owesInscription('2026-01', '2026-03', all), false);    // faltó solo febrero
+  assert.equal(owesInscription('2026-01', '2026-04', all), true);     // faltaron febrero y marzo
+  assert.equal(monthsWithoutClasses('2026-01', '2026-06', all), 4);
+});
+
+test('inscripción: los meses sin cobro (verano) no cuentan como meses sin clases', () => {
+  const verano = { billing_months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  assert.equal(owesInscription('2025-12', '2026-03', verano), false); // renueva después del receso
+  assert.equal(owesInscription('2025-12', '2026-05', verano), true);  // faltaron marzo y abril
 });

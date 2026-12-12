@@ -87,7 +87,13 @@ export default function Configuracion() {
             <Field label="Se paga del día 1 al día…" hint="Ese día es el último sin recargo (y el del aviso “hoy vence”)."><input type="number" min="1" max="28" value={s.fee_due_day} onChange={set('fee_due_day')} /></Field>
             <Field label="Días para pagar la primera cuota" hint="Si alguien se inscribe pasado el vencimiento, tiene estos días antes del recargo."><input type="number" min="0" max="31" value={s.new_enrollment_grace_days} onChange={set('new_enrollment_grace_days')} /></Field>
             <Field label="Tipo de recargo"><select value={s.surcharge_type} onChange={set('surcharge_type')}><option value="percent">Porcentaje de la cuota</option><option value="fixed">Monto fijo ($)</option></select></Field>
-            <Field label={s.surcharge_type === 'percent' ? 'Recargo (%)' : 'Recargo ($)'}><input type="number" min="0" step="0.01" value={s.surcharge_value} onChange={set('surcharge_value')} /></Field>
+          </div>
+          <p className="muted small" style={{ margin: '.2rem 0 .8rem' }}>El recargo sube por tramos. Con los valores actuales: del 1 al {s.fee_due_day} sin recargo, del {Number(s.fee_due_day) + 1} al {s.surcharge_tier1_until_day} recargo de {s.surcharge_type === 'percent' ? `${s.surcharge_value}%` : `$${s.surcharge_value}`}, del {Number(s.surcharge_tier1_until_day) + 1} al {s.block_after_day} recargo de {s.surcharge_type === 'percent' ? `${s.surcharge2_value}%` : `$${s.surcharge2_value}`}, y pasado el {s.block_after_day} la alumna no puede ingresar hasta que regularice.</p>
+          <div className="grid2">
+            <Field label={s.surcharge_type === 'percent' ? 'Primer recargo (%)' : 'Primer recargo ($)'}><input type="number" min="0" step="0.01" value={s.surcharge_value} onChange={set('surcharge_value')} /></Field>
+            <Field label="El primer recargo rige hasta el día…"><input type="number" min="1" max="31" value={s.surcharge_tier1_until_day} onChange={set('surcharge_tier1_until_day')} /></Field>
+            <Field label={s.surcharge_type === 'percent' ? 'Segundo recargo (%)' : 'Segundo recargo ($)'}><input type="number" min="0" step="0.01" value={s.surcharge2_value} onChange={set('surcharge2_value')} /></Field>
+            <Field label="El segundo recargo rige hasta el día…" hint="Pasado este día, la alumna no puede ingresar a clase hasta pagar."><input type="number" min="1" max="31" value={s.block_after_day} onChange={set('block_after_day')} /></Field>
           </div>
           <div className="field"><label>Meses en que se cobra</label>
             <div className="row">{MONTHS.map((n, i) => <button type="button" key={n} className={`chip${s.billing_months.includes(i + 1) ? ' on' : ''}`} onClick={() => toggleMonth(i + 1)}>{n}</button>)}</div>
@@ -120,6 +126,7 @@ export default function Configuracion() {
             <Field label="Dirección"><input type="text" value={s.address || ''} onChange={set('address')} /></Field>
             <Field label="Instagram" hint="Solo el usuario, sin @ (por ejemplo: ifa.acrobacias)."><input type="text" value={s.instagram || ''} onChange={set('instagram')} /></Field>
           </div>
+          <Field label="Nuestra historia" hint="Se muestra en la web pública. Separá los párrafos con una línea en blanco. Si lo dejás vacío, la sección no aparece."><textarea rows={8} value={s.about_text || ''} onChange={set('about_text')} placeholder={'Cómo nació la escuela, quiénes la hacen, qué la hace especial…'} /></Field>
           <Field label="Email de la escuela" hint="Recibe los avisos de inscripciones, bajas y pagos, y sirve para recuperar la contraseña del panel."><input type="email" value={s.notify_owner_email || ''} onChange={set('notify_owner_email')} /></Field>
           <label className="check"><input type="checkbox" checked={s.notify_owner_email_enabled} onChange={set('notify_owner_email_enabled')} /><span>Recibir avisos por email</span></label>
         </div>

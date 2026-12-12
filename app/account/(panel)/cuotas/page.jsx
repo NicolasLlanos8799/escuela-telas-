@@ -8,6 +8,7 @@ import { formatDateAR, monthLabel, capitalize } from '@/lib/dates';
 
 function DueText({ f }) {
   if (!f.payable) return null;
+  if (f.blocked) return <div className="due late">⛔ Vencida el {formatDateAR(f.due_date)} · incluye recargo de {formatMoney(f.surcharge)}. Pasó el plazo: no podés ingresar a clase hasta abonarla.</div>;
   if (f.overdue) return <div className="due late">Vencida el {formatDateAR(f.due_date)} · incluye recargo de {formatMoney(f.surcharge)}</div>;
   if (f.lastDay) return <div className="due today">⏰ Hoy es el último día para pagar sin recargo</div>;
   return <div className="due ok">Vence el {formatDateAR(f.due_date)} ({f.daysLeft} día{f.daysLeft === 1 ? '' : 's'}) · después se suma recargo</div>;
@@ -33,6 +34,7 @@ function TransferModal({ fee, data, onClose, onDone }) {
     <Modal title="Pagar por transferencia" onClose={onClose}>
       <p>Transferí <strong>{formatMoney(fee.total)}</strong> y subí el comprobante.</p>
       {fee.overdue && <Alert kind="warn">Este importe incluye el recargo por pago fuera de término.</Alert>}
+      {fee.blocked && <Alert kind="bad">Pasó el plazo de pago: no podés ingresar a clase hasta que la escuela confirme este pago.</Alert>}
       <div className="card flat" style={{ whiteSpace: 'pre-line', margin: '.8rem 0' }}>{data.paymentInstructions || 'Consultá a la escuela los datos para transferir.'}</div>
       <div className="field"><label>Comprobante (foto o PDF)</label>
         <input type="file" accept="image/*,application/pdf" onChange={async (e) => { const f = e.target.files?.[0]; setFile(f ? await prepareFile(f) : null); }} /></div>
@@ -65,7 +67,7 @@ function Cuotas() {
   return (
     <>
       <div className="page-head"><h1>Mis cuotas</h1></div>
-      <Alert kind="info">La cuota se abona del <strong>1 al {data.dueDay}</strong> de cada mes. Pasada esa fecha se suma un recargo ({data.surcharge.type === 'percent' ? `${data.surcharge.value}%` : formatMoney(data.surcharge.value)}).</Alert>
+      <Alert kind="info">La cuota se abona del <strong>1 al {data.dueDay}</strong> de cada mes. Del {data.dueDay + 1} al {data.surcharge.tier1Until} el recargo es de {data.surcharge.type === 'percent' ? `${data.surcharge.value}%` : formatMoney(data.surcharge.value)}, del {data.surcharge.tier1Until + 1} al {data.surcharge.blockAfter} de {data.surcharge.type === 'percent' ? `${data.surcharge.value2}%` : formatMoney(data.surcharge.value2)}, y pasado el {data.surcharge.blockAfter} no se puede ingresar a clase hasta abonar.</Alert>
       {pago === 'ok' && <Alert kind="ok">¡Gracias! Estamos confirmando tu pago; en unos instantes vas a verlo acá como “Pagada”.</Alert>}
       {pago === 'pendiente' && <Alert kind="warn">Tu pago está pendiente de acreditación. Cuando se confirme, la cuota figurará como pagada.</Alert>}
       {pago === 'error' && <Alert kind="bad">No se pudo completar el pago. Podés intentar de nuevo o pagar por transferencia.</Alert>}
