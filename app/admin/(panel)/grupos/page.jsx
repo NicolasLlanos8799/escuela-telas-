@@ -67,6 +67,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         if (f.type === 'days') {
           return <Field key={f.key} label={f.label}><div className="row">{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: v.days?.includes(d) ? 'var(--plum)' : '#fff', color: v.days?.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={!!v.days?.includes(d)} onChange={(e) => set('days', e.target.checked ? [...(v.days || []), d] : v.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div></Field>;
         }
+        if (f.type === 'info') return <p key={f.key} className="small" style={{ background: 'var(--info-soft)', color: 'var(--info)', padding: '.6rem .8rem', borderRadius: 8, margin: '0 0 .9rem' }}>{f.label}</p>;
         if (f.type === 'bool') return <label key={f.key} className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} /><span>{f.label}</span></label>;
         if (f.type === 'select') return <Field key={f.key} label={f.label}><select value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select></Field>;
         if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
@@ -128,6 +129,7 @@ export default function Grupos() {
   const FIELDS = {
     teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje de la cuota (%)', type: 'number', min: 0, step: '0.01', hint: 'Del valor de cada cuota paga de sus alumnas. Si tiene tramos por cantidad de alumnas, se editan en Profes.' }, { key: 'inscription_percent', label: 'Porcentaje de la inscripción (%)', type: 'number', min: 0, step: '0.01', hint: 'De la inscripción que paga cada alumna nueva. En 0 queda toda para la escuela.' }, { key: 'active', label: 'Activa', type: 'bool' }],
     program: (p) => [
+      { key: 'price_info', type: 'info', label: '💰 La cuota mensual no se carga acá: se carga en cada grupo (botón “+ Grupo” o “Editar” en la fila del grupo), porque cada grupo puede tener su valor. En competencia el precio está en cada plan.' },
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
       { key: 'kind', label: 'Tipo', type: 'select', options: [['regular', 'Clase regular (cuota por grupo)'], ['competencia', 'Competencia (cuota por plan)']] },
@@ -194,6 +196,7 @@ export default function Grupos() {
           <div className="row between">
             <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
               <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div>
+              {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <div className="small" style={{ marginTop: '.2rem' }}><strong>Cuota mensual:</strong> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`}</div>; })()}
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
             <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
               {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
