@@ -22,7 +22,7 @@ export const GET = withAdmin(async (request) => {
   const todayStr = todayIn(settings.timezone);
   const { rows } = await query(
     `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
-            COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers,
+            COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers, t.is_owner,
             e.kind, p.id AS program_id, p.name AS program_name,
             g.id AS group_id, g.label AS group_label, g.component,
             f.amount AS fee_amount, f.due_date::text AS due_date, f.surcharge, f.paid_amount, f.paid_at, f.description,
@@ -45,7 +45,7 @@ export const GET = withAdmin(async (request) => {
     const tKey = r.teacher_id ?? 0;
     if (!teachers.has(tKey)) {
       teachers.set(tKey, {
-        teacher_id: r.teacher_id, name: r.teacher_name,
+        teacher_id: r.teacher_id, name: r.teacher_name, is_owner: Boolean(r.is_owner),
         profile: { commission_percent: r.commission_percent, inscription_percent: r.inscription_percent, commission_tiers: r.commission_tiers },
         students: new Set(),
         rows: new Map(),
@@ -86,7 +86,7 @@ export const GET = withAdmin(async (request) => {
     const hasProfile = t.teacher_id !== null;
     const sum = hasProfile ? owedTo(t.profile, { fee: collected, inscription }, students) : { percent: null, inscriptionPercent: 0, fee: null, inscription: 0, total: null };
     return {
-      teacher_id: t.teacher_id, name: t.name,
+      teacher_id: t.teacher_id, name: t.name, is_owner: t.is_owner,
       percent: sum.percent, inscriptionPercent: sum.inscriptionPercent,
       basePercent: t.profile?.commission_percent == null ? null : Number(t.profile.commission_percent),
       tiers: cleanTiers(t.profile?.commission_tiers),
@@ -104,7 +104,8 @@ export const GET = withAdmin(async (request) => {
     period, teachers: out,
     totals: {
       collected: out.reduce((n, t) => n + t.collected + t.inscription, 0),
-      owed: out.reduce((n, t) => n + (t.owed || 0), 0),
+      owed: out.filter((t) => !t.is_owner).reduce((n, t) => n + (t.owed || 0), 0), // la dueña no se paga a sí misma
+      ownerOwed: out.filter((t) => t.is_owner).reduce((n, t) => n + (t.owed || 0), 0),
       paid: out.reduce((n, t) => n + t.paid, 0),
       total: out.reduce((n, t) => n + t.total, 0),
     },

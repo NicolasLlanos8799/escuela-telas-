@@ -179,7 +179,7 @@ export default function Profes() {
         <div className="card" key={t.id} style={{ opacity: t.active ? 1 : .6 }}>
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <div>
-              <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
+              <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.is_owner && <Badge kind="info">Dueña</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
               <div className="muted small">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
               <div className="small" style={{ margin: '.5rem 0' }}>
                 <div><strong>Próxima clase:</strong> {t.next_class ? when(t.next_class) : <span className="muted">sin clases programadas</span>}</div>

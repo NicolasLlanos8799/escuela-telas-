@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const GET = withAdmin(async () => {
   const settings = await getSettings();
   const { rows: teachers } = await query(
-    `SELECT t.id, t.name, t.email, t.active, t.commission_percent, t.inscription_percent, t.commission_tiers,
+    `SELECT t.id, t.name, t.email, t.active, t.commission_percent, t.inscription_percent, t.commission_tiers, t.is_owner,
             (t.password_hash IS NOT NULL) AS has_access,
             (SELECT COUNT(DISTINCT e.student_id)::int FROM enrollments e
                WHERE e.teacher_id = t.id AND e.status = 'active' AND e.year = $1) AS students

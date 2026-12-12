@@ -46,6 +46,7 @@ export default function Liquidacion() {
             <div className="stat"><div className="l">Cuotas pagas</div><div className="n">{data.totals.paid} <span className="muted small">de {data.totals.total}</span></div></div>
             <div className="stat"><div className="l">Cobrado en el mes</div><div className="n">{formatMoney(data.totals.collected)}</div></div>
             <div className="stat"><div className="l">A pagar a profes</div><div className="n">{formatMoney(data.totals.owed)}</div></div>
+            {data.totals.ownerOwed > 0 && <div className="stat"><div className="l">De sus grupos (dueña)</div><div className="n">{formatMoney(data.totals.ownerOwed)}</div></div>}
           </div>
           <p className="muted small">Se cuentan las cuotas confirmadas como pagas, sobre su valor (sin recargos por mora), con el porcentaje de la cuota de cada profe; la inscripción se liquida aparte con su propio porcentaje. Las cuotas en revisión o pendientes todavía no suman.</p>
           {missing.length > 0 && <Alert kind="warn">Falta cargar el porcentaje de: {missing.map((t) => t.name).join(', ')}.</Alert>}
@@ -54,7 +55,7 @@ export default function Liquidacion() {
             <div className="card" key={t.teacher_id ?? 'none'}>
               <div className="row between" style={{ alignItems: 'flex-end' }}>
                 <div>
-                  <h3 style={{ margin: 0 }}>{t.name}</h3>
+                  <h3 style={{ margin: 0 }}>{t.name} {t.is_owner && <span className="badge info">Dueña · no se suma a lo que se paga a profes</span>}</h3>
                   <div className="muted small">{t.paid} de {t.total} cuotas pagas · cobrado {formatMoney(t.collected)}</div>
                 </div>
                 {t.teacher_id && <Terms teacher={t} />}
