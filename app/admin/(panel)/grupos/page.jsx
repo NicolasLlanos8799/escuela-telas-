@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Field, Modal, Spinner, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Field, Modal, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
@@ -102,6 +102,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
+  const [season, setSeason] = useState('regular'); // 'regular' (mar–dic) | 'verano' (cursos de temporada)
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
@@ -152,6 +153,13 @@ export default function Grupos() {
     ],
   };
 
+  const isSeasonal = (p) => Boolean(p.starts_on);
+  const regulars = cat.programs.filter((p) => !isSeasonal(p));
+  const seasonals = cat.programs.filter(isSeasonal);
+  const shown = season === 'verano' ? seasonals : regulars;
+  const nowD = new Date();
+  const summerYear = nowD.getMonth() >= 2 ? nowD.getFullYear() + 1 : nowD.getFullYear(); // desde marzo, el próximo verano es el del año siguiente
+  const nextSummer = { from: `${summerYear}-01-01`, to: `${summerYear}-02-${summerYear % 4 === 0 && (summerYear % 100 !== 0 || summerYear % 400 === 0) ? 29 : 28}` };
   const open = (entity, item, base = {}, program) => setModal({ entity, item, base, program });
   const m = modal;
   const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program) : FIELDS[m.entity]);
@@ -169,12 +177,19 @@ export default function Grupos() {
         </div>
       </div>
 
-      <div className="row between" style={{ margin: '1.4rem 0 .6rem' }}>
-        <h2 style={{ margin: 0 }}>Clases</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: 'regular', active: true })}>+ Nueva clase</button>
+      <div style={{ margin: '1.4rem 0 .6rem' }}>
+        <Tabs value={season} onChange={setSeason} items={[['regular', '📚 Regular (marzo a diciembre)', regulars.length], ['verano', '☀️ Verano y temporadas', seasonals.length]]} />
       </div>
+      <div className="row between" style={{ margin: '.8rem 0 .6rem' }}>
+        <div>
+          <h2 style={{ margin: 0 }}>{season === 'verano' ? 'Clases de verano / temporada' : 'Clases del año regular'}</h2>
+          <p className="muted small" style={{ margin: '.2rem 0 0' }}>{season === 'verano' ? 'Cursos con fechas propias (por ejemplo enero y febrero). Las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción.' : 'Clases que se dan durante el año, con las cuotas mensuales de siempre.'}</p>
+        </div>
+        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, season === 'verano' ? { kind: 'regular', active: true, starts_on: nextSummer.from, ends_on: nextSummer.to } : { kind: 'regular', active: true })}>+ Nueva clase</button>
+      </div>
+      {shown.length === 0 && <div className="card"><p className="muted">{season === 'verano' ? 'Todavía no hay clases de verano. Creá la primera con “+ Nueva clase”: ya viene con las fechas de enero y febrero.' : 'Sin clases todavía.'}</p></div>}
 
-      {cat.programs.map((p) => (
+      {shown.map((p) => (
         <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
           <div className="row between">
             <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>

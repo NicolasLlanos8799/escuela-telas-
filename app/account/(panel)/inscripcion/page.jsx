@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Alert, Field, Spinner, useConfirm } from '@/components/ui';
 import { useUser } from '@/components/AccountShell';
@@ -286,8 +286,12 @@ function Form() {
         <fieldset>
           <legend>3 · Clases</legend>
           <p className="muted small">Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.</p>
-          {cat.programs.filter((p) => p.kind === 'regular').map((p) => (
-            <div key={p.id} style={{ marginBottom: '1.1rem' }}>
+          {cat.programs.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(a.starts_on) - Boolean(b.starts_on)).map((p, i, arr) => (
+            <Fragment key={p.id}>
+            {arr.some((x) => Boolean(x.starts_on)) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
+              <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? '☀️ Cursos de verano / temporada' : '📚 Año regular'}</h3>
+            )}
+            <div style={{ marginBottom: '1.1rem' }}>
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
               {p.starts_on && <p className="small" style={{ margin: '.2rem 0' }}>Del {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción de ${formatMoney(p.enrollment_fee)}, pago único (se suma a la primera cuota)` : ''}</p>}
               {alreadyIn(p) && <p className="muted small">Ya tiene lugar en esta clase.</p>}
@@ -313,6 +317,7 @@ function Form() {
               })}
               {!alreadyIn(p) && picks[p.id] && <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.4rem' }} onClick={() => setPicks({ ...picks, [p.id]: null })}>No quiero esta clase</button>}
             </div>
+            </Fragment>
           ))}
 
           {cat.programs.filter((p) => p.kind === 'competencia').map((p) => {
