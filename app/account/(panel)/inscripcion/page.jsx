@@ -295,7 +295,8 @@ function Form() {
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
               {p.starts_on && <p className="small" style={{ margin: '.2rem 0' }}>Del {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción de ${formatMoney(p.enrollment_fee)}, pago único (se suma a la primera cuota)` : ''}</p>}
               {alreadyIn(p) && <p className="muted small">Ya tiene lugar en esta clase.</p>}
-              {!alreadyIn(p) && p.groups.map((g) => {
+              {!alreadyIn(p) && p.groups.length > 0 && p.groups.every((g) => g.full && !waitFor(g, 'offered')) && <p className="muted small">Por ahora no quedan lugares en esta clase.</p>}
+              {!alreadyIn(p) && p.groups.filter((g) => !g.full || waitFor(g, 'offered')).map((g) => {
                 const sel = picks[p.id] === g.id;
                 const offer = waitFor(g, 'offered');
                 const entry = waitFor(g, 'waiting');
@@ -338,11 +339,12 @@ function Form() {
                     {plan && <>
                       {plan.description && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}
                       {plan.items.map((it) => {
-                        const groups = p.groups.filter((g) => g.component === it.component);
+                        const groups = p.groups.filter((g) => g.component === it.component && (!g.full || pp.groupIds.includes(g.id))); // sólo horarios con lugar
                         const n = pp.groupIds.filter((id) => groups.some((g) => g.id === id)).length;
                         return (
                           <div key={it.component} style={{ marginBottom: '.8rem' }}>
                             <div className="label">{COMPONENT[it.component]} — elegí {it.count} horario{it.count > 1 ? 's' : ''} {n === it.count ? '✓' : `(${n}/${it.count})`}</div>
+                            {groups.length === 0 && <p className="muted small">Por ahora no quedan lugares para esto.</p>}
                             {groups.map((g) => {
                               const sel = pp.groupIds.includes(g.id);
                               const off = g.full || (!sel && clash(g));

@@ -100,7 +100,8 @@ export default async function Home() {
               {p.kind === 'competencia' && p.plans.length > 0 && (
                 <p className="small"><strong>Planes:</strong> {p.plans.map((pl) => pl.name + (price(pl.monthly_fee) ? ` (${formatMoney(pl.monthly_fee)})` : '')).join(', ')} — elegís el que mejor se adapte a tu entrenamiento.</p>
               )}
-              {p.groups.map((g) => (
+              {p.groups.length > 0 && p.groups.every((g) => g.full) && <p className="muted small">Por ahora no quedan lugares en esta clase.</p>}
+              {p.groups.filter((g) => !g.full).map((g) => (
                 <div className="group-line" key={g.id}>
                   <div>
                     <strong>{[g.label, p.kind === 'competencia' && g.component && ({ entrenamiento: 'Entrenamiento', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' }[g.component])].filter(Boolean).join(' · ') || 'Horario'}</strong>
