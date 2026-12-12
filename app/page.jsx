@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { loadCatalog } from '@/lib/enroll';
@@ -84,8 +85,12 @@ export default async function Home() {
           <h2>Clases y horarios {settings.enrollment_year}</h2>
           <p className="muted">El cupo es limitado. Cada inscripción queda en un grupo y horario fijo.</p>
           {programs.length === 0 && <div className="card muted">Pronto vamos a publicar los grupos del año.</div>}
-          {programs.map((p) => (
-            <article key={p.id} className="card program">
+          {[...programs].sort((a, b) => Boolean(a.starts_on) - Boolean(b.starts_on)).map((p, i, arr) => (
+            <Fragment key={p.id}>
+            {arr.some((x) => x.starts_on) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
+              <h3 style={{ margin: i === 0 ? '0 0 .6rem' : '1.6rem 0 .6rem' }}>{p.starts_on ? '☀️ Cursos de verano y temporada' : '📚 Año regular (marzo a diciembre)'}</h3>
+            )}
+            <article className="card program">
               <div className="program-head">
                 <h3>{p.kind === 'competencia' ? 'Competencia' : `Clase de ${p.name}`}</h3>
                 <span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span>
@@ -108,6 +113,7 @@ export default async function Home() {
                 </div>
               ))}
             </article>
+            </Fragment>
           ))}
           {settings.enrollment_open && programs.length > 0 && (
             <p className="center"><a className="btn btn-primary" href="/account/inscripcion">Inscribirme</a></p>

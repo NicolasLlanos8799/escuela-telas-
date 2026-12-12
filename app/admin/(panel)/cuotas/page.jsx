@@ -8,8 +8,22 @@ import { formatDateAR, monthLabel } from '@/lib/dates';
 
 const CHIPS = [['', 'Todas'], ['pending', 'Pendientes'], ['overdue', 'Vencidas'], ['review', 'En revisión'], ['paid', 'Pagadas'], ['waived', 'Condonadas']];
 
-function PayModal({ fee, onClose, onDone }) {
-  const [method, setMethod] = useState('efectivo');
+function ProofView({ feeId }) {
+  const [asPdf, setAsPdf] = useState(false);
+  const url = `/api/admin/fees/${feeId}/proof`;
+  return (
+    <div style={{ margin: '.6rem 0 1rem' }}>
+      <div className="label">Comprobante que subió la alumna</div>
+      {asPdf
+        ? <iframe src={url} title="Comprobante" style={{ width: '100%', height: 360, border: '1px solid var(--line)', borderRadius: 8 }} />
+        : <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Comprobante de transferencia" onError={() => setAsPdf(true)} style={{ maxWidth: '100%', maxHeight: 360, display: 'block', border: '1px solid var(--line)', borderRadius: 8 }} /></a>}
+      <a className="small" href={url} target="_blank" rel="noreferrer">Abrir en otra pestaña</a>
+    </div>
+  );
+}
+
+function PayModal({ fee, onClose, onDone, onReject }) {
+  const [method, setMethod] = useState('transferencia');
   const [surcharge, setSurcharge] = useState(fee.status === 'review' ? fee.surcharge > 0 : fee.overdue);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -27,11 +41,13 @@ function PayModal({ fee, onClose, onDone }) {
     <Modal title="Registrar pago" onClose={onClose}>
       <p><strong>{fee.student_name}</strong><br /><span className="muted small">{fee.description} · {monthLabel(fee.period)}</span></p>
       <Alert kind="bad">{error}</Alert>
+      {fee.has_proof && <ProofView feeId={fee.id} />}
+      {fee.note && fee.status === 'review' && <p className="small">Nota de la alumna: {fee.note}</p>}
       <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
       <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
       <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-ok" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Registrar pago'}</button></div>
+      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button>{fee.status === 'review' && <button className="btn btn-danger" onClick={onReject}>Rechazar</button>}<button className="btn btn-ok" onClick={save} disabled={busy}>{busy ? 'Guardando…' : fee.status === 'review' ? 'Aprobar pago' : 'Registrar pago'}</button></div>
     </Modal>
   );
 }
@@ -164,7 +180,7 @@ function Cuotas() {
                 <td className="act">
                   <div className="row" style={{ justifyContent: 'flex-end' }}>
                     {f.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}
-                    {f.status === 'review' && <><button className="btn btn-ok btn-sm" onClick={act(f, { action: 'paid', method: 'transferencia' }, 'Transferencia aprobada.')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={() => setModal({ type: 'reject', fee: f })}>Rechazar</button></>}
+                    {f.status === 'review' && <><button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Revisar y aprobar</button><button className="btn btn-danger btn-sm" onClick={() => setModal({ type: 'reject', fee: f })}>Rechazar</button></>}
                     {f.status === 'pending' && <button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Registrar pago</button>}
                     {['pending', 'review'].includes(f.status) && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ type: 'edit', fee: f })}>Editar</button>}
                     {f.status === 'pending' && <button className="btn btn-ghost btn-sm" onClick={async () => (await confirm({ title: 'Condonar cuota', text: `¿Condonar la cuota de ${f.student_name}? Queda sin cobrar y sin recargo.`, okLabel: 'Condonar' })) && act(f, { action: 'waive' }, 'Cuota condonada.')()}>Condonar</button>}
@@ -177,7 +193,7 @@ function Cuotas() {
         </table>
       </div>
 
-      {modal?.type === 'pay' && <PayModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.type === 'pay' && <PayModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} onReject={() => setModal({ type: 'reject', fee: modal.fee })} />}
       {modal?.type === 'edit' && <EditModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
       {modal?.type === 'reject' && <RejectModal fee={modal.fee} onClose={() => setModal(null)} onDone={done} />}
       {confirmEl}

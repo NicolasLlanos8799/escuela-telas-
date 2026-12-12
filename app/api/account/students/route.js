@@ -6,7 +6,7 @@ import { query, transact } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn } from '@/lib/dates';
 import { enrollStudent, EnrollError } from '@/lib/enroll';
-import { validateStudent, ValidationError } from '@/lib/students';
+import { validateStudent, ValidationError, withHolder, studentRules } from '@/lib/students';
 import { readUpload, saveFile } from '@/lib/files';
 import { insertStudent } from '@/lib/studentOps';
 import { sendEnrollmentEmail } from '@/lib/emails';
@@ -65,9 +65,11 @@ export const POST = withClient(async (request, ctx, client) => {
       student = rows[0];
       if (!student) throw new EnrollError('Alumna no encontrada.', 404);
     } else {
-      const s = validateStudent(payload.student || {}, today);
+      const s = validateStudent(withHolder(payload.student || {}, client), today, studentRules(payload.student));
       if (!payload.student?.accept_terms) throw new ValidationError('Tenés que aceptar las condiciones para inscribirte.', { accept_terms: 'Aceptá las condiciones.' });
-      if (settings.require_docs && (!dni || !medical)) throw new ValidationError('Para inscribirte tenés que subir la foto del DNI y el certificado médico.', { files: 'Subí el DNI y el certificado médico.' });
+      // La foto del DNI es obligatoria para quien se inscribe a sí misma; al inscribir a otra persona no se pide DNI.
+      // El certificado médico nunca bloquea: queda pendiente y se recuerda hasta que se suba.
+      if (s.dni && !dni) throw new ValidationError('Subí la foto del DNI.', { dni_file: 'Subí la foto del DNI.' });
       student = await insertStudent(tx, client.id, s);
       isNew = true;
     }
@@ -80,7 +82,7 @@ export const POST = withClient(async (request, ctx, client) => {
     if (sets.length) {
       await tx.query(`UPDATE students SET ${sets.join(', ')}, docs_status = 'pendiente', updated_at = now() WHERE id = $1`, params);
     }
-    const hasDni = Boolean(dni) || Boolean(student.dni_file_id);
+    const hasDni = !student.dni || Boolean(dni) || Boolean(student.dni_file_id); // sin DNI cargado (otra persona) no se pide la foto
     const hasMedical = Boolean(medical) || Boolean(student.medical_file_id);
 
     const enrollments = await enrollStudent(tx, { student, selections: payload.selections, settings, today });

@@ -14,7 +14,6 @@ export const GET = withClient(async (request, ctx, client) => {
   return ok({
     year: settings.enrollment_year,
     enrollmentOpen: settings.enrollment_open,
-    requireDocs: settings.require_docs,
     feeDueDay: settings.fee_due_day,
     waitlistEnabled: settings.waitlist_enabled,
     waitlistHours: settings.waitlist_hold_hours,

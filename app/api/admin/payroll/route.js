@@ -7,6 +7,8 @@ import { query } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn, periodOf } from '@/lib/dates';
 import { owedTo, cleanTiers } from '@/lib/payroll';
+import { feeStatusOn } from '@/lib/fees';
+import { diffDays } from '@/lib/dates';
 import { withAdmin, ok, fail } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -17,14 +19,18 @@ export const GET = withAdmin(async (request) => {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return fail('Mes inválido.', 400);
 
   // Una fila por cuota; el grupo sale de la inscripción (la competencia se agrupa por plan).
+  const todayStr = todayIn(settings.timezone);
   const { rows } = await query(
     `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
             COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers,
             e.kind, p.id AS program_id, p.name AS program_name,
-            g.id AS group_id, g.label AS group_label, g.component
+            g.id AS group_id, g.label AS group_label, g.component,
+            f.amount AS fee_amount, f.due_date::text AS due_date, f.surcharge, f.paid_amount, f.paid_at, f.description,
+            s.first_name || ' ' || s.last_name AS student_name
        FROM fees f
        JOIN enrollments e ON e.id = f.enrollment_id
        JOIN programs p ON p.id = e.program_id
+       JOIN students s ON s.id = f.student_id
        LEFT JOIN teachers t ON t.id = f.teacher_id
        LEFT JOIN LATERAL (
          SELECT cg.* FROM enrollment_groups eg JOIN class_groups cg ON cg.id = eg.group_id
@@ -51,11 +57,18 @@ export const GET = withAdmin(async (request) => {
       t.rows.set(key, {
         key, program: r.program_name,
         group: r.kind === 'plan' ? 'Planes de competencia' : (r.group_label || 'Horario único'),
-        total: 0, paid: 0, review: 0, pending: 0, waived: 0, collected: 0, inscription: 0,
+        total: 0, paid: 0, review: 0, pending: 0, waived: 0, collected: 0, inscription: 0, students: [],
       });
     }
     const row = t.rows.get(key);
     row.total += 1;
+    const st = feeStatusOn({ status: r.status, amount: r.fee_amount, due_date: r.due_date, surcharge: r.surcharge, paid_amount: r.paid_amount }, settings, todayStr);
+    row.students.push({
+      fee_id: r.id, student_id: r.student_id, name: r.student_name, detail: r.kind === 'plan' ? r.description : null,
+      status: r.status, overdue: st.overdue, blocked: st.blocked,
+      days_late: st.overdue ? diffDays(r.due_date, todayStr) : 0,
+      due_date: r.due_date, total: st.total, paid_at: r.paid_at,
+    });
     const amount = Number(r.amount);
     if (r.status === 'paid') { row.paid += 1; row.collected += amount; row.inscription += Number(r.inscription_amount); t.students.add(r.student_id); }
     else if (r.status === 'review') row.review += 1;
@@ -79,6 +92,7 @@ export const GET = withAdmin(async (request) => {
       tiers: cleanTiers(t.profile?.commission_tiers),
       students,
       rows: list.map((r) => {
+        r.students.sort((a, b) => (b.overdue - a.overdue) || a.name.localeCompare(b.name));
         const o = hasProfile ? owedTo(t.profile, { fee: r.collected, inscription: r.inscription }, students) : { total: null };
         return { ...r, owed: o.total };
       }),

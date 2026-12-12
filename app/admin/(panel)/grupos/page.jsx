@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Field, Modal, Spinner, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Field, Modal, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
@@ -102,6 +102,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
+  const [season, setSeason] = useState('regular'); // 'regular' (mar–dic) | 'verano' (cursos de temporada)
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
@@ -125,7 +126,7 @@ export default function Grupos() {
   const saved = (msg) => { setModal(null); toast(msg); load(); };
 
   const FIELDS = {
-    teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje que cobra (%)', type: 'number', min: 0, step: '0.01', hint: 'Del total de cuotas cobradas de sus grupos. Se usa en Liquidación a profes.' }, { key: 'active', label: 'Activa', type: 'bool' }],
+    teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje de la cuota (%)', type: 'number', min: 0, step: '0.01', hint: 'Del valor de cada cuota paga de sus alumnas. Si tiene tramos por cantidad de alumnas, se editan en Profes.' }, { key: 'inscription_percent', label: 'Porcentaje de la inscripción (%)', type: 'number', min: 0, step: '0.01', hint: 'De la inscripción que paga cada alumna nueva. En 0 queda toda para la escuela.' }, { key: 'active', label: 'Activa', type: 'bool' }],
     program: (p) => [
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
@@ -152,6 +153,13 @@ export default function Grupos() {
     ],
   };
 
+  const isSeasonal = (p) => Boolean(p.starts_on);
+  const regulars = cat.programs.filter((p) => !isSeasonal(p));
+  const seasonals = cat.programs.filter(isSeasonal);
+  const shown = season === 'verano' ? seasonals : regulars;
+  const nowD = new Date();
+  const summerYear = nowD.getMonth() >= 2 ? nowD.getFullYear() + 1 : nowD.getFullYear(); // desde marzo, el próximo verano es el del año siguiente
+  const nextSummer = { from: `${summerYear}-01-01`, to: `${summerYear}-02-${summerYear % 4 === 0 && (summerYear % 100 !== 0 || summerYear % 400 === 0) ? 29 : 28}` };
   const open = (entity, item, base = {}, program) => setModal({ entity, item, base, program });
   const m = modal;
   const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program) : FIELDS[m.entity]);
@@ -169,18 +177,25 @@ export default function Grupos() {
         </div>
       </div>
 
-      <div className="row between" style={{ margin: '1.4rem 0 .6rem' }}>
-        <h2 style={{ margin: 0 }}>Clases</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: 'regular', active: true })}>+ Nueva clase</button>
+      <div style={{ margin: '1.4rem 0 .6rem' }}>
+        <Tabs value={season} onChange={setSeason} items={[['regular', '📚 Regular (marzo a diciembre)', regulars.length], ['verano', '☀️ Verano y temporadas', seasonals.length]]} />
       </div>
+      <div className="row between" style={{ margin: '.8rem 0 .6rem' }}>
+        <div>
+          <h2 style={{ margin: 0 }}>{season === 'verano' ? 'Clases de verano / temporada' : 'Clases del año regular'}</h2>
+          <p className="muted small" style={{ margin: '.2rem 0 0' }}>{season === 'verano' ? 'Cursos con fechas propias (por ejemplo enero y febrero). Las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción.' : 'Clases que se dan durante el año, con las cuotas mensuales de siempre.'}</p>
+        </div>
+        <button className="btn btn-primary btn-sm" onClick={() => open('program', null, season === 'verano' ? { kind: 'regular', active: true, starts_on: nextSummer.from, ends_on: nextSummer.to } : { kind: 'regular', active: true })}>+ Nueva clase</button>
+      </div>
+      {shown.length === 0 && <div className="card"><p className="muted">{season === 'verano' ? 'Todavía no hay clases de verano. Creá la primera con “+ Nueva clase”: ya viene con las fechas de enero y febrero.' : 'Sin clases todavía.'}</p></div>}
 
-      {cat.programs.map((p) => (
+      {shown.map((p) => (
         <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
           <div className="row between">
-            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Oculta</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
+            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
               <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div>
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
-            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
+            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
               {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
           </div>
 

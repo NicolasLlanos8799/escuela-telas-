@@ -19,7 +19,7 @@ export const GET = withAdmin(async () => {
        (SELECT COUNT(DISTINCT student_id)::int FROM enrollments WHERE status = 'active' AND year = $1) AS active_students,
        (SELECT COUNT(*)::int FROM enrollments WHERE status = 'pending') AS pending_enrollments,
        (SELECT COUNT(*)::int FROM students s WHERE s.docs_status = 'pendiente' AND s.dni_file_id IS NOT NULL AND s.medical_file_id IS NOT NULL) AS docs_to_review,
-       (SELECT COUNT(*)::int FROM students s WHERE (s.dni_file_id IS NULL OR s.medical_file_id IS NULL)
+       (SELECT COUNT(*)::int FROM students s WHERE ((s.dni IS NOT NULL AND s.dni_file_id IS NULL) OR s.medical_file_id IS NULL)
           AND EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.status IN ('pending','active'))) AS docs_missing,
        (SELECT COUNT(*)::int FROM fees WHERE status = 'review') AS transfers_to_review,
        (SELECT COUNT(*)::int FROM waitlist WHERE status IN ('waiting','offered')) AS waitlist_open,

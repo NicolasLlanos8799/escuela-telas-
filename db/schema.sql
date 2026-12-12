@@ -449,3 +449,7 @@ CREATE TABLE IF NOT EXISTS trial_classes (
 CREATE INDEX IF NOT EXISTS idx_trial_date       ON trial_classes(class_date, status);
 CREATE INDEX IF NOT EXISTS idx_trial_group_date ON trial_classes(group_id, class_date);
 CREATE INDEX IF NOT EXISTS idx_trial_email      ON trial_classes(lower(email));
+
+-- v4: quien inscribe a otra persona no carga su DNI; el certificado se recuerda hasta que se suba.
+ALTER TABLE students ALTER COLUMN dni DROP NOT NULL;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS docs_reminded_at TIMESTAMPTZ;

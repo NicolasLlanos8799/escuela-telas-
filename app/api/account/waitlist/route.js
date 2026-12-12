@@ -4,7 +4,7 @@
 import { transact } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { todayIn } from '@/lib/dates';
-import { validateStudent, ValidationError } from '@/lib/students';
+import { validateStudent, ValidationError, withHolder, studentRules } from '@/lib/students';
 import { EnrollError } from '@/lib/enroll';
 import { insertStudent } from '@/lib/studentOps';
 import { joinWaitlist, listWaitlistForClient } from '@/lib/waitlist';
@@ -29,7 +29,7 @@ export const POST = withClient(async (request, ctx, client) => {
       st = rows[0];
       if (!st) throw new EnrollError('Alumna no encontrada.', 404);
     } else {
-      const s = validateStudent(body.student || {}, today);
+      const s = validateStudent(withHolder(body.student || {}, client), today, studentRules(body.student));
       if (!body.student?.accept_terms) throw new ValidationError('Tenés que aceptar las condiciones.', { accept_terms: 'Aceptá las condiciones.' });
       st = await insertStudent(tx, client.id, s);
     }

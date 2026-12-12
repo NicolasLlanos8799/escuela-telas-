@@ -25,8 +25,7 @@ export default function Inscribir() {
 
   useEffect(() => { api('/api/admin/catalog').then((d) => { setCat(d); setOpt((o) => ({ ...o, year: d.year })); }); }, []);
   useEffect(() => {
-    if (q.trim().length < 2) { setFound([]); return; }
-    const t = setTimeout(() => api(`/api/admin/clients?q=${encodeURIComponent(q.trim())}`).then((d) => setFound(d.clients)).catch(() => {}), 250);
+    const t = setTimeout(() => api(`/api/admin/clients?q=${encodeURIComponent(q.trim().length < 2 ? '' : q.trim())}`).then((d) => setFound(d.clients)).catch(() => {}), 250);
     return () => clearTimeout(t);
   }, [q]);
 
@@ -89,12 +88,15 @@ export default function Inscribir() {
           </>
         ) : (
           <>
-            <Field label="Buscar cuenta o persona" hint="Nombre, email, teléfono o DNI."><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribí al menos 2 letras" /></Field>
+            <Field label="Cuenta o persona" hint={`Elegí de la lista (${found.length} ${q.trim().length < 2 ? 'registradas' : 'encontradas'}) o filtrá por nombre, email, teléfono o DNI.`}><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar por nombre, email, teléfono o DNI" /></Field>
+            {found.length === 0 && <p className="muted small">No hay resultados.</p>}
+            <div style={{ maxHeight: 380, overflowY: 'auto' }}>
             {found.map((f) => (
               <button type="button" key={f.id} className="opt" style={{ width: '100%', textAlign: 'left' }} onClick={() => { setClient(f); setFound([]); setQ(''); setOpt((o) => ({ ...o, invite: false })); if (f.students.length) setStudentId(String(f.students[0].id)); }}>
                 <span><strong>{f.name}</strong> <span className="muted small">{[f.email, f.phone].filter(Boolean).join(' · ')}</span><br /><span className="muted small">{f.students.map((x) => `${x.first_name} ${x.last_name}`).join(', ') || 'Sin alumnas'}</span></span>
               </button>
             ))}
+            </div>
             <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '.6rem' }} onClick={() => { setNewClient(true); setOpt((o) => ({ ...o, invite: true })); }}>+ Es una cuenta nueva</button>
           </>
         )}
