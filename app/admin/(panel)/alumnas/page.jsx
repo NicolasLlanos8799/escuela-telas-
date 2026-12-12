@@ -8,11 +8,56 @@ import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
 
 const CHIPS = [['', 'Todas'], ['active', 'Inscriptas'], ['pending', 'Competencia pendiente'], ['baja', 'Con baja']];
 
+function ChangePlan({ enrollment, onClose, onDone, toast }) {
+  const [prog, setProg] = useState(null);
+  const [planId, setPlanId] = useState('');
+  const [picked, setPicked] = useState([]);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api('/api/admin/catalog').then((c) => setProg(c.programs.find((p) => p.id === enrollment.program_id) || false)); }, [enrollment.program_id]);
+  if (prog === null) return <Modal title="Cambiar de plan" onClose={onClose}><Spinner /></Modal>;
+  if (!prog) return <Modal title="Cambiar de plan" onClose={onClose}><p className="muted">No se encontró la clase.</p></Modal>;
+  const plans = prog.plans.filter((p) => p.active && p.id !== enrollment.plan_id);
+  const plan = plans.find((p) => String(p.id) === String(planId));
+  const comps = plan ? (plan.items || []) : [];
+  const toggle = (id) => setPicked((x) => (x.includes(id) ? x.filter((i) => i !== id) : [...x, id]));
+  async function save() {
+    setBusy(true);
+    try {
+      await api(`/api/admin/enrollments/${enrollment.id}/change-plan`, { method: 'POST', json: { planId: Number(planId), groupIds: picked, reason } });
+      toast('Plan cambiado. Rige desde el mes siguiente.'); onDone();
+    } catch (e) { toast(e.message, 'bad'); setBusy(false); }
+  }
+  return (
+    <Modal title="Cambiar de plan" onClose={onClose} wide>
+      <p className="muted small">Plan actual: <strong>{enrollment.label}</strong>. El cambio <strong>rige desde el mes siguiente</strong>: la cuota de este mes no se modifica y no se cobra otra inscripción.</p>
+      <Field label="Plan nuevo"><select value={planId} onChange={(e) => { setPlanId(e.target.value); setPicked([]); }}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</select></Field>
+      {plan && comps.map((it) => {
+        const gs = prog.groups.filter((g) => g.component === it.component && g.active);
+        return (
+          <div key={it.component} style={{ margin: '.6rem 0' }}>
+            <strong>{it.component.replace(/_/g, ' ')}</strong> <span className="muted small">(elegir {it.count})</span>
+            {gs.map((g) => (
+              <label key={g.id} className="row" style={{ gap: '.5rem', padding: '.2rem 0' }}>
+                <input type="checkbox" checked={picked.includes(g.id)} onChange={() => toggle(g.id)} />
+                <span>{g.label || 'Grupo'} · {g.schedule} <span className="muted small">({g.taken}/{g.capacity})</span></span>
+              </label>
+            ))}
+          </div>
+        );
+      })}
+      <Field label="Motivo (opcional)"><input type="text" value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+      <div className="row"><button className="btn btn-primary" disabled={!plan || busy} onClick={save}>Confirmar cambio</button><button className="btn btn-ghost" onClick={onClose}>Cancelar</button></div>
+    </Modal>
+  );
+}
+
 function Detail({ id, onClose, onChange, toast }) {
   const [confirmEl, confirm] = useConfirm();
   const [d, setD] = useState(null);
   const [note, setNote] = useState('');
   const [obs, setObs] = useState('');
+  const [chg, setChg] = useState(null);
   const load = useCallback(() => api(`/api/admin/students/${id}`).then((r) => { setD(r); setNote(r.student.admin_notes || ''); setObs(r.student.docs_note || ''); }), [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -38,6 +83,7 @@ function Detail({ id, onClose, onChange, toast }) {
           <div className="row">
             <StatusBadge status={e.status} />
             {e.status === 'pending' && <><button className="btn btn-ok btn-sm" onClick={() => enrollment(e, 'approve')}>Aprobar</button><button className="btn btn-danger btn-sm" onClick={async () => { const r = await confirm({ title: 'Rechazar inscripción', text: `${e.label}`, okLabel: 'Rechazar', danger: true, reason: { label: 'Motivo (opcional)' } }); if (r !== false) enrollment(e, 'reject', r === true ? '' : r); }}>Rechazar</button></>}
+            {e.status === 'active' && e.kind === 'plan' && <button className="btn btn-ghost btn-sm" onClick={() => setChg(e)}>Cambiar de plan</button>}
             {['active', 'pending'].includes(e.status) && <button className="btn btn-danger btn-sm" onClick={async () => { if (await confirm({ title: 'Dar de baja', text: `¿Dar de baja a ${s.first_name} de "${e.label}"? Se libera el cupo y no se generan más cuotas.`, okLabel: 'Dar de baja', danger: true })) enrollment(e, 'baja', 'Baja registrada por la escuela'); }}>Dar de baja</button>}
           </div>
         </div>
@@ -81,6 +127,7 @@ function Detail({ id, onClose, onChange, toast }) {
       <Field><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sólo las ve la escuela" /></Field>
       <button className="btn btn-dark btn-sm" onClick={() => patchStudent({ admin_notes: note }, 'Notas guardadas.')}>Guardar notas</button>
       {confirmEl}
+      {chg && <ChangePlan enrollment={chg} toast={toast} onClose={() => setChg(null)} onDone={() => { setChg(null); load(); onChange(); }} />}
     </Modal>
   );
 }
