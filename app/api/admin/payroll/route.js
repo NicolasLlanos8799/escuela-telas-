@@ -15,7 +15,10 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withAdmin(async (request) => {
   const settings = await getSettings();
-  const period = new URL(request.url).searchParams.get('period') || periodOf(todayIn(settings.timezone));
+  const sp = new URL(request.url).searchParams;
+  const period = sp.get('period') || periodOf(todayIn(settings.timezone));
+  const area = sp.get('area'); // general | competencia
+  const season = sp.get('season'); // verano | regular
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return fail('Mes inválido.', 400);
 
   // Una fila por cuota; el grupo sale de la inscripción (la competencia se agrupa por plan).
@@ -23,7 +26,7 @@ export const GET = withAdmin(async (request) => {
   const { rows } = await query(
     `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
             COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers, t.is_owner,
-            e.kind, p.id AS program_id, p.name AS program_name,
+            e.kind, e.plan_id, cpl.name AS plan_name, p.kind AS program_kind, p.id AS program_id, p.name AS program_name,
             g.id AS group_id, g.label AS group_label, g.component,
             f.amount AS fee_amount, f.due_date::text AS due_date, f.surcharge, f.paid_amount, f.paid_at, f.description,
             s.first_name || ' ' || s.last_name AS student_name
@@ -31,17 +34,24 @@ export const GET = withAdmin(async (request) => {
        JOIN enrollments e ON e.id = f.enrollment_id
        JOIN programs p ON p.id = e.program_id
        JOIN students s ON s.id = f.student_id
+       LEFT JOIN competition_plans cpl ON cpl.id = e.plan_id
        LEFT JOIN teachers t ON t.id = f.teacher_id
        LEFT JOIN LATERAL (
          SELECT cg.* FROM enrollment_groups eg JOIN class_groups cg ON cg.id = eg.group_id
           WHERE eg.enrollment_id = e.id ORDER BY cg.sort_order, cg.id LIMIT 1
        ) g ON e.kind = 'group'
-      WHERE f.period = $1 AND f.status <> 'cancelled'`,
+      WHERE f.period = $1 AND f.status <> 'cancelled'
+        ${area === 'competencia' ? `AND p.kind = 'competencia'` : area === 'general' ? `AND p.kind <> 'competencia'` : ''}
+        ${season === 'verano' ? 'AND p.starts_on IS NOT NULL' : season === 'regular' ? 'AND p.starts_on IS NULL' : ''}`,
     [period]
   );
 
   const teachers = new Map();
+  const areas = { general: { collected: 0, paid: 0, total: 0 }, competencia: { collected: 0, paid: 0, total: 0 } };
   for (const r of rows) {
+    const a = areas[r.program_kind === 'competencia' ? 'competencia' : 'general'];
+    a.total += 1;
+    if (r.status === 'paid') { a.paid += 1; a.collected += Number(r.amount) + Number(r.inscription_amount); }
     const tKey = r.teacher_id ?? 0;
     if (!teachers.has(tKey)) {
       teachers.set(tKey, {
@@ -52,11 +62,11 @@ export const GET = withAdmin(async (request) => {
       });
     }
     const t = teachers.get(tKey);
-    const key = r.kind === 'plan' ? `p${r.program_id}` : `g${r.group_id}`;
+    const key = r.kind === 'plan' ? `plan${r.plan_id}` : `g${r.group_id}`;
     if (!t.rows.has(key)) {
       t.rows.set(key, {
         key, program: r.program_name,
-        group: r.kind === 'plan' ? 'Planes de competencia' : (r.group_label || 'Horario único'),
+        group: r.kind === 'plan' ? (r.plan_name || 'Plan') : (r.group_label || 'Horario único'),
         total: 0, paid: 0, review: 0, pending: 0, waived: 0, collected: 0, inscription: 0, students: [],
       });
     }
@@ -101,7 +111,7 @@ export const GET = withAdmin(async (request) => {
   }).sort((a, b) => (a.teacher_id === null) - (b.teacher_id === null) || a.name.localeCompare(b.name));
 
   return ok({
-    period, teachers: out,
+    period, areas, teachers: out,
     totals: {
       collected: out.reduce((n, t) => n + t.collected + t.inscription, 0),
       owed: out.filter((t) => !t.is_owner).reduce((n, t) => n + (t.owed || 0), 0), // la dueña no se paga a sí misma

@@ -18,7 +18,7 @@ export const GET = withAdmin(async (request) => {
   const settings = await getSettings();
   const today = todayIn(settings.timezone);
   const period = sp.get('period') || periodOf(today);
-  const fees = await listFees({ period, teacherId: sp.get('teacher'), programId: sp.get('program'), status: sp.get('status'), search: sp.get('search') }, settings, today);
+  const fees = await listFees({ period, teacherId: sp.get('teacher'), programId: sp.get('program'), status: sp.get('status'), search: sp.get('search'), area: sp.get('area'), season: sp.get('season') }, settings, today);
 
   const header = ['Profe', 'Clase', 'Alumna', 'Responsable', 'Teléfono', 'Período', 'Vence', 'Cuota', 'Recargo', 'Total', 'Estado', 'Medio', 'Pagada el'];
   const lines = fees.map((f) => [

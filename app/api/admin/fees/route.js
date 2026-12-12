@@ -14,7 +14,7 @@ export const GET = withAdmin(async (request) => {
   const settings = await getSettings();
   const today = todayIn(settings.timezone);
   const period = sp.get('period') || periodOf(today);
-  const filters = { period, teacherId: sp.get('teacher'), programId: sp.get('program'), search: sp.get('search') };
+  const filters = { period, teacherId: sp.get('teacher'), programId: sp.get('program'), search: sp.get('search'), area: sp.get('area'), season: sp.get('season') };
 
   // Los totales se calculan sin el filtro de estado, para que los chips de arriba no cambien al filtrar.
   const all = await listFees(filters, settings, today);

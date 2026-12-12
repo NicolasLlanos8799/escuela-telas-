@@ -98,6 +98,8 @@ function Cuotas() {
   const [period, setPeriod] = useState(sp.get('period') || '');
   const [teacher, setTeacher] = useState(sp.get('teacher') || '');
   const [status, setStatus] = useState(sp.get('status') || '');
+  const [area, setArea] = useState(sp.get('area') || '');
+  const [season, setSeason] = useState(sp.get('season') || '');
   const [search, setSearch] = useState('');
   const [data, setData] = useState(null);
   const [teachers, setTeachers] = useState([]);
@@ -111,8 +113,10 @@ function Cuotas() {
     if (teacher) q.set('teacher', teacher);
     if (status) q.set('status', status);
     if (search) q.set('search', search);
+    if (area) q.set('area', area);
+    if (season) q.set('season', season);
     return api(`/api/admin/fees?${q}`).then((d) => { setData(d); if (!period) setPeriod(d.period); });
-  }, [period, teacher, status, search]);
+  }, [period, teacher, status, search, area, season]);
 
   useEffect(() => { const t = setTimeout(() => load().catch((e) => toast(e.message, 'bad')), search ? 250 : 0); return () => clearTimeout(t); }, [load]);
   useEffect(() => { api('/api/admin/catalog').then((d) => setTeachers(d.teachers)); }, []);
@@ -121,7 +125,7 @@ function Cuotas() {
     try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json }); toast(okMsg); load(); } catch (e) { toast(e.message, 'bad'); }
   };
   const done = (msg) => { setModal(null); toast(msg); load(); };
-  const exportUrl = `/api/admin/fees/export?${new URLSearchParams({ ...(period && { period }), ...(teacher && { teacher }), ...(status && { status }) })}`;
+  const exportUrl = `/api/admin/fees/export?${new URLSearchParams({ ...(period && { period }), ...(teacher && { teacher }), ...(status && { status }), ...(area && { area }), ...(season && { season }) })}`;
 
   if (!data) return <Spinner />;
   const t = data.total;
@@ -135,6 +139,12 @@ function Cuotas() {
 
       <div className="filters">
         <Field label="Mes"><MonthPicker value={period} onChange={setPeriod} /></Field>
+        <Field label="Área">
+          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select>
+        </Field>
+        <Field label="Período">
+          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select>
+        </Field>
         <Field label="Profe">
           <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
             <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>

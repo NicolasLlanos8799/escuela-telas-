@@ -27,9 +27,11 @@ function Terms({ teacher }) {
 
 export default function Liquidacion() {
   const [period, setPeriod] = useState(thisMonth());
+  const [area, setArea] = useState('');
+  const [season, setSeason] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const load = useCallback(() => api(`/api/admin/payroll?period=${period}`).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message)), [period]);
+  const load = useCallback(() => api(`/api/admin/payroll?period=${period}${area ? `&area=${area}` : ''}${season ? `&season=${season}` : ''}`).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message)), [period]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   const missing = data?.teachers.filter((t) => t.teacher_id && t.percent === null) || [];
@@ -38,6 +40,10 @@ export default function Liquidacion() {
       <PageHead title="Liquidación a profes" sub="Cuotas pagas por grupo y lo que le corresponde a cada profe">
         <MonthPicker value={period} onChange={setPeriod} />
       </PageHead>
+      <div className="filters">
+        <label className="field"><span className="label">Área</span><select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select></label>
+        <label className="field"><span className="label">Período</span><select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select></label>
+      </div>
       {error && <Alert kind="bad">{error}</Alert>}
       {!data && !error && <Spinner />}
       {data && (
@@ -48,6 +54,10 @@ export default function Liquidacion() {
             <div className="stat"><div className="l">A pagar a profes</div><div className="n">{formatMoney(data.totals.owed)}</div></div>
             {data.totals.ownerOwed > 0 && <div className="stat"><div className="l">De sus grupos (dueña)</div><div className="n">{formatMoney(data.totals.ownerOwed)}</div></div>}
           </div>
+          {!area && <div className="stats" style={{ marginBottom: '.8rem' }}>
+            <div className="stat"><div className="l">🎨 Clases generales · cobrado</div><div className="n">{formatMoney(data.areas.general.collected)} <span className="muted small">{data.areas.general.paid}/{data.areas.general.total} cuotas</span></div></div>
+            <div className="stat"><div className="l">🏆 Competencia · cobrado</div><div className="n">{formatMoney(data.areas.competencia.collected)} <span className="muted small">{data.areas.competencia.paid}/{data.areas.competencia.total} cuotas</span></div></div>
+          </div>}
           <p className="muted small">Se cuentan las cuotas confirmadas como pagas, sobre su valor (sin recargos por mora), con el porcentaje de la cuota de cada profe; la inscripción se liquida aparte con su propio porcentaje. Las cuotas en revisión o pendientes todavía no suman.</p>
           {missing.length > 0 && <Alert kind="warn">Falta cargar el porcentaje de: {missing.map((t) => t.name).join(', ')}.</Alert>}
           {data.teachers.length === 0 && <div className="card"><Empty title="Sin cuotas en este mes">Cuando se generen las cuotas, vas a ver acá cuántas se pagaron en cada grupo.</Empty></div>}
