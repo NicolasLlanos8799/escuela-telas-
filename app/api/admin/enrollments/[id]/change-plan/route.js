@@ -43,7 +43,7 @@ export const POST = withAdmin(async (request, ctx) => {
     );
     await tx.query(
       `UPDATE enrollments SET baja_reason = COALESCE(baja_reason, '') || $2 WHERE id = $1`,
-      [id, ` → pasó a "${created.label}"`]
+      [id, ` (pasó a "${created.label}")`]
     );
     return { enrollment: created };
   });

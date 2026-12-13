@@ -57,7 +57,7 @@ export default function Resumen() {
           <table className="t cards">
             <thead><tr><th>Profe</th><th className="num">Cuotas</th><th className="num">Pagadas</th><th className="num">En revisión</th><th className="num">Pendientes</th><th className="num">Vencidas</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th></tr></thead>
             <tbody>
-              {byTeacher.length === 0 && <tr><td colSpan={8}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas → Generar cuotas del mes.</Empty></td></tr>}
+              {byTeacher.length === 0 && <tr><td colSpan={8}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas, botón Generar cuotas del mes.</Empty></td></tr>}
               {byTeacher.map((t) => (
                 <tr key={t.teacherId ?? 'none'} className="clickable" onClick={() => (window.location.href = `/admin/cuotas?teacher=${t.teacherId ?? 'none'}&period=${d.period}`)}>
                   <td data-l="Profe"><strong>{t.teacher}</strong></td>
