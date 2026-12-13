@@ -47,7 +47,14 @@ export default function AccountShell({ children }) {
           </nav>
         </div>
       </header>
-      <main className="container page">{children}</main>
+      <main className="container page">
+        {user.pendingDocs?.length > 0 && (
+          <a href="/account/alumnas" className="alert warn" style={{ display: 'block', marginBottom: '1rem', textDecoration: 'none', color: 'inherit' }}>
+            <strong>📄 Falta documentación:</strong> {user.pendingDocs.map((d) => `${d.name} (${d.missing.join(' y ')})`).join(' · ')}. Tocá acá para subirla.
+          </a>
+        )}
+        {children}
+      </main>
       <nav className="bottom-nav" aria-label="Secciones">
         {NAV.map(([href, label, icon]) => (
           <a key={href} href={href} className={pathname === href ? 'on' : ''} aria-current={pathname === href ? 'page' : undefined}>{icon}<span>{label}</span></a>

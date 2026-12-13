@@ -39,6 +39,11 @@ export async function GET(request) {
       return Response.json({ success: false, error: 'Cliente no encontrado' }, { status: 404 });
     }
 
+    const { rows: pend } = await query(
+      `SELECT id, first_name, (medical_file_id IS NULL) AS no_medical, (dni IS NOT NULL AND dni_file_id IS NULL) AS no_dni
+         FROM students WHERE client_id = $1 AND (medical_file_id IS NULL OR (dni IS NOT NULL AND dni_file_id IS NULL))`,
+      [client.id]
+    );
     const headers = {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
@@ -67,6 +72,7 @@ export async function GET(request) {
           phone: client.phone,
           clientId: client.id,
           createdAt: client.created_at,
+          pendingDocs: pend.map((r) => ({ id: r.id, name: r.first_name, missing: [r.no_medical && 'certificado médico', r.no_dni && 'DNI'].filter(Boolean) })),
         },
       }),
       { status: 200, headers }
