@@ -26,7 +26,8 @@ export const PATCH = withAdmin(async (request, ctx) => {
   await transact(async (tx) => {
     switch (body.action) {
       case 'paid': {
-        const method = METHODS.includes(body.method) ? body.method : 'efectivo';
+        if (!METHODS.includes(body.method)) throw Object.assign(new Error('Elegí el medio de pago.'), { status: 400 });
+        const method = body.method;
         const paidAmount = body.amount !== undefined && body.amount !== '' ? Number(body.amount) : undefined;
         if (paidAmount !== undefined && !(paidAmount >= 0)) throw Object.assign(new Error('Importe inválido.'), { status: 400 });
         const r = await settleFee(tx, id, { method, settings, today, applySurcharge: body.applySurcharge, paidAmount, note });

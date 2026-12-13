@@ -23,7 +23,7 @@ function ProofView({ feeId }) {
 }
 
 function PayModal({ fee, onClose, onDone, onReject }) {
-  const [method, setMethod] = useState('transferencia');
+  const [method, setMethod] = useState(fee.has_proof ? 'transferencia' : '');
   const [surcharge, setSurcharge] = useState(fee.status === 'review' ? fee.surcharge > 0 : fee.overdue);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -31,6 +31,7 @@ function PayModal({ fee, onClose, onDone, onReject }) {
   const [error, setError] = useState('');
 
   async function save() {
+    if (!method) { setError('Elegí el medio de pago (efectivo, transferencia u otro).'); return; }
     setBusy(true); setError('');
     try {
       await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'paid', method, applySurcharge: surcharge, amount: amount === '' ? undefined : amount, note } });
@@ -43,7 +44,7 @@ function PayModal({ fee, onClose, onDone, onReject }) {
       <Alert kind="bad">{error}</Alert>
       {fee.has_proof && <ProofView feeId={fee.id} />}
       {fee.note && fee.status === 'review' && <p className="small">Nota de la alumna: {fee.note}</p>}
-      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
+      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">Elegir…</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
       <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
       <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
