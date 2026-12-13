@@ -26,8 +26,13 @@ export const PATCH = withAdmin(async (request, ctx) => {
   await transact(async (tx) => {
     switch (body.action) {
       case 'paid': {
-        if (!METHODS.includes(body.method)) throw Object.assign(new Error('Elegí el medio de pago.'), { status: 400 });
-        const method = body.method;
+        // Si la alumna subió comprobante, se entiende que pagó por transferencia.
+        let method = body.method;
+        if (!METHODS.includes(method)) {
+          const { rows: [pf] } = await tx.query('SELECT (proof_file_id IS NOT NULL) AS has_proof FROM fees WHERE id = $1', [id]);
+          if (pf?.has_proof) method = 'transferencia';
+          else throw Object.assign(new Error('Elegí el medio de pago.'), { status: 400 });
+        }
         const paidAmount = body.amount !== undefined && body.amount !== '' ? Number(body.amount) : undefined;
         if (paidAmount !== undefined && !(paidAmount >= 0)) throw Object.assign(new Error('Importe inválido.'), { status: 400 });
         const r = await settleFee(tx, id, { method, settings, today, applySurcharge: body.applySurcharge, paidAmount, note });
