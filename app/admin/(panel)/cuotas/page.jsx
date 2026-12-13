@@ -6,7 +6,7 @@ import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel } from '@/lib/dates';
 
-const CHIPS = [['', 'Todas'], ['pending', 'Pendientes'], ['overdue', 'Vencidas'], ['review', 'En revisión'], ['paid', 'Pagadas'], ['waived', 'Condonadas']];
+const CHIPS = [['', 'Todas'], ['pending', 'Pendientes'], ['overdue', 'Vencidas'], ['review', 'En revisión'], ['paid', 'Pagadas'], ['waived', 'Bonificadas']];
 
 function ProofView({ feeId }) {
   const [asPdf, setAsPdf] = useState(false);
@@ -200,7 +200,7 @@ function Cuotas() {
                     {f.status === 'review' && <><button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Revisar y aprobar</button><button className="btn btn-quiet danger btn-sm" onClick={() => setModal({ type: 'reject', fee: f })}>Rechazar</button></>}
                     {f.status === 'pending' && <button className="btn btn-ok btn-sm" onClick={() => setModal({ type: 'pay', fee: f })}>Registrar pago</button>}
                     {['pending', 'review'].includes(f.status) && <button className="btn btn-quiet btn-sm" onClick={() => setModal({ type: 'edit', fee: f })}>Editar</button>}
-                    {f.status === 'pending' && <button className="btn btn-quiet btn-sm" onClick={async () => (await confirm({ title: 'Condonar cuota', text: `¿Condonar la cuota de ${f.student_name}? Queda sin cobrar y sin recargo.`, okLabel: 'Condonar' })) && act(f, { action: 'waive' }, 'Cuota condonada.')()}>Condonar</button>}
+                    {f.status === 'pending' && <button className="btn btn-quiet btn-sm" onClick={async () => (await confirm({ title: 'Bonificar cuota', text: `¿Bonificar la cuota de ${f.student_name}? Queda sin cobrar y sin recargo.`, okLabel: 'Bonificar' })) && act(f, { action: 'waive' }, 'Cuota bonificada.')()}>Bonificar</button>}
                     {['paid', 'waived'].includes(f.status) && <button className="btn btn-quiet btn-sm" onClick={async () => (await confirm({ title: 'Reabrir cuota', text: 'La cuota vuelve a quedar pendiente y se pierde el registro de pago.', okLabel: 'Reabrir' })) && act(f, { action: 'reopen' }, 'Cuota reabierta.')()}>Reabrir</button>}
                   </div>
                 </td>

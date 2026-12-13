@@ -59,7 +59,7 @@ export function useToast() {
 export function StatusBadge({ status }) {
   const map = {
     paid: ['ok', 'Pagada'], pending: ['warn', 'Pendiente'], overdue: ['bad', 'Vencida'], review: ['info', 'En revisión'],
-    waived: ['', 'Condonada'], active: ['ok', 'Inscripta'], baja: ['', 'De baja'], rejected: ['bad', 'Rechazada'],
+    waived: ['', 'Bonificada'], active: ['ok', 'Inscripta'], baja: ['', 'De baja'], rejected: ['bad', 'Rechazada'],
     pendiente: ['warn', 'A revisar'], aprobado: ['ok', 'Aprobada'], observado: ['bad', 'Observada'],
   };
   const [kind, label] = map[status] || ['', status];

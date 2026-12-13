@@ -8,7 +8,7 @@ import { formatDateAR } from '@/lib/dates';
 function Situation({ s }) {
   if (s.status === 'paid') return <span className="badge ok">Pagó{s.paid_at ? ` el ${formatDateAR(String(s.paid_at).slice(0, 10))}` : ''}</span>;
   if (s.status === 'review') return <span className="badge warn">Transferencia en revisión</span>;
-  if (s.status === 'waived') return <span className="badge">Condonada</span>;
+  if (s.status === 'waived') return <span className="badge">Bonificada</span>;
   if (s.overdue) return <span className="badge bad">Atrasada {s.days_late} día{s.days_late === 1 ? '' : 's'}{s.blocked ? ' · no puede ingresar' : ''}</span>;
   return <span className="badge warn">Pendiente · vence el {formatDateAR(s.due_date)}</span>;
 }
