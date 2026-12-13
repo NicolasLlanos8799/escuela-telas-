@@ -88,7 +88,7 @@ export default async function Home() {
           {[...programs].sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => x.starts_on) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
-              <h3 style={{ margin: i === 0 ? '0 0 .6rem' : '1.6rem 0 .6rem' }}>{p.starts_on ? '☀️ Cursos de verano y temporada' : '📚 Año regular (marzo a diciembre)'}</h3>
+              <h3 style={{ margin: i === 0 ? '0 0 .6rem' : '1.6rem 0 .6rem' }}>{p.starts_on ? 'Cursos de verano y temporada' : 'Año regular (marzo a diciembre)'}</h3>
             )}
             <article className="card program">
               <div className="program-head">

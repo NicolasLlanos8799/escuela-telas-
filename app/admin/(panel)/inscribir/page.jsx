@@ -56,7 +56,7 @@ export default function Inscribir() {
   if (done) {
     return (
       <div className="card">
-        <h2 style={{ fontSize: '1.4rem' }}>✔ Inscripción cargada</h2>
+        <h2 style={{ fontSize: '1.4rem' }}>Inscripción cargada</h2>
         <p>{done.student.name} quedó inscripta{done.client.created ? ` (cuenta nueva: ${done.client.name})` : ''}:</p>
         <ul>{done.enrollments.map((x) => <li key={x.id}>{x.label} {x.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
         {done.emailSent && <p className="muted">Le mandamos el resumen por email.</p>}

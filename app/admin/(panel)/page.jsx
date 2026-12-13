@@ -45,18 +45,18 @@ export default function Resumen() {
       <section className="card" style={{ marginTop: '1.2rem' }} aria-label="Para atender">
         <h2>Para atender {todo.length > 0 && <span className="badge warn" style={{ verticalAlign: 'middle' }}>{todo.length}</span>}</h2>
         <p className="card-desc">Lo que necesita una acción tuya, ordenado por urgencia.</p>
-        {todo.length === 0 ? <Empty title="Todo al día ✔">No hay nada pendiente por revisar.</Empty> : todo.map(([n, href, text]) => (
-          <a key={href} href={href} className="todo"><span className="n">{n}</span><span>{text(n)}</span><span className="go">→</span></a>
+        {todo.length === 0 ? <Empty title="Todo al día">No hay nada pendiente por revisar.</Empty> : todo.map(([n, href, text]) => (
+          <a key={href} href={href} className="todo"><span className="n">{n}</span><span>{text(n)}</span><span className="go">Ver</span></a>
         ))}
       </section>
 
       <section aria-label="Cuotas por profe">
-        <SectionHead title="Cuotas por profe" sub="Cobrado y pendiente de este mes. Tocá una fila para ver sus cuotas."><a href={`/admin/cuotas?period=${d.period}`}>Ver todas las cuotas →</a></SectionHead>
+        <SectionHead title="Cuotas por profe" sub="Cobrado y pendiente de este mes. Tocá una fila para ver sus cuotas."><a href={`/admin/cuotas?period=${d.period}`}>Ver todas las cuotas </a></SectionHead>
         <div className="table-wrap cards">
           <table className="t cards">
             <thead><tr><th>Profe</th><th className="num">Cuotas</th><th className="num">Pagadas</th><th className="num">En revisión</th><th className="num">Pendientes</th><th className="num">Vencidas</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th></tr></thead>
             <tbody>
-              {byTeacher.length === 0 && <tr><td colSpan={8}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas → Generar cuotas del mes.</Empty></td></tr>}
+              {byTeacher.length === 0 && <tr><td colSpan={8}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas, botón Generar cuotas del mes.</Empty></td></tr>}
               {teacherPager.rows.map((t) => (
                 <tr key={t.teacherId ?? 'none'} className="clickable" onClick={() => (window.location.href = `/admin/cuotas?teacher=${t.teacherId ?? 'none'}&period=${d.period}`)}>
                   <td data-l="Profe"><strong>{t.teacher}</strong></td>
@@ -73,7 +73,7 @@ export default function Resumen() {
       </section>
 
       <section aria-label="Ocupación">
-        <SectionHead title="Ocupación de grupos" sub="Cuántas alumnas hay en cada grupo sobre su cupo máximo."><a href="/admin/grupos">Administrar clases →</a></SectionHead>
+        <SectionHead title="Ocupación de grupos" sub="Cuántas alumnas hay en cada grupo sobre su cupo máximo."><a href="/admin/grupos">Administrar clases </a></SectionHead>
         <div className="grid2">
           {Object.entries(groupsByProgram).map(([prog, groups]) => (
             <div className="card flat" key={prog}>

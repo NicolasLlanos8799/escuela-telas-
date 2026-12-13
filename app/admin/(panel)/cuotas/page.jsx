@@ -23,7 +23,7 @@ function ProofView({ feeId }) {
 }
 
 function PayModal({ fee, onClose, onDone, onReject }) {
-  const [method, setMethod] = useState('transferencia');
+  const [method, setMethod] = useState(fee.has_proof ? 'transferencia' : '');
   const [surcharge, setSurcharge] = useState(fee.status === 'review' ? fee.surcharge > 0 : fee.overdue);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -31,6 +31,7 @@ function PayModal({ fee, onClose, onDone, onReject }) {
   const [error, setError] = useState('');
 
   async function save() {
+    if (!method) { setError('Elegí el medio de pago (efectivo, transferencia u otro).'); return; }
     setBusy(true); setError('');
     try {
       await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'paid', method, applySurcharge: surcharge, amount: amount === '' ? undefined : amount, note } });
@@ -43,7 +44,7 @@ function PayModal({ fee, onClose, onDone, onReject }) {
       <Alert kind="bad">{error}</Alert>
       {fee.has_proof && <ProofView feeId={fee.id} />}
       {fee.note && fee.status === 'review' && <p className="small">Nota de la alumna: {fee.note}</p>}
-      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
+      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">Elegir…</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
       <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
       <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -142,10 +143,10 @@ function Cuotas() {
       <div className="toolbar"><div className="filters">
         <Field label="Mes" className="fixed"><MonthPicker value={period} onChange={setPeriod} /></Field>
         <Field label="Área">
-          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select>
+          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></select>
         </Field>
         <Field label="Período">
-          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select>
+          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></select>
         </Field>
         <Field label="Profe">
           <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
@@ -161,6 +162,15 @@ function Cuotas() {
         <Stat kind="bad" onClick={() => setStatus('overdue')} on={status === 'overdue'} l={`Vencido, con recargo · ${t.overdue}`} n={formatMoney(t.overdueAmount)} />
         <Stat onClick={() => setStatus('review')} on={status === 'review'} l={`En revisión · ${t.review}`} n={formatMoney(t.reviewAmount)} />
       </div>
+
+      {t.paid > 0 && (
+        <div className="card" style={{ marginBottom: '1rem', padding: '.7rem 1rem' }}>
+          <strong>Cómo se cobró</strong>{' '}
+          {[['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['mercadopago', 'Mercado Pago'], ['otro', 'Otro']].filter(([k]) => data.byMethod?.[k]).map(([k, l]) => (
+            <span key={k} style={{ marginRight: '1.2rem', whiteSpace: 'nowrap' }}>{l}: <strong>{formatMoney(data.byMethod[k].amount)}</strong> <span className="muted small">({data.byMethod[k].count})</span></span>
+          ))}
+        </div>
+      )}
 
       <Tabs value={status} onChange={setStatus} items={CHIPS.map(([v, l]) => [v, l, { '': t.count, pending: t.pending + t.overdue, overdue: t.overdue, review: t.review, paid: t.paid, waived: t.waived }[v]])} />
 
@@ -193,7 +203,7 @@ function Cuotas() {
                 <td data-l="Clase / Profe">{f.description}<div className="muted small">{f.teacher_name}</div></td>
                 <td className="nw" data-l="Vence">{formatDateAR(f.due_date)}</td>
                 <td className="num" data-l="Importe"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
-                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
+                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}{f.note && <div className="muted small" title={f.note}>{f.note.slice(0, 40)}</div>}</td>
                 <td className="act">
                   <div className="row" style={{ justifyContent: 'flex-end' }}>
                     {f.has_proof && <a className="btn btn-quiet btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}

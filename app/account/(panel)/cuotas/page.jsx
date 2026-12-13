@@ -8,9 +8,9 @@ import { formatDateAR, monthLabel, capitalize } from '@/lib/dates';
 
 function DueText({ f }) {
   if (!f.payable) return null;
-  if (f.blocked) return <div className="due late">⛔ Vencida el {formatDateAR(f.due_date)} · incluye recargo de {formatMoney(f.surcharge)}. Pasó el plazo: no podés ingresar a clase hasta abonarla.</div>;
+  if (f.blocked) return <div className="due late">Vencida el {formatDateAR(f.due_date)} · incluye recargo de {formatMoney(f.surcharge)}. Pasó el plazo: no podés ingresar a clase hasta abonarla.</div>;
   if (f.overdue) return <div className="due late">Vencida el {formatDateAR(f.due_date)} · incluye recargo de {formatMoney(f.surcharge)}</div>;
-  if (f.lastDay) return <div className="due today">⏰ Hoy es el último día para pagar sin recargo</div>;
+  if (f.lastDay) return <div className="due today">Hoy es el último día para pagar sin recargo</div>;
   return <div className="due ok">Vence el {formatDateAR(f.due_date)} ({f.daysLeft} día{f.daysLeft === 1 ? '' : 's'}) · después se suma recargo</div>;
 }
 

@@ -36,7 +36,7 @@ export default function Reserva() {
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
 
-  if (error && !data) return <main className="container legal"><p><a href="/">← Volver al inicio</a></p><Alert kind="bad">{error}</Alert></main>;
+  if (error && !data) return <main className="container legal"><p><a href="/">Volver al inicio</a></p><Alert kind="bad">{error}</Alert></main>;
   if (!data) return <Spinner />;
   const { trial: t } = data;
   const [kind, label] = STATUS[t.status] || ['', t.status];
@@ -44,7 +44,7 @@ export default function Reserva() {
 
   return (
     <main className="container legal" style={{ maxWidth: 680 }}>
-      <p><a href="/">← Volver al inicio</a></p>
+      <p><a href="/">Volver al inicio</a></p>
       <h1>Tu clase de prueba</h1>
       <div className="card">
         <div className="row between"><strong>{t.full_name}</strong><Badge kind={kind}>{label}</Badge></div>

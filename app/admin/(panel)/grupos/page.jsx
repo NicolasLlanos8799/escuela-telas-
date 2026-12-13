@@ -193,8 +193,8 @@ export default function Grupos() {
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
       ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Alumnas por grupo (cupo máximo)' }] : []),
       ...(isNew ? [
-        { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: '📅 Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
-        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: '🏆 En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
+        { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: 'Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
+        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
         { key: 'g_label', label: 'Nombre del grupo', showIf: (v) => v.kind !== 'competencia', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
         { key: 'days', label: 'Días', type: 'days', showIf: (v) => v.kind !== 'competencia' },
         { key: 'start_time', label: 'Desde', type: 'time', showIf: (v) => v.kind !== 'competencia' }, { key: 'end_time', label: 'Hasta', type: 'time', showIf: (v) => v.kind !== 'competencia' },
@@ -242,20 +242,20 @@ export default function Grupos() {
       <div className="card">
         <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><a className="btn btn-ghost btn-sm" href="/admin/profes">Porcentajes y clases de cada profe</a><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
         <div className="chip-row" style={{ marginTop: '.7rem' }}>
-          {cat.teachers.map((t) => <button key={t.id} className="chip" style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' 🔑' : ''}</button>)}
+          {cat.teachers.map((t) => <button key={t.id} className="chip" style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' ' : ''}</button>)}
           {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
         </div>
       </div>
 
       <div style={{ margin: '1.4rem 0 .2rem' }}>
-        <Tabs value={area} onChange={setArea} items={[['general', '🎨 Clases generales', countArea('general')], ['competencia', '🏆 Competencia', countArea('competencia')]]} />
+        <Tabs value={area} onChange={setArea} items={[['general', 'Clases generales', countArea('general')], ['competencia', 'Competencia', countArea('competencia')]]} />
       </div>
       <div>
-        <Tabs value={season} onChange={setSeason} items={[['verano', comp ? '☀️ Pretemporada (enero y febrero)' : '☀️ Verano (enero y febrero)', seasonals.length], ['regular', comp ? '📚 Competencia año regular (marzo a diciembre)' : '📚 Año regular (marzo a diciembre)', regulars.length]]} />
+        <Tabs value={season} onChange={setSeason} items={[['verano', comp ? 'Pretemporada (enero y febrero)' : 'Verano (enero y febrero)', seasonals.length], ['regular', comp ? 'Competencia año regular (marzo a diciembre)' : 'Año regular (marzo a diciembre)', regulars.length]]} />
       </div>
       <div className="sec-head" style={{ marginTop: '.4rem' }}>
         <div>
-          <h2>{comp ? '🏆' : '🎨'} {seasonName}</h2>
+          <h2>{comp ? '' : ''} {seasonName}</h2>
           <p className="muted small" style={{ margin: '.2rem 0 0' }}>{(season === 'verano' ? 'Con fechas propias (enero y febrero): las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción. ' : 'Durante marzo a diciembre, con las cuotas mensuales de siempre. ') + (comp ? 'En competencia la cuota se cobra por plan.' : 'Cada clase tiene su cuota por grupo.')}</p>
         </div>
         <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: comp ? 'competencia' : 'regular', active: true, ...(season === 'verano' ? { starts_on: nextSummer.from, ends_on: nextSummer.to } : {}) })}>+ {comp ? 'Nueva competencia' : 'Nueva clase'}</button>

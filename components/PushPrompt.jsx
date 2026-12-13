@@ -36,12 +36,12 @@ export default function PushPrompt({ endpoint, text }) {
   return (
     <div className="alert info row between" style={{ marginBottom: '1rem' }}>
       <div style={{ flex: '1 1 240px' }}>
-        <strong>{ios ? 'Recibí los avisos en tu iPhone' : '🔔 Activá las notificaciones'}</strong>
-        <div className="small">{err || (ios ? 'Tocá Compartir → "Agregar a inicio" y abrí la app desde ese ícono para poder activarlas.' : text)}</div>
+        <strong>{ios ? 'Recibí los avisos en tu iPhone' : 'Activá las notificaciones'}</strong>
+        <div className="small">{err || (ios ? 'Tocá Compartir, luego "Agregar a inicio" y abrí la app desde ese ícono para poder activarlas.' : text)}</div>
       </div>
       <div className="row">
         {!ios && <button className="btn btn-dark btn-sm" onClick={activate} disabled={busy}>{busy ? 'Activando…' : 'Activar'}</button>}
-        <button className="btn btn-ghost btn-sm" aria-label="Cerrar" onClick={() => { localStorage.setItem(key, String(Date.now())); setState('hidden'); }}>✕</button>
+        <button className="btn btn-ghost btn-sm" aria-label="Cerrar" onClick={() => { localStorage.setItem(key, String(Date.now())); setState('hidden'); }}>Cerrar</button>
       </div>
     </div>
   );

@@ -89,7 +89,7 @@ export default function AdminShell({ children }) {
   }
   const foot = (
     <div className="nav-foot">
-      <a href="/" target="_blank" rel="noreferrer">Ver el sitio ↗</a>
+      <a href="/" target="_blank" rel="noreferrer">Ver el sitio</a>
       <button onClick={logout}>Cerrar sesión</button>
     </div>
   );
@@ -97,7 +97,7 @@ export default function AdminShell({ children }) {
   return (
     <div className="admin">
       <header className="admin-top">
-        <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open}>☰</button>
+        <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open}>Menú</button>
         <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
         {(badge['/admin/cuotas'] > 0) && <a href="/admin/cuotas?status=review" className="pill-alert">{badge['/admin/cuotas']} por revisar</a>}
       </header>
