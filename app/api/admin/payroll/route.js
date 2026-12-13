@@ -24,7 +24,7 @@ export const GET = withAdmin(async (request) => {
   // Una fila por cuota; el grupo sale de la inscripción (la competencia se agrupa por plan).
   const todayStr = todayIn(settings.timezone);
   const { rows } = await query(
-    `SELECT f.id, f.status, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
+    `SELECT f.id, f.status, f.paid_method, f.surcharge, (f.amount - f.inscription_amount) AS amount, f.inscription_amount, f.student_id, f.teacher_id,
             COALESCE(t.name, 'Sin profe') AS teacher_name, t.commission_percent, t.inscription_percent, t.commission_tiers, t.is_owner,
             e.kind, e.plan_id, cpl.name AS plan_name, p.kind AS program_kind, p.id AS program_id, p.name AS program_name,
             g.id AS group_id, g.label AS group_label, g.component,
@@ -48,7 +48,9 @@ export const GET = withAdmin(async (request) => {
 
   const teachers = new Map();
   const areas = { general: { collected: 0, paid: 0, total: 0 }, competencia: { collected: 0, paid: 0, total: 0 } };
+  const byMethod = {};
   for (const r of rows) {
+    if (r.status === 'paid') { const m = r.paid_method || 'otro'; byMethod[m] = (byMethod[m] || 0) + Number(r.amount) + Number(r.inscription_amount); }
     const a = areas[r.program_kind === 'competencia' ? 'competencia' : 'general'];
     a.total += 1;
     if (r.status === 'paid') { a.paid += 1; a.collected += Number(r.amount) + Number(r.inscription_amount); }
@@ -111,7 +113,7 @@ export const GET = withAdmin(async (request) => {
   }).sort((a, b) => (a.teacher_id === null) - (b.teacher_id === null) || a.name.localeCompare(b.name));
 
   return ok({
-    period, areas, teachers: out,
+    period, areas, byMethod, teachers: out,
     totals: {
       collected: out.reduce((n, t) => n + t.collected + t.inscription, 0),
       owed: out.filter((t) => !t.is_owner).reduce((n, t) => n + (t.owed || 0), 0), // la dueña no se paga a sí misma

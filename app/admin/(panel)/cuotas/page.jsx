@@ -160,6 +160,15 @@ function Cuotas() {
         <div className="stat"><div className="n">{formatMoney(t.reviewAmount)}</div><div className="l">En revisión · {t.review}</div></div>
       </div>
 
+      {t.paid > 0 && (
+        <div className="card" style={{ marginBottom: '1rem', padding: '.7rem 1rem' }}>
+          <strong>Cómo se cobró</strong>{' '}
+          {[['efectivo', '💵 Efectivo'], ['transferencia', '🏦 Transferencia'], ['mercadopago', '💳 Mercado Pago'], ['otro', 'Otro']].filter(([k]) => data.byMethod?.[k]).map(([k, l]) => (
+            <span key={k} style={{ marginRight: '1.2rem', whiteSpace: 'nowrap' }}>{l}: <strong>{formatMoney(data.byMethod[k].amount)}</strong> <span className="muted small">({data.byMethod[k].count})</span></span>
+          ))}
+        </div>
+      )}
+
       <Tabs value={status} onChange={setStatus} items={CHIPS.map(([v, l]) => [v, l, { '': t.count, pending: t.pending + t.overdue, overdue: t.overdue, review: t.review, paid: t.paid, waived: t.waived }[v]])} />
 
       {data.byTeacher.length > 1 && !teacher && (
