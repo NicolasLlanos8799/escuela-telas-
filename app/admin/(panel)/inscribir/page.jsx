@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, Spinner } from '@/components/ui';
+import { Alert, Field, PageHead, Spinner } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '' };
@@ -56,7 +56,7 @@ export default function Inscribir() {
   if (done) {
     return (
       <div className="card">
-        <h1>Inscripción cargada</h1>
+        <h2 style={{ fontSize: '1.4rem' }}>Inscripción cargada</h2>
         <p>{done.student.name} quedó inscripta{done.client.created ? ` (cuenta nueva: ${done.client.name})` : ''}:</p>
         <ul>{done.enrollments.map((x) => <li key={x.id}>{x.label} {x.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
         {done.emailSent && <p className="muted">Le mandamos el resumen por email.</p>}
@@ -68,8 +68,7 @@ export default function Inscribir() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <div className="page-head"><h1>Inscribir a mano</h1></div>
-      <p className="muted">Para cuando alguien te escribe o viene en persona. La inscripción queda hecha igual que si la cargara la propia persona, y se genera la cuota del mes.</p>
+      <PageHead title="Inscribir a mano" sub="Para cuando alguien te escribe o viene en persona. Queda igual que si se inscribiera sola y se genera la cuota del mes." />
       <Alert kind="bad">{error}</Alert>
 
       <div className="card">

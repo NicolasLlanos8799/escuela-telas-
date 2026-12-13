@@ -6,7 +6,7 @@ import { withAdmin } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-const STATUS = { pending: 'Pendiente', overdue: 'Vencida', review: 'En revisión', paid: 'Pagada', waived: 'Condonada' };
+const STATUS = { pending: 'Pendiente', overdue: 'Vencida', review: 'En revisión', paid: 'Pagada', waived: 'Sin cargo' };
 const cell = (v) => {
   let s = v == null ? '' : String(v);
   if (/^[=+\-@]/.test(s)) s = `'${s}`; // evita fórmulas al abrir en Excel

@@ -176,11 +176,11 @@ export default function Profes() {
       {data.teachers.length === 0 && <div className="card"><Empty title="Todavía no hay profes">Agregá la primera con “+ Agregar profe”.</Empty></div>}
       {confirmEl}
       {data.teachers.map((t) => (
-        <div className="card" key={t.id} style={{ opacity: t.active ? 1 : .6 }}>
-          <div className="row between" style={{ alignItems: 'flex-start' }}>
+        <div className={`item${t.active ? '' : ' off'}`} key={t.id}>
+          <div className="item-head">
             <div>
-              <h3 style={{ margin: 0 }}>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.is_owner && <Badge kind="info">Dueña</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
-              <div className="muted small">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
+              <h3>{t.name} {!t.active && <Badge>Inactiva</Badge>} {t.is_owner && <Badge kind="info">Dueña</Badge>} {t.has_access && <Badge kind="info">Con acceso</Badge>}</h3>
+              <div className="meta">{t.email || 'Sin email'} · {t.students} alumna{t.students === 1 ? '' : 's'} hoy</div>
               <div className="small" style={{ margin: '.5rem 0' }}>
                 <div><strong>Próxima clase:</strong> {t.next_class ? when(t.next_class) : <span className="muted">sin clases programadas</span>}</div>
                 <div><strong>Última clase:</strong> {t.last_class ? when(t.last_class) : <span className="muted">todavía no dio</span>}</div>
@@ -202,10 +202,10 @@ export default function Profes() {
               </div>
               <Terms t={t} />
             </div>
-            <div className="row">
+            <div className="item-actions">
               <button className="btn btn-ghost btn-sm" onClick={() => setModal(t)}>Editar</button>
               <button className="btn btn-ghost btn-sm" onClick={() => toggle(t)}>{t.active ? 'Desactivar' : 'Activar'}</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => remove(t)}>Quitar</button>
+              <button className="btn btn-quiet danger btn-sm" onClick={() => remove(t)}>Quitar</button>
             </div>
           </div>
         </div>

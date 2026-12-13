@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Field, Modal, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
@@ -129,6 +129,30 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
   );
 }
 
+function GroupsTable({ p, cat, open, toggleActive }) {
+  const pager = usePager(p.groups, 10);
+  return (
+    <div className="item-body">
+      <div className="table-wrap cards">
+        <table className="t cards"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Alumnas (inscriptas / máx.)</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
+          <tbody>
+            {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía. Sumá el primero con “+ Grupo”.</td></tr>}
+            {pager.rows.map((g) => (
+              <tr key={g.id} style={{ opacity: g.active ? 1 : .55 }}>
+                <td data-l="Grupo"><strong>{g.label || '—'}</strong>{!g.active && <> <Badge>Inactivo</Badge></>}{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
+                <td data-l="Horario">{g.schedule}</td>
+                <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}{g.full && <> <Badge kind="bad">Completo</Badge></>}</td>
+                {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
+                <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-quiet btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button><button className="btn btn-quiet btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></div></td>
+              </tr>
+            ))}
+          </tbody></table>
+      </div>
+      <Pager pager={pager} />
+    </div>
+  );
+}
+
 export default function Grupos() {
   const [cat, setCat] = useState(null);
   const [modal, setModal] = useState(null);
@@ -213,80 +237,65 @@ export default function Grupos() {
 
   return (
     <>
-      <div className="page-head"><h1>Clases y grupos</h1><span className="muted">Año {cat.year}</span></div>
+      <PageHead title="Clases y grupos" sub={`Año ${cat.year} · qué se dicta, en qué horarios y a qué precio`} />
 
       <div className="card">
-        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><a className="btn btn-ghost btn-sm" href="/admin/profes">Clases y porcentajes de cada profe</a><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
-        <div className="row" style={{ marginTop: '.7rem' }}>
-          {cat.teachers.map((t) => <button key={t.id} className={`chip${t.active ? '' : ''}`} style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? '' : ''}</button>)}
+        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><a className="btn btn-ghost btn-sm" href="/admin/profes">Porcentajes y clases de cada profe</a><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
+        <div className="chip-row" style={{ marginTop: '.7rem' }}>
+          {cat.teachers.map((t) => <button key={t.id} className="chip" style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' ' : ''}</button>)}
           {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
         </div>
       </div>
 
-      <div style={{ margin: '1.4rem 0 .6rem' }}>
+      <div style={{ margin: '1.4rem 0 .2rem' }}>
         <Tabs value={area} onChange={setArea} items={[['general', 'Clases generales', countArea('general')], ['competencia', 'Competencia', countArea('competencia')]]} />
       </div>
-      <div style={{ margin: '0 0 .6rem' }}>
+      <div>
         <Tabs value={season} onChange={setSeason} items={[['verano', comp ? 'Pretemporada (enero y febrero)' : 'Verano (enero y febrero)', seasonals.length], ['regular', comp ? 'Competencia año regular (marzo a diciembre)' : 'Año regular (marzo a diciembre)', regulars.length]]} />
       </div>
-      <div className="row between" style={{ margin: '.8rem 0 .6rem' }}>
+      <div className="sec-head" style={{ marginTop: '.4rem' }}>
         <div>
-          <h2 style={{ margin: 0 }}>{comp ? '' : ''} {seasonName}</h2>
+          <h2>{comp ? '' : ''} {seasonName}</h2>
           <p className="muted small" style={{ margin: '.2rem 0 0' }}>{(season === 'verano' ? 'Con fechas propias (enero y febrero): las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción. ' : 'Durante marzo a diciembre, con las cuotas mensuales de siempre. ') + (comp ? 'En competencia la cuota se cobra por plan.' : 'Cada clase tiene su cuota por grupo.')}</p>
         </div>
         <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: comp ? 'competencia' : 'regular', active: true, ...(season === 'verano' ? { starts_on: nextSummer.from, ends_on: nextSummer.to } : {}) })}>+ {comp ? 'Nueva competencia' : 'Nueva clase'}</button>
       </div>
-      {shown.length === 0 && <div className="card"><p className="muted">{`Todavía no hay nada cargado en “${seasonName}”. Creá lo primero con el botón de arriba${season === 'verano' ? ': ya viene con las fechas de enero y febrero' : ''}.`}</p></div>}
+      {shown.length === 0 && <div className="card"><Empty title={`Todavía no hay nada en “${seasonName}”`}>{`Creá lo primero con el botón de arriba${season === 'verano' ? ': ya viene con las fechas de enero y febrero' : ''}.`}</Empty></div>}
 
       {shown.map((p) => (
-        <div className="card" key={p.id} style={{ opacity: p.active ? 1 : .6 }}>
-          <div className="row between">
-            <div><h3 style={{ margin: 0 }}>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
+        <div className={`item${p.active ? '' : ' off'}`} key={p.id}>
+          <div className="item-head">
+            <div><h3>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
               <div className="muted small">{[p.level_label, p.teacher_name ? `Prof. ${p.teacher_name}` : 'Sin profe asignada'].filter(Boolean).join(' · ')}</div>
-              <div className="small" style={{ marginTop: '.2rem' }}>
-                {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <><strong>Cuota mensual:</strong> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`} · </>; })()}
-                <strong>Inscripción:</strong> {Number(p.enrollment_fee) > 0 ? `${formatMoney(p.enrollment_fee)} (pago único)` : 'sin cargo propio'} · <strong>Grupos:</strong> {p.groups.filter((g) => g.active).length}
+              <div className="facts">
+                {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <><span><b>Cuota mensual:</b> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`}</span></>; })()}
+                <span><b>Inscripción:</b> {Number(p.enrollment_fee) > 0 ? `${formatMoney(p.enrollment_fee)} (pago único)` : 'sin cargo propio'}</span> <span><b>Grupos:</b> {p.groups.filter((g) => g.active).length}</span>
               </div>
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
-            <div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-ghost btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button>
-              {p.kind === 'competencia' && <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Plan</button>}</div>
+            <div className="item-actions"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-primary btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button></div>
           </div>
 
-          <div className="table-wrap" style={{ marginTop: '.8rem' }}>
-            <table className="t cards"><thead><tr><th>Grupo</th><th>Horario</th><th className="num">Alumnas (inscriptas / máx.)</th>{p.kind === 'regular' && <th className="num">Cuota</th>}<th></th></tr></thead>
-              <tbody>
-                {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía.</td></tr>}
-                {p.groups.map((g) => (
-                  <tr key={g.id} style={{ opacity: g.active ? 1 : .55 }}>
-                    <td data-l="Grupo"><strong>{g.label || '—'}</strong>{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
-                    <td data-l="Horario">{g.schedule}</td>
-                    <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}</td>
-                    {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
-                    <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></div></td>
-                  </tr>
-                ))}
-              </tbody></table>
-          </div>
+          <GroupsTable p={p} cat={cat} open={open} toggleActive={toggleActive} />
 
           {p.kind === 'competencia' && (
-            <>
-              <div className="row between" style={{ marginTop: '1rem' }}>
+            <div className="item-foot">
+              <div className="row between">
                 <h3 style={{ margin: 0 }}>Planes</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => open('plan', null, { program_id: p.id, items: [], monthly_fee: 0, active: true }, p)}>+ Nuevo plan</button>
               </div>
               {p.plans.length === 0 && <p className="muted small">Todavía no hay planes. Creá el primero con “+ Nuevo plan”.</p>}
               {p.plans.map((pl) => (
-                <div className="row between" key={pl.id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)', opacity: pl.active ? 1 : .6 }}>
+                <div className="row between" key={pl.id} style={{ padding: '.6rem 0', borderTop: '1px solid var(--line)', opacity: pl.active ? 1 : .6, alignItems: 'flex-start' }}>
                   <div><strong>{pl.name}</strong> {!pl.active && <Badge>Inactivo</Badge>} — {pl.monthly_fee > 0 ? formatMoney(pl.monthly_fee) : <span className="badge warn">Sin precio</span>}
                     <div className="muted small">{pl.items.map((i) => `${cat.components[i.component]} ×${i.count}`).join(' · ')}</div></div>
                   <div className="row">
                     <button className="btn btn-ghost btn-sm" onClick={() => open('plan', pl, {}, p)}>Editar</button>
                     <button className="btn btn-ghost btn-sm" onClick={() => toggleActive('plan', pl)}>{pl.active ? 'Desactivar' : 'Activar'}</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => removeItem('plan', pl, 'plan')}>Eliminar</button>
+                    <button className="btn btn-quiet danger btn-sm" onClick={() => removeItem('plan', pl, 'plan')}>Eliminar</button>
                   </div>
                 </div>
               ))}
-            </>
+            </div>
           )}
         </div>
       ))}

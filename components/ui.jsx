@@ -59,7 +59,7 @@ export function useToast() {
 export function StatusBadge({ status }) {
   const map = {
     paid: ['ok', 'Pagada'], pending: ['warn', 'Pendiente'], overdue: ['bad', 'Vencida'], review: ['info', 'En revisión'],
-    waived: ['', 'Condonada'], active: ['ok', 'Inscripta'], baja: ['', 'De baja'], rejected: ['bad', 'Rechazada'],
+    waived: ['', 'Sin cargo'], active: ['ok', 'Inscripta'], baja: ['', 'De baja'], rejected: ['bad', 'Rechazada'],
     pendiente: ['warn', 'A revisar'], aprobado: ['ok', 'Aprobada'], observado: ['bad', 'Observada'],
   };
   const [kind, label] = map[status] || ['', status];
@@ -140,4 +140,66 @@ export function PageHead({ title, sub, children }) {
 /** Estado vacío con mensaje y acción opcional. */
 export function Empty({ title, children }) {
   return <div className="empty"><strong>{title}</strong>{children && <p className="muted small" style={{ margin: '.3rem 0 0' }}>{children}</p>}</div>;
+}
+
+/** Indicador (tarjeta de número). Con `href` o `onClick` se vuelve clickeable (filtro rápido). */
+export function Stat({ l, n, sub, kind = '', href, onClick, on = false }) {
+  const body = <><div className="l">{l}</div><div className="n">{n}</div>{sub && <div className="small muted">{sub}</div>}</>;
+  const cls = `stat ${kind}${on ? ' on' : ''}`;
+  if (href) return <a className={cls} href={href}>{body}</a>;
+  if (onClick) return <button type="button" className={cls} onClick={onClick} aria-pressed={on}>{body}</button>;
+  return <div className={cls}>{body}</div>;
+}
+
+/** Título de sección dentro de una página: título + descripción + enlace/acción a la derecha. */
+export function SectionHead({ title, sub, children }) {
+  return (
+    <div className="sec-head">
+      <h2>{title}</h2>
+      {children && <div className="row">{children}</div>}
+      {sub && <p className="sub">{sub}</p>}
+    </div>
+  );
+}
+
+/**
+ * Paginación de tablas: 10 filas por página.
+ *   const pg = usePager(rows, 10, filtrosComoTexto);
+ *   pg.rows.map(...)  +  <Pager pager={pg} />
+ * Vuelve a la página 1 cuando cambia `resetKey` (filtros) o la cantidad de filas.
+ */
+export function usePager(items, size = 10, resetKey = '') {
+  const [page, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  useEffect(() => { setPage(1); }, [resetKey, items.length]);
+  const cur = Math.min(page, pages);
+  return { rows: items.slice((cur - 1) * size, cur * size), page: cur, pages, total: items.length, size, setPage };
+}
+
+export function Pager({ pager }) {
+  const { page, pages, total, size, setPage } = pager;
+  if (total <= size) return null;
+  const from = (page - 1) * size + 1;
+  const to = Math.min(total, page * size);
+  // 1 … 4 5 6 … 12
+  const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const go = (n) => { setPage(n); };
+  return (
+    <nav className="pager" aria-label="Paginación">
+      <span className="pager-info">Mostrando {from}–{to} de {total}</span>
+      <div className="pager-btns">
+        <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => go(page - 1)}>Anterior</button>
+        <span className="pager-nums">
+          {nums.map((n, i) => (
+            <span key={n} style={{ display: 'contents' }}>
+              {i > 0 && n - nums[i - 1] > 1 && <span className="gap" aria-hidden="true">…</span>}
+              <button type="button" className={`pg${n === page ? ' on' : ''}`} aria-current={n === page ? 'page' : undefined} onClick={() => go(n)}>{n}</button>
+            </span>
+          ))}
+        </span>
+        <span className="pager-of">{page} / {pages}</span>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => go(page + 1)}>Siguiente</button>
+      </div>
+    </nav>
+  );
 }

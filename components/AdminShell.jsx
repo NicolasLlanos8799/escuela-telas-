@@ -12,26 +12,30 @@ const ICONS = {
   clock: I(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   grid: I(<><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></>),
   wallet: I(<><path d="M3 7a2 2 0 012-2h13v4" /><rect x="3" y="7" width="18" height="13" rx="2" /><circle cx="16.5" cy="13.5" r="1.2" /></>),
+  check: I(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 12.5l3 3 5-6" /></>),
+  teacher: I(<><circle cx="12" cy="7.5" r="3.5" /><path d="M5 20c.5-4 3.2-6 7-6s6.5 2 7 6" /><path d="M9 20h6" /></>),
   star: I(<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />),
   cog: I(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>),
 };
 
 const GROUPS = [
-  ['Gestión', [
+  ['', [
     ['/admin', 'Resumen', 'home', true],
+  ]],
+  ['Cobros', [
     ['/admin/cuotas', 'Cuotas', 'cash'],
-    ['/admin/alumnas', 'Alumnos/as', 'users'],
-    ['/admin/asistencia', 'Asistencia', 'clock'],
     ['/admin/liquidacion', 'Liquidación a profes', 'wallet'],
   ]],
-  ['Inscripciones', [
-    ['/admin/inscribir', 'Inscribir', 'plus'],
+  ['Alumnado', [
+    ['/admin/alumnas', 'Alumnos/as', 'users'],
+    ['/admin/inscribir', 'Inscribir a mano', 'plus'],
+    ['/admin/asistencia', 'Asistencia', 'check'],
     ['/admin/pruebas', 'Clases de prueba', 'star'],
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [
     ['/admin/grupos', 'Clases y grupos', 'grid'],
-    ['/admin/profes', 'Profes', 'users'],
+    ['/admin/profes', 'Profes', 'teacher'],
     ['/admin/configuracion', 'Configuración', 'cog'],
   ]],
 ];
@@ -39,7 +43,7 @@ const GROUPS = [
 function Links({ pathname, badge, onGo }) {
   return GROUPS.map(([title, items]) => (
     <div key={title} style={{ display: 'contents' }}>
-      <div className="nav-group">{title}</div>
+      {title && <div className="nav-group">{title}</div>}
       {items.map(([href, label, icon, exact]) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
@@ -64,6 +68,14 @@ export default function AdminShell({ children }) {
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open]);
+
   const badge = {
     '/admin/cuotas': counts.transfers_to_review,
     '/admin/alumnas': (counts.pending_enrollments || 0) + (counts.docs_to_review || 0),
@@ -85,9 +97,9 @@ export default function AdminShell({ children }) {
   return (
     <div className="admin">
       <header className="admin-top">
-        <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú">Menú</button>
+        <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open}>Menú</button>
         <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
-        {(badge['/admin/cuotas'] > 0) && <a href="/admin/cuotas?status=review" className="count" style={{ background: 'var(--rose)', color: '#fff', borderRadius: 999, padding: '.1rem .55rem', fontWeight: 800, fontSize: '.78rem', textDecoration: 'none' }}>{badge['/admin/cuotas']} por revisar</a>}
+        {(badge['/admin/cuotas'] > 0) && <a href="/admin/cuotas?status=review" className="pill-alert">{badge['/admin/cuotas']} por revisar</a>}
       </header>
       {open && (
         <div className="admin-drawer">
@@ -104,7 +116,7 @@ export default function AdminShell({ children }) {
         <Links pathname={pathname} badge={badge} />
         {foot}
       </nav>
-      <main className="admin-main">{children}</main>
+      <main className="admin-main"><div className="admin-content">{children}</div></main>
     </div>
   );
 }

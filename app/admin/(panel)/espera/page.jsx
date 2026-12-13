@@ -1,7 +1,31 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Empty, PageHead, Spinner, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, PageHead, Pager, Spinner, usePager, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
+
+function GroupList({ g, entries, act }) {
+  const pager = usePager(entries, 10);
+  return (
+    <div className="item">
+      <div className="item-head"><div><h3>{g.label || 'Grupo'}</h3><div className="meta">{g.schedule} · {entries.length} en espera</div></div></div>
+      <div className="item-body">
+        <div className="table-wrap cards">
+          <table className="t cards"><thead><tr><th>#</th><th>Alumna</th><th>Cuenta</th><th>Estado</th><th></th></tr></thead>
+            <tbody>{pager.rows.map((e) => (
+              <tr key={e.id}>
+                <td data-l="Lugar">{e.position ?? '—'}</td>
+                <td data-l="Alumna"><strong>{e.last_name}, {e.first_name}</strong></td>
+                <td data-l="Cuenta">{e.client_name}<div className="muted small">{[e.client_phone, e.client_email].filter(Boolean).join(' · ')}</div></td>
+                <td data-l="Estado">{e.status === 'offered' ? <Badge kind="ok">Lugar reservado hasta {new Date(e.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</Badge> : <Badge kind="warn">Esperando</Badge>}</td>
+                <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ok btn-sm" onClick={() => act(e, 'enroll')}>Inscribir ya</button><button className="btn btn-quiet danger btn-sm" onClick={() => act(e, 'cancel')}>Sacar</button></div></td>
+              </tr>
+            ))}</tbody></table>
+        </div>
+        <Pager pager={pager} />
+      </div>
+    </div>
+  );
+}
 
 export default function Espera() {
   const [data, setData] = useState(null);
@@ -25,23 +49,7 @@ export default function Espera() {
       <p className="muted">Cuando se libera un lugar, se le ofrece a la primera de la fila y queda reservado {data.holdHours} horas. {data.enabled ? '' : 'La lista está desactivada en Configuración.'}</p>
       {groups.length === 0 && <div className="card"><Empty title="No hay nadie en lista de espera">Cuando un grupo se llene, se pueden anotar desde su cuenta.</Empty></div>}
       {confirmEl}
-      {groups.map((g) => (
-        <div className="card" key={g.id}>
-          <h3 style={{ margin: 0 }}>{g.label} <span className="muted small">{g.schedule}</span></h3>
-          <div className="table-wrap" style={{ marginTop: '.7rem' }}>
-            <table className="t"><thead><tr><th>#</th><th>Alumna</th><th>Cuenta</th><th>Estado</th><th></th></tr></thead>
-              <tbody>{data.entries.filter((e) => e.group_id === g.id).map((e) => (
-                <tr key={e.id}>
-                  <td>{e.position ?? '—'}</td>
-                  <td><strong>{e.last_name}, {e.first_name}</strong></td>
-                  <td>{e.client_name}<div className="muted small">{[e.client_phone, e.client_email].filter(Boolean).join(' · ')}</div></td>
-                  <td>{e.status === 'offered' ? <Badge kind="ok">Lugar reservado hasta {new Date(e.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</Badge> : <Badge kind="warn">Esperando</Badge>}</td>
-                  <td className="num"><button className="btn btn-ghost btn-sm" onClick={() => act(e, 'enroll')}>Inscribir ya</button> <button className="btn btn-ghost btn-sm" onClick={() => act(e, 'cancel')}>Sacar</button></td>
-                </tr>
-              ))}</tbody></table>
-          </div>
-        </div>
-      ))}
+      {groups.map((g) => <GroupList key={g.id} g={g} entries={data.entries.filter((e) => e.group_id === g.id)} act={act} />)}
       {toastEl}
     </>
   );

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Empty, Field, Modal, PageHead, Spinner, Tabs, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR } from '@/lib/dates';
@@ -52,6 +52,7 @@ export default function Pruebas() {
   const [data, setData] = useState(null);
   const [modal, setModal] = useState(null);
   const [toastEl, toast] = useToast();
+  const pager = usePager(data?.trials || [], 10, status);
   const load = useCallback(() => api(`/api/admin/trials?status=${status}`).then(setData), [status]);
   useEffect(() => { setData(null); load(); }, [load]);
 
@@ -69,11 +70,11 @@ export default function Pruebas() {
           <Tabs value={status} onChange={setStatus} items={TABS.map(([v, l]) => [v, l, v ? data.counts[v] : data.counts.all])} />
           {data.trials.length === 0 && <div className="card"><Empty title="No hay reservas en esta lista">Las reservas llegan desde la web, de personas con o sin cuenta.</Empty></div>}
           {data.trials.length > 0 && (
-            <div className="table-wrap">
+            <div className="table-wrap cards">
               <table className="t cards">
                 <thead><tr><th>Día</th><th>Persona</th><th>Clase</th><th>Estado</th><th className="num">Importe</th><th></th></tr></thead>
                 <tbody>
-                  {data.trials.map((t) => {
+                  {pager.rows.map((t) => {
                     const [kind, label] = BADGE[t.status] || ['', t.status];
                     const wa = waLink(t.phone);
                     return (
@@ -90,12 +91,12 @@ export default function Pruebas() {
                         <td className="num" data-l="Importe">{formatMoney(t.amount)}</td>
                         <td className="num act">
                           <div className="row" style={{ justifyContent: 'flex-end' }}>
-                            {t.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/trials/${t.id}/proof`} target="_blank" rel="noreferrer">Ver comprobante</a>}
+                            {t.has_proof && <a className="btn btn-quiet btn-sm" href={`/api/admin/trials/${t.id}/proof`} target="_blank" rel="noreferrer">Ver comprobante</a>}
                             {['pending', 'review'].includes(t.status) && <button className="btn btn-primary btn-sm" onClick={() => setModal({ t, action: 'paid' })}>Confirmar pago</button>}
-                            {t.status === 'review' && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ t, action: 'reject' })}>Rechazar</button>}
-                            {t.status === 'paid' && <button className="btn btn-ghost btn-sm" onClick={() => attended(t)}>Vino</button>}
-                            {!['attended', 'cancelled'].includes(t.status) && <button className="btn btn-ghost btn-sm" onClick={() => setModal({ t, action: 'cancel' })}>Cancelar</button>}
-                            {wa && <a className="btn btn-ghost btn-sm" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
+                            {t.status === 'review' && <button className="btn btn-quiet danger btn-sm" onClick={() => setModal({ t, action: 'reject' })}>Rechazar</button>}
+                            {t.status === 'paid' && <button className="btn btn-ok btn-sm" onClick={() => attended(t)}>Vino</button>}
+                            {!['attended', 'cancelled'].includes(t.status) && <button className="btn btn-quiet danger btn-sm" onClick={() => setModal({ t, action: 'cancel' })}>Cancelar</button>}
+                            {wa && <a className="btn btn-quiet btn-sm" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
                           </div>
                         </td>
                       </tr>
@@ -105,6 +106,7 @@ export default function Pruebas() {
               </table>
             </div>
           )}
+          <Pager pager={pager} />
           <p className="muted small">Las reservas sin pagar se cancelan solas cuando pasa el día de la clase. Si la persona se inscribe después, lo que pagó se descuenta de la inscripción (se busca por su cuenta o por el mismo email).</p>
         </>
       )}
