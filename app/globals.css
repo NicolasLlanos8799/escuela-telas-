@@ -335,3 +335,32 @@ table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
 .payment-terms p { margin: .2rem 0; }
 .about p { margin: 0 0 .9rem; line-height: 1.65; }
 .about p:last-child { margin-bottom: 0; }
+
+/* ---- listas compactas expandibles (Clases y grupos, Profes) ---- */
+.lst { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.lst-item + .lst-item { border-top: 1px solid var(--line); }
+.lst-item.off { opacity: .6; }
+.lst-row { display: grid; grid-template-columns: 1.8fr 1.1fr 1.1fr 1fr auto; gap: .8rem; align-items: center; padding: .8rem 1rem; cursor: pointer; }
+.lst-row:hover { background: #fcfafe; }
+.lst-exp { padding: .4rem 1rem 1rem; background: #fcfafe; border-top: 1px dashed var(--line); }
+@media (max-width: 719px) { .lst-row { grid-template-columns: 1fr auto auto; } }
+.menu { position: relative; }
+.menu summary { list-style: none; cursor: pointer; font-size: 1.3rem; line-height: 1; padding: .3rem .6rem; border-radius: 8px; color: var(--muted); }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover { background: var(--line); }
+.menu-pop { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 240px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: .3rem; display: flex; flex-direction: column; }
+.menu-pop button { text-align: left; background: none; border: 0; padding: .55rem .75rem; border-radius: 8px; cursor: pointer; font-size: .9rem; color: var(--ink); }
+.menu-pop button:hover { background: var(--cream); }
+.menu-pop button.danger { color: var(--bad); }
+.drawer-back { position: fixed; inset: 0; background: rgba(38,23,42,.45); z-index: 70; display: flex; justify-content: flex-end; }
+.drawer-panel { width: min(460px, 100%); background: #fff; padding: 1.2rem; overflow: auto; box-shadow: -8px 0 24px rgba(46,26,71,.15); animation: slide .2s; }
+
+/* ---- reparto de cobros por medio de pago ---- */
+.split-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--line); margin: .8rem 0; }
+.split-bar i { display: block; height: 100%; }
+.split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; }
+.split-item { display: flex; gap: .6rem; align-items: flex-start; }
+.split-item .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: .4rem; flex: none; }
+.lst-head { cursor: default; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--cream); border-radius: var(--radius) var(--radius) 0 0; }
+.lst-head:hover { background: var(--cream); }
+.menu-pop a { display: block; border-radius: 8px; } .menu-pop a:hover { background: var(--cream); }

@@ -1,6 +1,7 @@
 'use client';
 // Piezas de interfaz compartidas por la cuenta de las familias y el panel.
 import { useEffect, useState, useCallback } from 'react';
+import { formatMoney } from '@/lib/money';
 
 export function Field({ label, hint, error, children, className = '' }) {
   return (
@@ -140,4 +141,34 @@ export function PageHead({ title, sub, children }) {
 /** Estado vacío con mensaje y acción opcional. */
 export function Empty({ title, children }) {
   return <div className="empty"><strong>{title}</strong>{children && <p className="muted small" style={{ margin: '.3rem 0 0' }}>{children}</p>}</div>;
+}
+
+const METHODS = [['efectivo', 'Efectivo', 'var(--ok)'], ['transferencia', 'Transferencia', 'var(--info)'], ['mercadopago', 'Mercado Pago', 'var(--rose)'], ['otro', 'Otro', 'var(--muted)']];
+
+/** Reparto de lo cobrado por medio de pago. byMethod: { efectivo: { amount, count? } | número, ... } */
+export function PaidSplit({ byMethod, title = 'Cómo se cobró' }) {
+  const rows = METHODS.map(([k, l, c]) => {
+    const v = byMethod?.[k];
+    const o = typeof v === 'number' ? { amount: v } : v;
+    return o && o.amount ? [k, l, c, o.amount, o.count] : null;
+  }).filter(Boolean);
+  const total = rows.reduce((a, r) => a + r[3], 0);
+  if (!total) return null;
+  return (
+    <section className="card paid-split" aria-label={title} style={{ marginBottom: '1rem' }}>
+      <div className="row between"><h3 style={{ margin: 0 }}>{title}</h3><span className="muted small">{formatMoney(total)} cobrados</span></div>
+      <div className="split-bar" role="img" aria-label="Reparto por medio de pago">
+        {rows.map(([k, , c, amt]) => <i key={k} style={{ width: `${(amt / total) * 100}%`, background: c }} />)}
+      </div>
+      <div className="split-grid">
+        {rows.map(([k, l, c, amt, n]) => (
+          <div key={k} className="split-item">
+            <span className="dot" style={{ background: c }} />
+            <div><div className="small muted">{l}</div><strong>{formatMoney(amt)}</strong>
+              <div className="small muted">{n !== undefined ? `${n} ${n === 1 ? 'cuota' : 'cuotas'} · ` : ''}{Math.round((amt / total) * 100)} %</div></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }

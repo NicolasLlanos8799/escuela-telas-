@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Empty, MonthPicker, PageHead, Spinner } from '@/components/ui';
+import { Alert, Empty, MonthPicker, PageHead, PaidSplit, Spinner } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR } from '@/lib/dates';
@@ -54,8 +54,8 @@ export default function Liquidacion() {
             <div className="stat"><div className="l">A pagar a profes</div><div className="n">{formatMoney(data.totals.owed)}</div></div>
             {data.totals.ownerOwed > 0 && <div className="stat"><div className="l">De sus grupos (dueña)</div><div className="n">{formatMoney(data.totals.ownerOwed)}</div></div>}
           </div>
+          {!area && Object.keys(data.byMethod || {}).length > 0 && <PaidSplit byMethod={data.byMethod} title="Cobrado por medio de pago" />}
           {!area && <div className="stats" style={{ marginBottom: '.8rem' }}>
-            {Object.keys(data.byMethod || {}).length > 0 && <div className="stat"><div className="l">Cobrado por medio de pago</div><div className="n small">{Object.entries(data.byMethod).map(([k, v]) => <div key={k}>{k === 'efectivo' ? '💵 Efectivo' : k === 'transferencia' ? '🏦 Transferencia' : k === 'mercadopago' ? '💳 Mercado Pago' : 'Otro'}: {formatMoney(v)}</div>)}</div></div>}
             <div className="stat"><div className="l">🎨 Clases generales · cobrado</div><div className="n">{formatMoney(data.areas.general.collected)} <span className="muted small">{data.areas.general.paid}/{data.areas.general.total} cuotas</span></div></div>
             <div className="stat"><div className="l">🏆 Competencia · cobrado</div><div className="n">{formatMoney(data.areas.competencia.collected)} <span className="muted small">{data.areas.competencia.paid}/{data.areas.competencia.total} cuotas</span></div></div>
           </div>}
