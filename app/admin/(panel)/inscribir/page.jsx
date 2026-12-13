@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, Spinner } from '@/components/ui';
+import { PageHead, Alert, Field, Spinner } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '' };
@@ -68,7 +68,7 @@ export default function Inscribir() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <div className="page-head"><h1>Inscribir a mano</h1></div>
+      <PageHead title="Inscribir a mano" />
       <p className="muted">Para cuando alguien te escribe o viene en persona. La inscripción queda hecha igual que si la cargara la propia persona, y se genera la cuota del mes.</p>
       <Alert kind="bad">{error}</Alert>
 

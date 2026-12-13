@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, Spinner, useConfirm, useToast } from '@/components/ui';
+import { PageHead, Alert, Field, Spinner, useConfirm, useToast } from '@/components/ui';
 import PushPrompt from '@/components/PushPrompt';
 import { api } from '@/lib/clientApi';
 
@@ -76,12 +76,13 @@ export default function Configuracion() {
 
   return (
     <>
-      <div className="page-head"><h1>Configuración</h1></div>
+      <PageHead title="Configuración" />
+      <nav className="chips" aria-label="Secciones">{[['cuotas', 'Cuotas y recargo'], ['pagos', 'Cómo pagan'], ['inscripciones', 'Inscripciones'], ['escuela', 'La escuela']].map(([id, l]) => <a key={id} className="chip" href={`#${id}`}>{l}</a>)}</nav>
       <PushPrompt endpoint="/api/admin/push/subscribe" text="Recibí un aviso en este dispositivo con cada inscripción, baja y pago." />
       <form onSubmit={save}>
         <Alert kind="bad">{error}</Alert>
 
-        <div className="card">
+        <div className="card" id="cuotas">
           <h2>Cuotas y recargo</h2>
           <div className="grid2">
             <Field label="Se paga del día 1 al día…" hint="Ese día es el último sin recargo (y el del aviso “hoy vence”)."><input type="number" min="1" max="28" value={s.fee_due_day} onChange={set('fee_due_day')} /></Field>
@@ -101,12 +102,12 @@ export default function Configuracion() {
           <label className="check"><input type="checkbox" checked={s.notify_fee_open} onChange={set('notify_fee_open')} /><span>Avisar a quienes tienen cuenta el día 1 que ya pueden pagar</span></label>
         </div>
 
-        <div className="card">
+        <div className="card" id="pagos">
           <h2>Cómo pagan</h2>
           <Field label="Datos para transferir" hint="Se muestran en “Mis cuotas” cuando eligen pagar por transferencia."><textarea value={s.payment_instructions || ''} onChange={set('payment_instructions')} placeholder={'Alias: escuela.telas\nCBU: 0000…\nTitular: …'} /></Field>
         </div>
 
-        <div className="card">
+        <div className="card" id="inscripciones">
           <h2>Inscripciones</h2>
           <div className="grid2">
             <Field label="Año vigente"><input type="number" value={s.enrollment_year} onChange={set('enrollment_year')} /></Field>
@@ -118,7 +119,7 @@ export default function Configuracion() {
           <Field label="Horas que se reserva un lugar liberado" hint="Cuando se libera un lugar se le ofrece a la primera de la fila; si no se inscribe en este plazo, pasa a la siguiente."><input type="number" min="1" max="720" value={s.waitlist_hold_hours} onChange={set('waitlist_hold_hours')} /></Field>
         </div>
 
-        <div className="card">
+        <div className="card" id="escuela">
           <h2>La escuela</h2>
           <div className="grid2">
             <Field label="Nombre"><input type="text" value={s.business_name} onChange={set('business_name')} /></Field>

@@ -27,13 +27,26 @@ export function Spinner() {
   return <div className="loading"><span className="spinner" aria-label="Cargando" /></div>;
 }
 
-export function Modal({ title, onClose, children, wide = false }) {
+export function Modal({ title, onClose, children, wide = false, side = false }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [onClose]);
+  if (side) {
+    return (
+      <div className="drawer-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div className="drawer-panel" role="dialog" aria-modal="true" aria-label={title}>
+          <div className="row between" style={{ marginBottom: '.6rem' }}>
+            <h2 style={{ margin: 0 }}>{title}</h2>
+            <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Cerrar">✕</button>
+          </div>
+          {children}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>

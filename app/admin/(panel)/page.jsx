@@ -40,7 +40,7 @@ export default function Resumen() {
           <Stat l="Alumnas activas" n={counts.active_students} sub={plural(counts.active_enrollments, 'inscripción', 'inscripciones')} />
           <Stat l="Cobrado este mes" n={formatMoney(total.paidAmount)} sub={`${total.paid} de ${total.count} cuotas (${pctPaid}%)`} kind="ok" />
           <Stat l="Falta cobrar" n={formatMoney(toCollect)} sub={toCollect === 0 ? 'Todo al día' : `${total.pending + total.overdue} pendientes${total.review ? ` · ${total.review} en revisión` : ''}`} kind={total.overdue ? 'bad' : 'warn'} />
-          <Stat l="Vencidas" n={total.overdue} sub={total.overdue ? formatMoney(total.overdueAmount) + ' con recargo' : 'Sin deudas'} kind={total.overdue ? 'bad' : ''} />
+          <Stat l="Vencidas" n={total.overdue} sub={total.overdue ? 'Ya incluidas en “Falta cobrar” · ' + formatMoney(total.overdueAmount) + ' con recargo' : 'Sin deudas'} kind={total.overdue ? 'bad' : ''} />
         </div>
       </section>
 
@@ -55,13 +55,13 @@ export default function Resumen() {
         <div className="row between"><h2 style={{ margin: 0 }}>Cuotas por profe</h2><a className="small" href={`/admin/cuotas?period=${d.period}`}>Ver todas las cuotas</a></div>
         <div className="table-wrap cards" style={{ marginTop: '.7rem' }}>
           <table className="t cards">
-            <thead><tr><th>Profe</th><th className="num">Cuotas</th><th className="num">Pagadas</th><th className="num">En revisión</th><th className="num">Pendientes</th><th className="num">Vencidas</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th></tr></thead>
+            <thead><tr><th>Profe</th><th className="num">Pagadas</th><th className="num">Pendientes</th><th className="num">Vencidas</th><th className="num">Cobrado</th><th className="num">Falta cobrar</th></tr></thead>
             <tbody>
-              {byTeacher.length === 0 && <tr><td colSpan={8}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas → Generar cuotas del mes.</Empty></td></tr>}
+              {byTeacher.length === 0 && <tr><td colSpan={6}><Empty title="Todavía no hay cuotas este mes">Se generan solas el día 1, o desde Cuotas → Generar cuotas del mes.</Empty></td></tr>}
               {byTeacher.map((t) => (
                 <tr key={t.teacherId ?? 'none'} className="clickable" onClick={() => (window.location.href = `/admin/cuotas?teacher=${t.teacherId ?? 'none'}&period=${d.period}`)}>
                   <td data-l="Profe"><strong>{t.teacher}</strong></td>
-                  <td className="num" data-l="Cuotas">{t.count}</td><td className="num" data-l="Pagadas">{t.paid}</td><td className="num" data-l="En revisión">{t.review}</td><td className="num" data-l="Pendientes">{t.pending}</td>
+                  <td className="num" data-l="Pagadas">{t.paid}<span className="muted small"> / {t.count}</span></td><td className="num" data-l="Pendientes">{t.pending + t.review}</td>
                   <td className="num" data-l="Vencidas" style={{ color: t.overdue ? 'var(--bad)' : undefined, fontWeight: t.overdue ? 700 : 400 }}>{t.overdue}</td>
                   <td className="num" data-l="Cobrado">{formatMoney(t.paidAmount)}</td>
                   <td className="num" data-l="Falta cobrar">{formatMoney(t.pendingAmount + t.reviewAmount + t.overdueAmount)}</td>

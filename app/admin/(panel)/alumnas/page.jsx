@@ -58,6 +58,7 @@ function Detail({ id, onClose, onChange, toast }) {
   const [note, setNote] = useState('');
   const [obs, setObs] = useState('');
   const [chg, setChg] = useState(null);
+  const [tab, setTab] = useState('insc');
   const load = useCallback(() => api(`/api/admin/students/${id}`).then((r) => { setD(r); setNote(r.student.admin_notes || ''); setObs(r.student.docs_note || ''); }), [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -73,10 +74,12 @@ function Detail({ id, onClose, onChange, toast }) {
   const s = d.student;
   const age = ageOn(s.birth_date, new Date().toLocaleDateString('en-CA'));
   return (
-    <Modal title={`${s.first_name} ${s.last_name}`} onClose={onClose} wide>
+    <Modal title={`${s.first_name} ${s.last_name}`} onClose={onClose} side>
+      <Tabs value={tab} onChange={setTab} items={[['insc', 'Inscripciones', d.enrollments.length], ['docs', 'Documentación'], ['datos', 'Datos'], ['cuotas', 'Cuotas', d.fees.length], ['notas', 'Notas']]} />
       <div className="row"><StatusBadge status={s.docs_status} /><span className="muted small">{age} años · {s.dni ? `DNI ${s.dni}` : 'sin DNI (inscripta por su responsable)'}</span></div>
 
-      <h3 style={{ marginTop: '1.2rem' }}>Inscripciones</h3>
+      {tab === 'insc' && (<>
+<h3 style={{ marginTop: '1.2rem' }}>Inscripciones</h3>
       {d.enrollments.map((e) => (
         <div key={e.id} className="row between" style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)' }}>
           <div style={{ flex: '1 1 260px' }}><strong>{e.label}</strong><div className="muted small">{e.year} · {formatMoney(e.monthly_fee)} por mes{e.teacher_name ? ` · ${e.teacher_name}` : ''}{e.baja_reason ? ` · motivo: ${e.baja_reason}` : ''}</div></div>
@@ -89,7 +92,10 @@ function Detail({ id, onClose, onChange, toast }) {
         </div>
       ))}
 
-      <h3 style={{ marginTop: '1.4rem' }}>Documentación</h3>
+      </>)}
+
+      {tab === 'docs' && (<>
+<h3 style={{ marginTop: '1.4rem' }}>Documentación</h3>
       <div className="row" style={{ marginBottom: '.6rem' }}>
         {s.has_dni ? <a className="btn btn-ghost btn-sm" href={`/api/admin/students/${s.id}/files/dni`} target="_blank" rel="noreferrer">Ver DNI</a> : <span className="badge warn">Falta DNI</span>}
         {s.has_medical ? <a className="btn btn-ghost btn-sm" href={`/api/admin/students/${s.id}/files/certificado`} target="_blank" rel="noreferrer">Ver certificado médico</a> : <span className="badge warn">Falta certificado</span>}
@@ -102,7 +108,10 @@ function Detail({ id, onClose, onChange, toast }) {
         <button className="btn btn-danger btn-sm" onClick={() => obs.trim() ? patchStudent({ docs_status: 'observado', docs_note: obs }, 'Se marcó como observada.') : toast('Escribí qué hay que corregir.', 'bad')}>Marcar observada</button>
       </div>
 
-      <h3>Datos</h3>
+      </>)}
+
+      {tab === 'datos' && (<>
+<h3>Datos</h3>
       <dl className="kv">
         <dt>Nacimiento</dt><dd>{formatDateAR(s.birth_date)} ({age} años)</dd>
         <dt>Contacto</dt><dd>{[s.phone, s.email].filter(Boolean).join(' · ') || '—'}</dd>
@@ -116,16 +125,23 @@ function Detail({ id, onClose, onChange, toast }) {
         <dt>Condiciones</dt><dd>{s.terms_accepted_at ? `Aceptadas el ${formatDateAR(String(s.terms_accepted_at).slice(0, 10))}` : '—'}</dd>
       </dl>
 
-      <h3 style={{ marginTop: '1.4rem' }}>Cuotas</h3>
+      </>)}
+
+      {tab === 'cuotas' && (<>
+<h3 style={{ marginTop: '1.4rem' }}>Cuotas</h3>
       {d.fees.length === 0 ? <p className="muted small">Todavía no hay cuotas.</p> : (
         <div className="table-wrap"><table className="t"><tbody>
           {d.fees.map((f) => <tr key={f.id}><td>{monthLabel(f.period)}</td><td>{f.description}</td><td className="num">{formatMoney(f.total)}</td><td><StatusBadge status={f.display_status} /></td></tr>)}
         </tbody></table></div>
       )}
 
-      <h3 style={{ marginTop: '1.4rem' }}>Notas internas</h3>
+      </>)}
+
+      {tab === 'notas' && (<>
+<h3 style={{ marginTop: '1.4rem' }}>Notas internas</h3>
       <Field><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sólo las ve la escuela" /></Field>
       <button className="btn btn-dark btn-sm" onClick={() => patchStudent({ admin_notes: note }, 'Notas guardadas.')}>Guardar notas</button>
+</>)}
       {confirmEl}
       {chg && <ChangePlan enrollment={chg} toast={toast} onClose={() => setChg(null)} onDone={() => { setChg(null); load(); onChange(); }} />}
     </Modal>

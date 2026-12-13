@@ -77,16 +77,18 @@ function EditModal({ fee, onClose, onDone }) {
 }
 
 function RejectModal({ fee, onClose, onDone }) {
+  const [error, setError] = useState('');
   const [note, setNote] = useState('El comprobante no es legible / no coincide el importe.');
   const [busy, setBusy] = useState(false);
   async function save() {
     setBusy(true);
     try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json: { action: 'reject', note } }); onDone('Comprobante rechazado; se le avisó por email.'); }
-    catch (e) { alert(e.message); setBusy(false); }
+    catch (e) { setError(e.message); setBusy(false); }
   }
   return (
     <Modal title="Rechazar comprobante" onClose={onClose}>
       <p className="muted small">{fee.student_name} · {fee.description}</p>
+      <Alert kind="bad">{error}</Alert>
       <Field label="Motivo (se le muestra a quien pagó)"><textarea value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-danger" onClick={save} disabled={busy}>Rechazar</button></div>
     </Modal>
