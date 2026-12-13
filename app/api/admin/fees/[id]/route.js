@@ -1,7 +1,7 @@
 // PATCH → { action: 'paid' | 'reject' | 'waive' | 'edit' | 'reopen', ... }
 //   paid:   { method: 'efectivo'|'transferencia'|'otro', applySurcharge?: boolean, amount?: number, note? }
 //   reject: { note }      (comprobante de transferencia no válido)
-//   waive:  { note? }     (bonificar)
+//   waive:  { note? }     (dejar sin cargo)
 //   edit:   { amount?, due_date?, note? }
 import { query, transact } from '@/lib/db';
 import { getSettings } from '@/lib/settings';

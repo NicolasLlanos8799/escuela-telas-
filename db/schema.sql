@@ -254,7 +254,7 @@ CREATE INDEX IF NOT EXISTS idx_enrollment_groups_group ON enrollment_groups(grou
 -- Cuotas mensuales — una por inscripción y mes.
 --
 -- status: pending → (la alumna avisa su transferencia) review → paid
---         waived (bonificada) · cancelled (baja antes del mes)
+--         waived (sin cargo) · cancelled (baja antes del mes)
 --
 -- `surcharge` se fija en el momento en que se paga o se informa el pago
 -- (nunca se recalcula después), por eso la fecha que cuenta es

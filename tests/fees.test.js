@@ -42,7 +42,7 @@ test('transferencia informada a tiempo conserva su recargo (0) aunque se apruebe
   assert.equal(s.payable, false);
 });
 
-test('cuota pagada, bonificada y cancelada no son pagables', () => {
+test('cuota pagada, sin cargo y cancelada no son pagables', () => {
   assert.equal(feeStatusOn(fee({ status: 'paid', paid_amount: 33000, surcharge: 3000 }), pct, '2026-04-01').total, 33000);
   assert.equal(feeStatusOn(fee({ status: 'waived' }), pct, '2026-04-01').payable, false);
   assert.equal(feeStatusOn(fee({ status: 'cancelled' }), pct, '2026-04-01').total, 0);
