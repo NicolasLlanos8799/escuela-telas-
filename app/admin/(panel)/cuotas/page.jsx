@@ -142,18 +142,23 @@ function Cuotas() {
 
       <div className="filters">
         <Field label="Mes"><MonthPicker value={period} onChange={setPeriod} /></Field>
-        <Field label="Área">
-          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select>
-        </Field>
-        <Field label="Período">
-          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select>
-        </Field>
         <Field label="Profe">
           <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
             <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
           </select>
         </Field>
         <Field label="Buscar alumna"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre" /></Field>
+        <details className="more-filters" open={Boolean(area || season)}>
+          <summary>Más filtros{(area || season) ? ' · activos' : ''}</summary>
+          <div className="row" style={{ marginTop: '.5rem' }}>
+        <Field label="Área">
+          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select>
+        </Field>
+        <Field label="Período">
+          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select>
+        </Field>
+          </div>
+        </details>
       </div>
 
       <div className="stats" style={{ marginBottom: '1rem' }}>

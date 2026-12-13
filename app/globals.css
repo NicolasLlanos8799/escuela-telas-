@@ -364,3 +364,5 @@ table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
 .lst-head { cursor: default; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--cream); border-radius: var(--radius) var(--radius) 0 0; }
 .lst-head:hover { background: var(--cream); }
 .menu-pop a { display: block; border-radius: 8px; } .menu-pop a:hover { background: var(--cream); }
+.more-filters { flex-basis: 100%; }
+.more-filters summary { cursor: pointer; color: var(--plum); font-weight: 650; font-size: .88rem; }
