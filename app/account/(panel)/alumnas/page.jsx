@@ -21,7 +21,7 @@ function DocRow({ student, kind, label, has, onDone, toast }) {
   return (
     <div style={{ padding: '.4rem 0' }}>
       <div className="row between">
-        <span>{has ? '✓' : '○'} {label}{!has && <Badge kind="warn"> Pendiente</Badge>}</span>
+        <span>{label}{!has && <Badge kind="warn"> Pendiente</Badge>}</span>
         {has && <a className="btn btn-ghost btn-sm" href={`/api/account/students/${student.id}/files/${kind}`} target="_blank" rel="noreferrer">Ver</a>}
       </div>
       <div style={{ marginTop: '.35rem' }}><PhotoButtons onPick={upload} busy={busy} small hasFile={has} /></div>

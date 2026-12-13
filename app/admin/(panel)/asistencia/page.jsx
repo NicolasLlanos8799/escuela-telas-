@@ -27,7 +27,7 @@ export default function Asistencia() {
         <>
           {low.length > 0 && <Alert kind="bad">Bajo el {data.min} % en competencia: {low.map((s) => `${s.name} (${s.percent} %)`).join(' · ')}</Alert>}
           <div style={{ margin: '0 0 .8rem' }}>
-            <Tabs value={kind} onChange={setKind} items={[['competencia', '🏆 Competencia'], ['regular', '📚 Clases comunes']]} />
+            <Tabs value={kind} onChange={setKind} items={[['competencia', 'Competencia'], ['regular', 'Clases comunes']]} />
           </div>
           {progs.length === 0 && <div className="card"><Empty title="Todavía no hay alumnas inscriptas">Cuando haya inscripciones, vas a ver acá su asistencia.</Empty></div>}
           {progs.map((p) => (

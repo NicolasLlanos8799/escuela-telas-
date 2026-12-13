@@ -50,7 +50,7 @@ export default function Prueba() {
 
   return (
     <main className="container legal" style={{ maxWidth: 680 }}>
-      <p><a href="/">← Volver al inicio</a></p>
+      <p><a href="/">Volver al inicio</a></p>
       <h1>Reservá tu clase de prueba</h1>
       {!opts && !error && <Spinner />}
       {error && !opts && <Alert kind="bad">{error}</Alert>}

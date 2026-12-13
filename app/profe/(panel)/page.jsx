@@ -18,7 +18,7 @@ function Groups({ data }) {
         <div className="row"><Badge kind={g.taken >= g.capacity ? 'bad' : 'ok'}>{g.taken}/{g.capacity} alumnas</Badge>{g.waiting > 0 && <Badge kind="warn">{g.waiting} en espera</Badge>}</div>
       </div>
       <div style={{ marginTop: '.6rem' }}>
-        <button className="btn btn-primary btn-sm" onClick={() => setAtt(att === g.id ? null : g.id)}>{att === g.id ? 'Cerrar lista' : '✅ Tomar lista'}</button>
+        <button className="btn btn-primary btn-sm" onClick={() => setAtt(att === g.id ? null : g.id)}>{att === g.id ? 'Cerrar lista' : 'Tomar lista'}</button>
         {att === g.id && <AttendanceSheet apiBase="/api/profe/attendance" groupId={g.id} />}
       </div>
       <div className="table-wrap" style={{ marginTop: '.7rem' }}>
@@ -28,7 +28,7 @@ function Groups({ data }) {
             {g.students.length === 0 && <tr><td colSpan={4} className="muted">Sin alumnas inscriptas.</td></tr>}
             {g.students.map((s) => (
               <tr key={s.enrollment_id}>
-                <td><strong>{s.name}</strong>{s.pending && <> <Badge kind="warn">Pendiente</Badge></>}{s.medical_notes && <div className="small" style={{ color: 'var(--bad)' }}>⚕ {open[s.enrollment_id] ? s.medical_notes : 'Ver nota médica'}</div>}</td>
+                <td><strong>{s.name}</strong>{s.pending && <> <Badge kind="warn">Pendiente</Badge></>}{s.medical_notes && <div className="small" style={{ color: 'var(--bad)' }}>{open[s.enrollment_id] ? s.medical_notes : 'Ver nota médica'}</div>}</td>
                 <td>{s.age}</td>
                 <td className="small">
                   {s.age < 18 && s.guardian_name ? <>Resp.: {s.guardian_name} {s.guardian_phone}<br /></> : null}
@@ -53,9 +53,9 @@ function Fees() {
   return (
     <>
       <div className="row between" style={{ marginBottom: '.8rem' }}>
-        <button className="btn btn-ghost btn-sm" onClick={() => setPeriod(addMonths(period, -1))}>←</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setPeriod(addMonths(period, -1))}>Anterior</button>
         <strong>{capitalize(monthLabel(period))}</strong>
-        <button className="btn btn-ghost btn-sm" onClick={() => setPeriod(addMonths(period, 1))}>→</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setPeriod(addMonths(period, 1))}>Siguiente</button>
       </div>
       <Alert kind="bad">{error}</Alert>
       {!d ? <Spinner /> : (

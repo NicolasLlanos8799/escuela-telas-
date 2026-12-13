@@ -50,7 +50,7 @@ export default function AccountShell({ children }) {
       <main className="container page">
         {user.pendingDocs?.length > 0 && (
           <a href="/account/alumnas" className="alert warn" style={{ display: 'block', marginBottom: '1rem', textDecoration: 'none', color: 'inherit' }}>
-            <strong>📄 Falta documentación:</strong> {user.pendingDocs.map((d) => `${d.name} (${d.missing.join(' y ')})`).join(' · ')}. Tocá acá para subirla.
+            <strong>Falta documentación:</strong> {user.pendingDocs.map((d) => `${d.name} (${d.missing.join(' y ')})`).join(' · ')}. Tocá acá para subirla.
           </a>
         )}
         {children}

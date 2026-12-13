@@ -82,7 +82,7 @@ export default function Pruebas() {
                         <td data-l="Persona"><strong>{t.full_name}</strong> {t.has_account ? <Badge kind="info">Con cuenta</Badge> : <Badge>Invitada</Badge>}
                           <div className="muted small">{t.phone} · {t.email}</div>
                           {t.guardian_name && <div className="muted small">Responsable: {t.guardian_name}</div>}
-                          {t.notes && <div className="muted small" title={t.notes}>📝 {t.notes.slice(0, 60)}</div>}</td>
+                          {t.notes && <div className="muted small" title={t.notes}>{t.notes.slice(0, 60)}</div>}</td>
                         <td data-l="Clase" className="small">{t.label}{t.teacher_name && <div className="muted">Prof. {t.teacher_name}</div>}</td>
                         <td data-l="Estado"><Badge kind={kind}>{label}</Badge>{t.paid_method && ['paid', 'attended'].includes(t.status) && <div className="muted small">{t.paid_method}</div>}
                           {t.note && t.status !== 'paid' && <div className="muted small" title={t.note}>{t.note.slice(0, 40)}</div>}

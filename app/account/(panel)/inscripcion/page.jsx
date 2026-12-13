@@ -172,7 +172,7 @@ function Form() {
   if (done) {
     return (
       <div className="card center">
-        <div style={{ fontSize: '2.4rem' }}>🎉</div>
+        
         <h1>¡Inscripción recibida!</h1>
         <p>Inscripción registrada para {done.student.name}:</p>
         <ul style={{ textAlign: 'left', maxWidth: 460, margin: '0 auto 1rem' }}>{done.enrollments.map((e) => <li key={e.id}>{e.label} {e.status === 'pending' && <em className="muted">(pendiente de aprobación)</em>}</li>)}</ul>
@@ -199,7 +199,7 @@ function Form() {
 
       <ol className="stepper" aria-label="Pasos de la inscripción">
         {['Quién', 'Datos', 'Clases', 'Confirmar'].map((l, i) => (
-          <li key={l} className={step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? '✓' : i + 1}</span>{l}</li>
+          <li key={l} className={step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{i + 1}</span>{l}</li>
         ))}
       </ol>
 
@@ -289,7 +289,7 @@ function Form() {
           {cat.programs.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => Boolean(x.starts_on)) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
-              <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? '☀️ Cursos de verano / temporada' : '📚 Año regular'}</h3>
+              <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? 'Cursos de verano / temporada' : 'Año regular'}</h3>
             )}
             <div style={{ marginBottom: '1.1rem' }}>
               <div className="row between"><strong>{p.name}</strong><span className="muted small">{[p.level_label, p.teacher_name && `Prof. ${p.teacher_name}`].filter(Boolean).join(' · ')}</span></div>
@@ -312,7 +312,7 @@ function Form() {
               })}
               {!alreadyIn(p) && p.groups.filter((g) => g.full && !waitFor(g, 'offered')).map((g) => {
                 const entry = waitFor(g, 'waiting');
-                if (entry) return <div key={`w${g.id}`} className="small" style={{ margin: '.2rem 0 .5rem .2rem' }}>⏳ {g.label || 'Horario'}: en lista de espera, puesto {entry.position}. <button type="button" className="btn btn-ghost btn-sm" onClick={() => leaveWait(entry)}>Salir de la lista</button></div>;
+                if (entry) return <div key={`w${g.id}`} className="small" style={{ margin: '.2rem 0 .5rem .2rem' }}>{g.label || 'Horario'}: en lista de espera, puesto {entry.position}. <button type="button" className="btn btn-ghost btn-sm" onClick={() => leaveWait(entry)}>Salir de la lista</button></div>;
                 if (!cat.waitlistEnabled) return null;
                 return <div key={`w${g.id}`} className="small" style={{ margin: '.2rem 0 .5rem .2rem' }}>{g.label || 'Horario'} está completo. <button type="button" className="btn btn-ghost btn-sm" onClick={() => joinWait(g)}>Anotarme en la lista de espera</button></div>;
               })}
@@ -343,7 +343,7 @@ function Form() {
                         const n = pp.groupIds.filter((id) => groups.some((g) => g.id === id)).length;
                         return (
                           <div key={it.component} style={{ marginBottom: '.8rem' }}>
-                            <div className="label">{COMPONENT[it.component]} — elegí {it.count} horario{it.count > 1 ? 's' : ''} {n === it.count ? '✓' : `(${n}/${it.count})`}</div>
+                            <div className="label">{COMPONENT[it.component]} — elegí {it.count} horario{it.count > 1 ? 's' : ''} {n === it.count ? '' : `(${n}/${it.count})`}</div>
                             {groups.length === 0 && <p className="muted small">Por ahora no quedan lugares para esto.</p>}
                             {groups.map((g) => {
                               const sel = pp.groupIds.includes(g.id);

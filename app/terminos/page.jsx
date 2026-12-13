@@ -8,7 +8,7 @@ export default async function Terminos() {
   const s = await getSettings();
   return (
     <main className="container legal">
-      <p><a href="/">← Volver al inicio</a></p>
+      <p><a href="/">Volver al inicio</a></p>
       <h1>Términos y condiciones</h1>
       <p className="muted small">Texto base para {s.business_name}. La escuela puede ajustarlo con su asesoramiento legal.</p>
 

@@ -38,7 +38,7 @@ export function Modal({ title, onClose, children, wide = false }) {
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="row between" style={{ marginBottom: '.6rem' }}>
           <h2 style={{ margin: 0 }}>{title}</h2>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Cerrar">✕</button>
+          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Cerrar">Cerrar</button>
         </div>
         {children}
       </div>
@@ -107,9 +107,9 @@ export function MonthPicker({ value, onChange }) {
   const shift = (d) => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); onChange(`${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`); };
   return (
     <div className="monthpick" role="group" aria-label="Mes">
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(-1)} aria-label="Mes anterior">‹</button>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(-1)} aria-label="Mes anterior">Anterior</button>
       <span>{MESES[m - 1]} {y}</span>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(1)} aria-label="Mes siguiente">›</button>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(1)} aria-label="Mes siguiente">Siguiente</button>
     </div>
   );
 }

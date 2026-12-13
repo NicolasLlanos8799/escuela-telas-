@@ -41,8 +41,8 @@ export default function Liquidacion() {
         <MonthPicker value={period} onChange={setPeriod} />
       </PageHead>
       <div className="filters">
-        <label className="field"><span className="label">Área</span><select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select></label>
-        <label className="field"><span className="label">Período</span><select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select></label>
+        <label className="field"><span className="label">Área</span><select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></select></label>
+        <label className="field"><span className="label">Período</span><select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></select></label>
       </div>
       {error && <Alert kind="bad">{error}</Alert>}
       {!data && !error && <Spinner />}
@@ -55,9 +55,9 @@ export default function Liquidacion() {
             {data.totals.ownerOwed > 0 && <div className="stat"><div className="l">De sus grupos (dueña)</div><div className="n">{formatMoney(data.totals.ownerOwed)}</div></div>}
           </div>
           {!area && <div className="stats" style={{ marginBottom: '.8rem' }}>
-            {Object.keys(data.byMethod || {}).length > 0 && <div className="stat"><div className="l">Cobrado por medio de pago</div><div className="n small">{Object.entries(data.byMethod).map(([k, v]) => <div key={k}>{k === 'efectivo' ? '💵 Efectivo' : k === 'transferencia' ? '🏦 Transferencia' : k === 'mercadopago' ? '💳 Mercado Pago' : 'Otro'}: {formatMoney(v)}</div>)}</div></div>}
-            <div className="stat"><div className="l">🎨 Clases generales · cobrado</div><div className="n">{formatMoney(data.areas.general.collected)} <span className="muted small">{data.areas.general.paid}/{data.areas.general.total} cuotas</span></div></div>
-            <div className="stat"><div className="l">🏆 Competencia · cobrado</div><div className="n">{formatMoney(data.areas.competencia.collected)} <span className="muted small">{data.areas.competencia.paid}/{data.areas.competencia.total} cuotas</span></div></div>
+            {Object.keys(data.byMethod || {}).length > 0 && <div className="stat"><div className="l">Cobrado por medio de pago</div><div className="n small">{Object.entries(data.byMethod).map(([k, v]) => <div key={k}>{k === 'efectivo' ? 'Efectivo' : k === 'transferencia' ? 'Transferencia' : k === 'mercadopago' ? 'Mercado Pago' : 'Otro'}: {formatMoney(v)}</div>)}</div></div>}
+            <div className="stat"><div className="l">Clases generales · cobrado</div><div className="n">{formatMoney(data.areas.general.collected)} <span className="muted small">{data.areas.general.paid}/{data.areas.general.total} cuotas</span></div></div>
+            <div className="stat"><div className="l">Competencia · cobrado</div><div className="n">{formatMoney(data.areas.competencia.collected)} <span className="muted small">{data.areas.competencia.paid}/{data.areas.competencia.total} cuotas</span></div></div>
           </div>}
           <p className="muted small">Se cuentan las cuotas confirmadas como pagas, sobre su valor (sin recargos por mora), con el porcentaje de la cuota de cada profe; la inscripción se liquida aparte con su propio porcentaje. Las cuotas en revisión o pendientes todavía no suman.</p>
           {missing.length > 0 && <Alert kind="warn">Falta cargar el porcentaje de: {missing.map((t) => t.name).join(', ')}.</Alert>}

@@ -141,10 +141,10 @@ function Cuotas() {
       <div className="filters">
         <Field label="Mes"><MonthPicker value={period} onChange={setPeriod} /></Field>
         <Field label="Área">
-          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">🎨 Clases generales</option><option value="competencia">🏆 Competencia</option></select>
+          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></select>
         </Field>
         <Field label="Período">
-          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">☀️ Verano / Pretemporada</option><option value="regular">📚 Año regular</option></select>
+          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></select>
         </Field>
         <Field label="Profe">
           <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
@@ -164,7 +164,7 @@ function Cuotas() {
       {t.paid > 0 && (
         <div className="card" style={{ marginBottom: '1rem', padding: '.7rem 1rem' }}>
           <strong>Cómo se cobró</strong>{' '}
-          {[['efectivo', '💵 Efectivo'], ['transferencia', '🏦 Transferencia'], ['mercadopago', '💳 Mercado Pago'], ['otro', 'Otro']].filter(([k]) => data.byMethod?.[k]).map(([k, l]) => (
+          {[['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['mercadopago', 'Mercado Pago'], ['otro', 'Otro']].filter(([k]) => data.byMethod?.[k]).map(([k, l]) => (
             <span key={k} style={{ marginRight: '1.2rem', whiteSpace: 'nowrap' }}>{l}: <strong>{formatMoney(data.byMethod[k].amount)}</strong> <span className="muted small">({data.byMethod[k].count})</span></span>
           ))}
         </div>
@@ -196,7 +196,7 @@ function Cuotas() {
                 <td data-l="Clase / Profe">{f.description}<div className="muted small">{f.teacher_name}</div></td>
                 <td data-l="Vence">{formatDateAR(f.due_date)}</td>
                 <td className="num" data-l="Importe"><strong>{formatMoney(f.total)}</strong>{f.surcharge > 0 && <div className="muted small">recargo {formatMoney(f.surcharge)}</div>}{f.paid_method && f.status === 'paid' && <div className="muted small">{f.paid_method}</div>}</td>
-                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}{f.note && <div className="muted small" title={f.note}>📝 {f.note.slice(0, 40)}</div>}</td>
+                <td data-l="Estado"><StatusBadge status={f.display_status} />{f.blocked && <> <Badge kind="bad">No puede ingresar</Badge></>}{f.note && <div className="muted small" title={f.note}>{f.note.slice(0, 40)}</div>}</td>
                 <td className="act">
                   <div className="row" style={{ justifyContent: 'flex-end' }}>
                     {f.has_proof && <a className="btn btn-ghost btn-sm" href={`/api/admin/fees/${f.id}/proof`} target="_blank" rel="noreferrer">Comprobante</a>}

@@ -46,8 +46,8 @@ export default function Resumen() {
 
       <section className="card" style={{ marginTop: '1.2rem' }} aria-label="Para atender">
         <h2>Para atender</h2>
-        {todo.length === 0 ? <Empty title="Todo al día ✔">No hay nada pendiente por revisar.</Empty> : todo.map(([n, href, text]) => (
-          <a key={href} href={href} className="todo"><span className="n">{n}</span><span>{text(n)}</span><span className="go">→</span></a>
+        {todo.length === 0 ? <Empty title="Todo al día">No hay nada pendiente por revisar.</Empty> : todo.map(([n, href, text]) => (
+          <a key={href} href={href} className="todo"><span className="n">{n}</span><span>{text(n)}</span><span className="go">Ver</span></a>
         ))}
       </section>
 

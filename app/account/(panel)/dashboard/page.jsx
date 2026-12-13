@@ -31,14 +31,14 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="page-head"><h1>Hola, {first} 👋</h1></div>
+      <div className="page-head"><h1>Hola, {first}</h1></div>
       <Alert kind="info">¿Querés probar otra actividad antes de inscribirte? <a href="/prueba">Reservá una clase de prueba</a>. Lo que pagues se descuenta de la inscripción.</Alert>
       <PushPrompt endpoint="/api/account/push/subscribe" text="Te avisamos cuando vence la cuota y cuando se confirma un pago." />
 
       {offers.map((w) => <Alert key={w.id} kind="ok"><strong>¡Se liberó un lugar!</strong> Te reservamos {w.label} ({w.schedule}) para {w.first_name} hasta el {new Date(w.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}. <a href="/account/inscripcion">Inscribir ahora</a></Alert>)}
       {toRenew.length > 0 && <Alert kind="info"><strong>Renovación {renewal.year} abierta:</strong> tenés {toRenew.length} inscripci{toRenew.length > 1 ? 'ones' : 'ón'} para renovar. <a href="/account/renovar">Renovar ahora</a></Alert>}
       {late.length > 0 && <Alert kind="bad"><strong>Tenés {late.length} cuota{late.length > 1 ? 's' : ''} vencida{late.length > 1 ? 's' : ''}.</strong> Ya se aplica el recargo; podés abonar igual desde <a href="/account/cuotas">Mis cuotas</a>.</Alert>}
-      {lastDay.length > 0 && <Alert kind="warn"><strong>⏰ Hoy es el último día para pagar sin recargo.</strong> <a href="/account/cuotas">Pagar ahora</a></Alert>}
+      {lastDay.length > 0 && <Alert kind="warn"><strong>Hoy es el último día para pagar sin recargo.</strong> <a href="/account/cuotas">Pagar ahora</a></Alert>}
       {payable.length > 0 && (
         <div className={`pay-card${late.length ? ' late' : ''}`} style={{ marginBottom: '1rem' }}>
           <div className="lbl">{late.length ? 'Cuotas vencidas' : 'Para pagar'}</div>

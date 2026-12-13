@@ -36,7 +36,7 @@ export default function Renovar() {
       <Alert kind="bad">{error}</Alert>
       {results && (
         <div className="card" style={{ marginBottom: '1rem' }}>
-          {results.map((r) => <p key={r.id} style={{ margin: '.2rem 0' }}>{r.ok ? '✓' : '✗'} {r.label}{r.already ? ' — ya estaba renovada' : r.ok && r.status === 'pending' ? ' — pendiente de aprobación de la profe' : r.ok ? ' — renovada' : ` — ${r.error}`}</p>)}
+          {results.map((r) => <p key={r.id} style={{ margin: '.2rem 0' }}>{r.label}{r.already ? ' — ya estaba renovada' : r.ok && r.status === 'pending' ? ' — pendiente de aprobación de la profe' : r.ok ? ' — renovada' : ` — ${r.error}`}</p>)}
         </div>
       )}
       {data.items.length === 0 && <Alert kind="info">No tenés inscripciones activas para renovar.</Alert>}
@@ -46,7 +46,7 @@ export default function Renovar() {
           {data.items.filter((i) => i.student === name).map((i) => (
             <label key={i.id} className={`opt${picked[i.id] ? ' sel' : ''}${i.renewed ? ' off' : ''}`} style={{ marginTop: '.5rem' }}>
               <input type="checkbox" disabled={i.renewed} checked={!!picked[i.id]} onChange={(e) => setPicked({ ...picked, [i.id]: e.target.checked })} />
-              <span className="grow">{i.label}<br /><span className="muted small">{i.renewed ? 'Ya renovada ✓' : `${formatMoney(i.monthly_fee)} por mes (puede cambiar si se actualizó el precio)`}</span></span>
+              <span className="grow">{i.label}<br /><span className="muted small">{i.renewed ? 'Ya renovada' : `${formatMoney(i.monthly_fee)} por mes (puede cambiar si se actualizó el precio)`}</span></span>
             </label>
           ))}
         </div>
