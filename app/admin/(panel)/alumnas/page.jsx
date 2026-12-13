@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Empty, Field, Modal, PageHead, Spinner, StatusBadge, Tabs, useConfirm, useToast } from '@/components/ui';
+import { Empty, Field, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePager, useConfirm, useToast } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
@@ -144,6 +144,7 @@ function Alumnas() {
   const [list, setList] = useState(null);
   const [openId, setOpenId] = useState(sp.get('id') ? Number(sp.get('id')) : null);
   const [toastEl, toast] = useToast();
+  const pager = usePager(list || [], 10, `${q}|${status}|${docs}|${missing}|${teacher}|${program}`);
 
   const load = useCallback(() => {
     const p = new URLSearchParams();
@@ -157,14 +158,16 @@ function Alumnas() {
 
   return (
     <>
-      <PageHead title="Alumnos/as" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''} />
-      <div className="filters">
+      <PageHead title="Alumnos/as" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''}>
+        <a className="btn btn-primary btn-sm" href="/admin/inscribir">+ Inscribir a mano</a>
+      </PageHead>
+      <div className="toolbar"><div className="filters">
         <Field label="Buscar"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI o responsable" /></Field>
         <Field label="Profe"><select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
         <Field label="Clase"><select value={program} onChange={(e) => setProgram(e.target.value)}><option value="">Todas</option>{cat.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
         <Field label="Documentación"><select value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
           <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></select></Field>
-      </div>
+      </div></div>
       <Tabs value={status} onChange={setStatus} items={CHIPS} />
 
       {!list ? <Spinner /> : (
@@ -173,7 +176,7 @@ function Alumnas() {
             <thead><tr><th>Alumna</th><th>Clases</th><th>Documentación</th><th>Responsable</th></tr></thead>
             <tbody>
               {list.length === 0 && <tr><td colSpan={4}><Empty title="No hay alumnas con esos filtros">Probá con otra búsqueda o quitá algún filtro.</Empty></td></tr>}
-              {list.map((s) => (
+              {pager.rows.map((s) => (
                 <tr key={s.id} className="clickable" onClick={() => setOpenId(s.id)}>
                   <td data-l="Alumna"><strong>{s.last_name}, {s.first_name}</strong><div className="muted small">{s.dni ? `DNI ${s.dni}` : "Sin DNI"}</div></td>
                   <td data-l="Clases">{s.enrollments.filter((e) => e.status !== 'rejected').map((e) => <div key={e.id} className="small">{e.label} {e.status !== 'active' && <StatusBadge status={e.status} />}</div>)}</td>
@@ -185,6 +188,7 @@ function Alumnas() {
           </table>
         </div>
       )}
+      {list && <Pager pager={pager} />}
       {openId && <Detail id={openId} onClose={() => setOpenId(null)} onChange={load} toast={toast} />}
       {toastEl}
     </>

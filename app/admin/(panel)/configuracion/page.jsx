@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, Spinner, useConfirm, useToast } from '@/components/ui';
+import { Alert, Field, PageHead, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
 import PushPrompt from '@/components/PushPrompt';
 import { api } from '@/lib/clientApi';
 
@@ -51,6 +51,7 @@ export default function Configuracion() {
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState('cuotas');
   const [toastEl, toast] = useToast();
 
   useEffect(() => { api('/api/admin/settings').then((d) => { setData(d); setS(d.settings); }); }, []);
@@ -76,11 +77,12 @@ export default function Configuracion() {
 
   return (
     <>
-      <div className="page-head"><h1>Configuración</h1></div>
-      <PushPrompt endpoint="/api/admin/push/subscribe" text="Recibí un aviso en este dispositivo con cada inscripción, baja y pago." />
-      <form onSubmit={save}>
+      <PageHead title="Configuración" sub="Cobros, inscripciones, datos de la escuela y tu cuenta" />
+      <Tabs value={tab} onChange={setTab} items={[['cuotas', 'Cuotas y pagos'], ['inscripciones', 'Inscripciones'], ['escuela', 'La escuela'], ['cuenta', 'Mi cuenta']]} />
+      <form onSubmit={save} hidden={tab === 'cuenta'}>
         <Alert kind="bad">{error}</Alert>
 
+        {tab === 'cuotas' && (<>
         <div className="card">
           <h2>Cuotas y recargo</h2>
           <div className="grid2">
@@ -105,7 +107,9 @@ export default function Configuracion() {
           <h2>Cómo pagan</h2>
           <Field label="Datos para transferir" hint="Se muestran en “Mis cuotas” cuando eligen pagar por transferencia."><textarea value={s.payment_instructions || ''} onChange={set('payment_instructions')} placeholder={'Alias: escuela.telas\nCBU: 0000…\nTitular: …'} /></Field>
         </div>
+        </>)}
 
+        {tab === 'inscripciones' && (<>
         <div className="card">
           <h2>Inscripciones</h2>
           <div className="grid2">
@@ -117,7 +121,9 @@ export default function Configuracion() {
           <label className="check" style={{ marginBottom: '.6rem' }}><input type="checkbox" checked={s.waitlist_enabled} onChange={set('waitlist_enabled')} /><span>Lista de espera en grupos completos</span></label>
           <Field label="Horas que se reserva un lugar liberado" hint="Cuando se libera un lugar se le ofrece a la primera de la fila; si no se inscribe en este plazo, pasa a la siguiente."><input type="number" min="1" max="720" value={s.waitlist_hold_hours} onChange={set('waitlist_hold_hours')} /></Field>
         </div>
+        </>)}
 
+        {tab === 'escuela' && (<>
         <div className="card">
           <h2>La escuela</h2>
           <div className="grid2">
@@ -132,20 +138,27 @@ export default function Configuracion() {
           <label className="check"><input type="checkbox" checked={s.notify_owner_email_enabled} onChange={set('notify_owner_email_enabled')} /><span>Recibir avisos por email</span></label>
         </div>
 
-        <div className="card flat">
-          <h3>Estado de las conexiones</h3>
-          <div className="row">
-            <span className={`badge ${ints.email ? 'ok' : 'bad'}`}>Email {ints.email ? 'activo' : 'sin configurar'}</span>
-            <span className={`badge ${ints.push ? 'ok' : 'warn'}`}>Push {ints.push ? 'activo' : 'sin configurar'}</span>
-          </div>
-        </div>
+        
+        </>)}
 
-        <div className="total-bar"><div className="container row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-dark" disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button></div></div>
+        <div className="total-bar"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-dark" disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button></div></div>
       </form>
 
-      <Renewal toast={toast} />
+      {tab === 'inscripciones' && <Renewal toast={toast} />}
 
-      <form className="card" onSubmit={changePw} style={{ marginTop: '1rem' }}>
+      {tab === 'cuenta' && (
+        <>
+          <div className="card"><h2>Avisos en este dispositivo</h2><PushPrompt endpoint="/api/admin/push/subscribe" text="Recibí un aviso en este dispositivo con cada inscripción, baja y pago." /></div>
+          <div className="card flat">
+                    <h3>Estado de las conexiones</h3>
+                    <div className="row">
+                      <span className={`badge ${ints.email ? 'ok' : 'bad'}`}>Email {ints.email ? 'activo' : 'sin configurar'}</span>
+                      <span className={`badge ${ints.push ? 'ok' : 'warn'}`}>Push {ints.push ? 'activo' : 'sin configurar'}</span>
+                    </div>
+                  </div>
+        </>
+      )}
+      <form className="card" hidden={tab !== 'cuenta'} onSubmit={changePw} style={{ marginTop: '1rem' }}>
         <h2>Contraseña del panel</h2>
         <div className="grid2">
           <Field label="Actual"><input type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} /></Field>
