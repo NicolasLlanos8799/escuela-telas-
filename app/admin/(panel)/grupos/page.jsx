@@ -180,7 +180,6 @@ export default function Grupos() {
   const [area, setArea] = useState('general'); // 'general' (clases comunes) | 'competencia'
   const [season, setSeason] = useState('verano'); // primero el verano (ene–feb); 'regular' = mar–dic
   const [q, setQ] = useState('');
-  const [tq, setTq] = useState('');
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/catalog').then(setCat), []);
@@ -265,16 +264,7 @@ export default function Grupos() {
     <>
       <PageHead title="Clases y grupos" sub={`Año ${cat.year} · qué se dicta, en qué horarios y a qué precio`} />
 
-      <div className="card">
-        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
-        {cat.teachers.length > 5 && <input type="search" value={tq} onChange={(e) => setTq(e.target.value)} placeholder="Buscar profe…" style={{ marginTop: '.7rem', maxWidth: 320 }} />}
-        <div className="chip-row" style={{ marginTop: '.7rem' }}>
-          {cat.teachers.filter((t) => !tq.trim() || norm(t.name).includes(norm(tq.trim()))).map((t) => <button key={t.id} className="chip" style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' ' : ''}</button>)}
-          {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
-        </div>
-      </div>
-
-      <div className="card flat" style={{ margin: '1.4rem 0 .6rem' }}><Field label="Buscar clase o grupo"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre de la clase, profe, grupo o día/horario" /></Field></div>
+      <div className="card flat" style={{ margin: '0 0 .6rem' }}><Field label="Buscar clase o grupo"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre de la clase, profe, grupo o día/horario" /></Field></div>
       <div style={{ margin: '0 0 .2rem' }}>
         <Tabs value={area} onChange={setArea} items={[['general', 'Clases generales', countArea('general')], ['competencia', 'Competencia', countArea('competencia')]]} />
       </div>
