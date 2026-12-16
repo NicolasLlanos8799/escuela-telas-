@@ -53,13 +53,22 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
       const firstGroup = entity === 'program' && !item?.id && v.kind !== 'competencia';
       if (firstGroup && (!v.days?.length || !v.start_time || !v.end_time || !(Number(v.capacity) >= 1))) throw new Error('Cargá el primer grupo: días, horario y cupo.');
       const d = await api(path, { method: item?.id ? 'PATCH' : 'POST', json: { ...base, ...body, ...(apply ? { apply_to_existing: true } : {}) } });
-      if (entity === 'program' && item?.id && v.caps) {
+      if (entity === 'program' && item?.id && v.gedit) {
         for (const g of item.groups || []) {
-          const n = Number(v.caps[g.id]);
-          if (v.caps[g.id] !== undefined && n !== g.capacity) {
+          const e = v.gedit[g.id];
+          if (!e) continue;
+          const patch = {};
+          const n = Number(e.capacity);
+          if (n !== g.capacity) {
             if (!(n >= 1) || n < g.taken) throw new Error(`El cupo de ${g.label || 'este grupo'} no puede ser menor que sus ${g.taken} alumnas inscriptas.`);
-            await api(`/api/admin/catalog/group/${g.id}`, { method: 'PATCH', json: { capacity: n } });
+            patch.capacity = n;
           }
+          if ((e.label || '') !== (g.label || '')) patch.label = e.label || '';
+          const gd = [...(g.days || [])].sort().join(); const ed = [...(e.days || [])].sort().join();
+          if (gd !== ed) { if (!e.days?.length) throw new Error('Elegí al menos un día en cada grupo.'); patch.days = e.days; }
+          if (e.start_time !== String(g.start_time).slice(0, 5)) patch.start_time = e.start_time;
+          if (e.end_time !== String(g.end_time).slice(0, 5)) patch.end_time = e.end_time;
+          if (Object.keys(patch).length) await api(`/api/admin/catalog/group/${g.id}`, { method: 'PATCH', json: patch });
         }
       }
       if (firstGroup) {
@@ -86,14 +95,25 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         }
         if (f.type === 'info') return <p key={f.key} className="small" style={{ background: 'var(--info-soft)', color: 'var(--info)', padding: '.6rem .8rem', borderRadius: 8, margin: '0 0 .9rem' }}>{f.label}</p>;
         if (f.type === 'group-caps') {
+          const cur = (g) => v.gedit?.[g.id] || { label: g.label || '', days: g.days || [], start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5), capacity: g.capacity };
+          const upd = (g, k, val) => set('gedit', { ...(v.gedit || {}), [g.id]: { ...cur(g), [k]: val } });
           return (
-            <Field key={f.key} label={f.label} hint="Cuántas alumnas como máximo entran en cada grupo. No puede ser menor que las que ya están inscriptas.">
-              {(item?.groups || []).map((g) => (
-                <div className="row between" key={g.id} style={{ padding: '.25rem 0' }}>
-                  <span className="small"><strong>{[g.component && extra.components?.[g.component], g.label].filter(Boolean).join(' · ') || 'Horario único'}</strong> <span className="muted">{g.schedule} · {g.taken} inscriptas</span></span>
-                  <input type="number" min={Math.max(1, g.taken)} max="200" style={{ width: 90 }} value={v.caps?.[g.id] ?? g.capacity} onChange={(e) => set('caps', { ...(v.caps || {}), [g.id]: e.target.value })} />
-                </div>
-              ))}
+            <Field key={f.key} label={f.label} hint="Podés cambiar nombre, días, horario y cupo de cada grupo. El cupo no puede ser menor que las alumnas ya inscriptas.">
+              {(item?.groups || []).map((g) => {
+                const e = cur(g);
+                return (
+                  <div key={g.id} style={{ padding: '.6rem 0', borderTop: '1px solid var(--line)' }}>
+                    <div className="small" style={{ marginBottom: '.3rem' }}><strong>{[g.component && extra.components?.[g.component], g.label].filter(Boolean).join(' · ') || 'Horario único'}</strong> <span className="muted">{g.taken} inscriptas</span></div>
+                    <input placeholder="Nombre del grupo (opcional)" value={e.label} onChange={(ev) => upd(g, 'label', ev.target.value)} style={{ marginBottom: '.4rem' }} />
+                    <div className="row" style={{ marginBottom: '.4rem' }}>{ORDER.map((d) => <label key={d} className="chip" style={{ cursor: 'pointer', background: e.days.includes(d) ? 'var(--plum)' : '#fff', color: e.days.includes(d) ? '#fff' : undefined }}><input type="checkbox" hidden checked={e.days.includes(d)} onChange={(ev) => upd(g, 'days', ev.target.checked ? [...e.days, d] : e.days.filter((x) => x !== d))} />{DAY_SHORT[d]}</label>)}</div>
+                    <div className="row">
+                      <input type="time" value={e.start_time} onChange={(ev) => upd(g, 'start_time', ev.target.value)} style={{ width: 120 }} />
+                      <input type="time" value={e.end_time} onChange={(ev) => upd(g, 'end_time', ev.target.value)} style={{ width: 120 }} />
+                      <input type="number" min={Math.max(1, g.taken)} max="200" title="Cupo" style={{ width: 90 }} value={e.capacity} onChange={(ev) => upd(g, 'capacity', ev.target.value)} />
+                    </div>
+                  </div>
+                );
+              })}
             </Field>
           );
         }
@@ -191,7 +211,7 @@ export default function Grupos() {
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
-      ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Alumnas por grupo (cupo máximo)' }] : []),
+      ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),
       ...(isNew ? [
         { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: 'Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
         { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
