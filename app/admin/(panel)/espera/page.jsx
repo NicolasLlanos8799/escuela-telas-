@@ -16,7 +16,7 @@ function GroupList({ g, entries, act }) {
                 <td data-l="Lugar">{e.position ?? '—'}</td>
                 <td data-l="Alumna"><strong>{e.last_name}, {e.first_name}</strong></td>
                 <td data-l="Cuenta">{e.client_name}<div className="muted small">{[e.client_phone, e.client_email].filter(Boolean).join(' · ')}</div></td>
-                <td data-l="Estado">{e.status === 'offered' ? <Badge kind="ok">Lugar reservado hasta {new Date(e.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</Badge> : <Badge kind="warn">Esperando</Badge>}</td>
+                <td data-l="Estado">{e.status === 'offered' ? <Badge kind="ok" wrap>Lugar reservado hasta {new Date(e.offer_expires_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</Badge> : <Badge kind="warn">Esperando</Badge>}</td>
                 <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ok btn-sm" onClick={() => act(e, 'enroll')}>Inscribir ya</button><button className="btn btn-quiet danger btn-sm" onClick={() => act(e, 'cancel')}>Sacar</button></div></td>
               </tr>
             ))}</tbody></table>

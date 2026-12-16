@@ -255,7 +255,7 @@ export default function Grupos() {
       </div>
       <div className="sec-head" style={{ marginTop: '.4rem' }}>
         <div>
-          <h2>{comp ? '' : ''} {seasonName}</h2>
+          <h2>{seasonName}</h2>
           <p className="muted small" style={{ margin: '.2rem 0 0' }}>{(season === 'verano' ? 'Con fechas propias (enero y febrero): las cuotas se generan solo entre su fecha de inicio y de fin, y tienen su propia inscripción. ' : 'Durante marzo a diciembre, con las cuotas mensuales de siempre. ') + (comp ? 'En competencia la cuota se cobra por plan.' : 'Cada clase tiene su cuota por grupo.')}</p>
         </div>
         <button className="btn btn-primary btn-sm" onClick={() => open('program', null, { kind: comp ? 'competencia' : 'regular', active: true, ...(season === 'verano' ? { starts_on: nextSummer.from, ends_on: nextSummer.to } : {}) })}>+ {comp ? 'Nueva competencia' : 'Nueva clase'}</button>

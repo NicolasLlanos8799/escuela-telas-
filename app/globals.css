@@ -471,3 +471,14 @@ details > summary { cursor: pointer; }
 .terms { text-align: right; } @media (max-width: 599px) { .terms { text-align: left; } }
 .admin-main .total-bar { bottom: 0 !important; }
 .admin-main .total-bar .row { max-width: 1180px; margin: 0 auto; }
+
+/* ajustes tras revisar con datos */
+.admin-top .burger { width: auto; padding: 0 .85rem; font-size: .9rem; font-weight: 700; flex: none; }
+.sec-head > div:first-child:not(.row) { flex: 1 1 320px; min-width: 0; }
+.sec-head > .row { flex: 0 0 auto; }
+.alert + .item, .item + .alert { margin-top: .8rem; }
+.alert:has(+ .item) { margin-bottom: .8rem; }
+.grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
+table.t .badge.wrap { white-space: normal; text-align: left; line-height: 1.25; }
+.table-wrap + p, .table-wrap + .muted { margin-top: .8rem; }
+@media (max-width: 719px) { .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } }

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const GET = withAdmin(async (request) => {
   const q = String(new URL(request.url).searchParams.get('q') || '').trim().slice(0, 80);
   const all = q.length < 2;
-  const like = `%${all ? '' : q}%`;
+  const like = `%${q}%`;
   const digits = q.replace(/\D/g, '');
   const { rows: clients } = await query(
     `SELECT c.id, c.name, c.email, c.phone, (c.password_hash IS NOT NULL) AS has_account
@@ -17,7 +17,7 @@ export const GET = withAdmin(async (request) => {
          OR EXISTS (SELECT 1 FROM students s WHERE s.client_id = c.id
                       AND ((s.first_name || ' ' || s.last_name) ILIKE $1 OR ($2 <> '' AND regexp_replace(s.dni, '\\D', '', 'g') LIKE $3)))`}
       ORDER BY c.name LIMIT ${all ? 300 : 30}`,
-    all ? [like, '', ''] : [like, digits, `${digits}%`]
+    all ? [] : [like, digits, `${digits}%`]
   );
   const { rows: students } = await query(
     `SELECT id, client_id, first_name, last_name, birth_date FROM students WHERE client_id = ANY($1::int[]) ORDER BY first_name`,

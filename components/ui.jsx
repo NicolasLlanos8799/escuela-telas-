@@ -18,8 +18,8 @@ export function Alert({ kind = 'info', children }) {
   return <div className={`alert ${kind}`} role={kind === 'bad' ? 'alert' : 'status'}>{children}</div>;
 }
 
-export function Badge({ kind = '', children }) {
-  return <span className={`badge ${kind}`}>{children}</span>;
+export function Badge({ kind = '', wrap = false, children }) {
+  return <span className={`badge ${kind}${wrap ? ' wrap' : ''}`}>{children}</span>;
 }
 
 export function Spinner() {
