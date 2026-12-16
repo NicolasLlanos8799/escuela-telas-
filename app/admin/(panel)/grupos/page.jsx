@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useConfirm, useToast, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
@@ -118,7 +118,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
           );
         }
         if (f.type === 'bool') return <label key={f.key} className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} /><span>{f.label}</span></label>;
-        if (f.type === 'select') return <Field key={f.key} label={f.label}><select value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select></Field>;
+        if (f.type === 'select') return <Field key={f.key} label={f.label}><Select value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</Select></Field>;
         if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
         if (f.type === 'plan-items') {
           return (
@@ -135,6 +135,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
             </Field>
           );
         }
+        if (f.type === 'date') return <Field key={f.key} label={f.label} hint={f.hint}><DateInput min={f.min} value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
         return <Field key={f.key} label={f.label} hint={f.hint}><input type={f.type || 'text'} min={f.min} step={f.step} value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
       })}
       {item?.id && 'monthly_fee' in v && (entity === 'group' || entity === 'plan') && (

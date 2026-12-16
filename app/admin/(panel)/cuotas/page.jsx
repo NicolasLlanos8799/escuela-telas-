@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Pager, SectionHead, Spinner, Stat, StatusBadge, Tabs, usePager, useConfirm, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Pager, SectionHead, Spinner, Stat, StatusBadge, Tabs, usePager, useConfirm, useToast, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel } from '@/lib/dates';
@@ -44,7 +44,7 @@ function PayModal({ fee, onClose, onDone, onReject }) {
       <Alert kind="bad">{error}</Alert>
       {fee.has_proof && <ProofView feeId={fee.id} />}
       {fee.note && fee.status === 'review' && <p className="small">Nota de la alumna: {fee.note}</p>}
-      <Field label="Medio de pago"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">Elegir…</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></Field>
+      <Field label="Medio de pago"><Select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">Elegir…</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></Select></Field>
       <label className="check" style={{ marginBottom: '.9rem' }}><input type="checkbox" checked={surcharge} onChange={(e) => setSurcharge(e.target.checked)} /><span>Cobrar recargo por pago fuera de término</span></label>
       <Field label="Importe cobrado (opcional)" hint={`Si lo dejás vacío se registra la cuota de ${formatMoney(fee.amount)}${surcharge ? ' más el recargo' : ' sin recargo'}.`}><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label="Nota (opcional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -69,7 +69,7 @@ function EditModal({ fee, onClose, onDone }) {
       <p className="muted small">{fee.student_name} · {fee.description}</p>
       <Alert kind="bad">{error}</Alert>
       <Field label="Importe de la cuota"><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-      <Field label="Vencimiento (después se aplica recargo)"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
+      <Field label="Vencimiento (después se aplica recargo)"><DateInput value={due} onChange={(e) => setDue(e.target.value)} /></Field>
       <Field label="Nota"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-dark" onClick={save} disabled={busy}>Guardar</button></div>
     </Modal>
@@ -143,15 +143,15 @@ function Cuotas() {
       <div className="toolbar"><div className="filters">
         <Field label="Mes" className="fixed"><MonthPicker value={period} onChange={setPeriod} /></Field>
         <Field label="Área">
-          <select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></select>
+          <Select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></Select>
         </Field>
         <Field label="Período">
-          <select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></select>
+          <Select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></Select>
         </Field>
         <Field label="Profe">
-          <select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
+          <Select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
             <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Buscar alumna"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre" /></Field>
       </div></div>

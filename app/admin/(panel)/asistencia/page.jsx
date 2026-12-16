@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Empty, PageHead, Pager, Spinner, Tabs, usePager } from '@/components/ui';
+import { Alert, Badge, Empty, PageHead, Pager, Spinner, Tabs, usePager, Select } from '@/components/ui';
 import AttendanceSheet from '@/components/AttendanceSheet';
 import { api } from '@/lib/clientApi';
 
@@ -64,10 +64,10 @@ export default function Asistencia() {
       {tab === 'lista' && (
         <div className="card">
           <label className="field"><span className="label">Grupo</span>
-            <select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+            <Select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
               <option value="">Elegí un grupo…</option>
               {data.groups.map((g) => <option key={g.id} value={g.id}>{g.program_name}{g.label ? ` · ${g.label}` : ''}{g.component ? ` (${g.component})` : ''}</option>)}
-            </select>
+            </Select>
           </label>
           {groupId && <AttendanceSheet key={groupId} apiBase="/api/admin/attendance" groupId={Number(groupId)} onSaved={load} />}
         </div>
