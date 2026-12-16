@@ -100,21 +100,42 @@ export function useConfirm() {
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-/** Selector de mes: se elige mes y año de las listas, o se avanza con Anterior/Siguiente. value/onChange usan 'YYYY-MM'. */
+/** Selector de mes: flechas para ir de a uno y, al tocar el mes, un panel con los 12 meses
+ *  y flechas de año para saltar directo. value/onChange usan 'YYYY-MM'. */
 export function MonthPicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(() => Number(String(value || '').slice(0, 4)) || new Date().getFullYear());
+  useEffect(() => { if (value) setYear(Number(value.slice(0, 4))); }, [value]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (!e.target.closest?.('.monthpick')) setOpen(false); };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
   if (!value) return null;
   const [y, m] = value.split('-').map(Number);
-  const shift = (d) => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); onChange(`${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`); };
+  const pad = (n) => String(n).padStart(2, '0');
+  const shift = (d) => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); onChange(`${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}`); };
   return (
     <div className="monthpick" role="group" aria-label="Mes">
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(-1)} aria-label="Mes anterior">Anterior</button>
-      <select aria-label="Mes" value={m} onChange={(e) => onChange(`${y}-${String(e.target.value).padStart(2, '0')}`)} style={{ width: 'auto', fontWeight: 700 }}>
-        {MESES.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
-      </select>
-      <select aria-label="Año" value={y} onChange={(e) => onChange(`${e.target.value}-${String(m).padStart(2, '0')}`)} style={{ width: 'auto', fontWeight: 700 }}>
-        {Array.from({ length: 9 }, (_, i) => y - 5 + i).map((yy) => <option key={yy} value={yy}>{yy}</option>)}
-      </select>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(1)} aria-label="Mes siguiente">Siguiente</button>
+      <button type="button" className="mp-arrow" onClick={() => shift(-1)} aria-label="Mes anterior">‹</button>
+      <button type="button" className="mp-label" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{MESES[m - 1]} {y} <span aria-hidden="true">▾</span></button>
+      <button type="button" className="mp-arrow" onClick={() => shift(1)} aria-label="Mes siguiente">›</button>
+      {open && (
+        <div className="mp-pop">
+          <div className="mp-year">
+            <button type="button" className="mp-arrow" onClick={() => setYear(year - 1)} aria-label="Año anterior">‹</button>
+            <strong>{year}</strong>
+            <button type="button" className="mp-arrow" onClick={() => setYear(year + 1)} aria-label="Año siguiente">›</button>
+          </div>
+          <div className="mp-grid">
+            {MESES.map((n, i) => (
+              <button key={n} type="button" className={`mp-m${year === y && i + 1 === m ? ' on' : ''}`} onClick={() => { onChange(`${year}-${pad(i + 1)}`); setOpen(false); }}>{n.slice(0, 3)}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -216,8 +216,17 @@ table.t tr.clickable { cursor: pointer; } table.t tr.clickable:hover td { backgr
 
 /* ==== Fase 2: panel profesional ==== */
 .btn-danger-solid { background: var(--bad); color: #fff; } .btn-danger-solid:hover:not(:disabled) { background: #a21f32; }
-.monthpick { display: inline-flex; align-items: center; gap: .3rem; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: .2rem; min-height: 44px; }
-.monthpick span { min-width: 9.5rem; text-align: center; font-weight: 700; color: var(--plum); }
+.monthpick { position: relative; display: inline-flex; align-items: center; gap: .3rem; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: .2rem; min-height: 44px; }
+.monthpick .mp-label { min-width: 9.5rem; text-align: center; font-weight: 700; color: var(--plum); background: none; border: 0; padding: .4rem .6rem; font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; }
+.monthpick .mp-label:hover, .monthpick .mp-arrow:hover { background: var(--cream); }
+.monthpick .mp-label span { font-size: .75em; color: var(--muted); }
+.monthpick .mp-arrow { width: 34px; height: 34px; border: 0; background: none; border-radius: 8px; font-size: 1.3rem; line-height: 1; color: var(--plum); cursor: pointer; }
+.mp-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: .7rem; width: 272px; max-width: 92vw; }
+.mp-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; color: var(--plum); }
+.mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+.mp-m { border: 0; background: var(--cream); border-radius: 10px; padding: .6rem 0; font: inherit; font-weight: 600; color: var(--plum); cursor: pointer; }
+.mp-m:hover { background: var(--rose-soft); }
+.mp-m.on { background: var(--plum); color: #fff; }
 .empty { text-align: center; padding: 2.2rem 1rem; color: var(--ink); }
 .page-head h1 { letter-spacing: -.01em; }
 
@@ -369,7 +378,7 @@ table.t tfoot td { border-top: 2px solid var(--line); padding-top: .6rem; }
 .filters .field { flex: 1 1 150px; }
 .filters .field.fixed { flex: 0 0 auto; }
 .filters .monthpick { width: 100%; justify-content: space-between; }
-.filters .monthpick span { min-width: 0; flex: 1; }
+.filters .monthpick .mp-label { min-width: 0; flex: 1; }
 @media (max-width: 719px) { .toolbar { padding: .7rem; } .filters .field { flex: none; } }
 @media (max-width: 340px) { .filters { grid-template-columns: 1fr; } }
 
