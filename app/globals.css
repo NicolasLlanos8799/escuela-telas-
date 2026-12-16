@@ -471,3 +471,10 @@ details > summary { cursor: pointer; }
 .terms { text-align: right; } @media (max-width: 599px) { .terms { text-align: left; } }
 .admin-main .total-bar { bottom: 0 !important; }
 .admin-main .total-bar .row { max-width: 1180px; margin: 0 auto; }
+
+/* Loader global */
+.gl-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; overflow: hidden; background: rgba(0,0,0,.06); }
+.gl-bar::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--rose); border-radius: 3px; animation: gl-slide 1s ease-in-out infinite; }
+@keyframes gl-slide { from { left: -40%; } to { left: 100%; } }
+.gl-block { position: fixed; inset: 0; z-index: 290; background: rgba(255,255,255,.55); display: grid; place-items: center; cursor: progress; }
+.gl-block .spinner { width: 38px; height: 38px; border-width: 4px; }

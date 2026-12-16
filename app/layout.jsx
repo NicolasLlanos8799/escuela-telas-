@@ -1,4 +1,5 @@
 import './globals.css';
+import GlobalLoader from '@/components/GlobalLoader';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
@@ -16,7 +17,7 @@ export const viewport = { themeColor: '#2e1a47', width: 'device-width', initialS
 export default function RootLayout({ children }) {
   return (
     <html lang="es-AR">
-      <body>{children}</body>
+      <body>{children}<GlobalLoader /></body>
     </html>
   );
 }
