@@ -100,7 +100,7 @@ export function useConfirm() {
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-/** Selector de mes "‹ Diciembre 2026 ›" en español. value/onChange usan 'YYYY-MM'. */
+/** Selector de mes: se elige mes y año de las listas, o se avanza con Anterior/Siguiente. value/onChange usan 'YYYY-MM'. */
 export function MonthPicker({ value, onChange }) {
   if (!value) return null;
   const [y, m] = value.split('-').map(Number);
@@ -108,7 +108,12 @@ export function MonthPicker({ value, onChange }) {
   return (
     <div className="monthpick" role="group" aria-label="Mes">
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(-1)} aria-label="Mes anterior">Anterior</button>
-      <span>{MESES[m - 1]} {y}</span>
+      <select aria-label="Mes" value={m} onChange={(e) => onChange(`${y}-${String(e.target.value).padStart(2, '0')}`)} style={{ width: 'auto', fontWeight: 700 }}>
+        {MESES.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+      </select>
+      <select aria-label="Año" value={y} onChange={(e) => onChange(`${e.target.value}-${String(m).padStart(2, '0')}`)} style={{ width: 'auto', fontWeight: 700 }}>
+        {Array.from({ length: 9 }, (_, i) => y - 5 + i).map((yy) => <option key={yy} value={yy}>{yy}</option>)}
+      </select>
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => shift(1)} aria-label="Mes siguiente">Siguiente</button>
     </div>
   );
