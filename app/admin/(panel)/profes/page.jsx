@@ -145,6 +145,7 @@ function TeacherModal({ teacher, programs, onClose, onSaved, onReload }) {
 export default function Profes() {
   const [data, setData] = useState(null);
   const [modal, setModal] = useState(null); // null | 'new' | teacher
+  const [q, setQ] = useState('');
   const [toastEl, toast] = useToast();
   const [confirmEl, confirm] = useConfirm();
   const load = useCallback(() => api('/api/admin/teachers').then(setData), []);
@@ -166,6 +167,9 @@ export default function Profes() {
     catch (e) { toast(e.message, 'bad'); }
   }
 
+  const norm = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const nq = norm(q.trim());
+  const shownTeachers = !nq ? data.teachers : data.teachers.filter((t) => norm([t.name, t.email, ...(t.classes || []).map((c) => c.name)].join(' ')).includes(nq));
   const missing = data.teachers.filter((t) => t.active && t.commission_percent === null && !(t.commission_tiers || []).length);
   return (
     <>
@@ -175,7 +179,9 @@ export default function Profes() {
       {missing.length > 0 && <Alert kind="warn">Falta cargar el porcentaje de: {missing.map((t) => t.name).join(', ')}. Sin porcentaje no se calcula lo que le corresponde en la liquidación.</Alert>}
       {data.teachers.length === 0 && <div className="card"><Empty title="Todavía no hay profes">Agregá la primera con “+ Agregar profe”.</Empty></div>}
       {confirmEl}
-      {data.teachers.map((t) => (
+      {data.teachers.length > 0 && <div className="card flat" style={{ marginBottom: '1rem' }}><Field label="Buscar profe"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, email o clase" /></Field></div>}
+      {shownTeachers.length === 0 && data.teachers.length > 0 && <div className="card"><Empty title="Sin resultados">Ninguna profe coincide con “{q}”.</Empty></div>}
+      {shownTeachers.map((t) => (
         <div className={`item${t.active ? '' : ' off'}`} key={t.id}>
           <div className="item-head">
             <div>
