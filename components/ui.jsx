@@ -1,6 +1,6 @@
 'use client';
 // Piezas de interfaz compartidas por la cuenta de las familias y el panel.
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, useId, Children, isValidElement } from 'react';
 
 export function Field({ label, hint, error, children, className = '' }) {
   return (
@@ -201,5 +201,186 @@ export function Pager({ pager }) {
         <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => go(page + 1)}>Siguiente</button>
       </div>
     </nav>
+  );
+}
+
+
+/* ==========================================================================
+   Selectores propios (reemplazan al <select> y al <input type="date"> del navegador).
+   Mantienen la misma interfaz: value + onChange(e) con e.target.value.
+   ========================================================================== */
+
+/** Posiciona un panel flotante (position: fixed) bajo el campo, o arriba si no entra. */
+function usePopup(open, close, anchorRef, popRef, minWidth) {
+  const [pos, setPos] = useState(null);
+  useLayoutEffect(() => {
+    if (!open) { setPos(null); return; }
+    const a = anchorRef.current.getBoundingClientRect();
+    const h = popRef.current ? popRef.current.offsetHeight : 260;
+    const w = Math.max(a.width, minWidth || 0);
+    const below = window.innerHeight - a.bottom;
+    const up = below < h + 12 && a.top > below;
+    const left = Math.max(8, Math.min(a.left, window.innerWidth - w - 8));
+    const room = (up ? a.top : below) - 12;
+    setPos({ left, width: w, maxHeight: Math.max(160, room), ...(up ? { bottom: window.innerHeight - a.top + 4 } : { top: a.bottom + 4 }) });
+  }, [open, anchorRef, popRef, minWidth]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (!anchorRef.current?.contains(e.target) && !popRef.current?.contains(e.target)) close(); };
+    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); anchorRef.current?.querySelector('button')?.focus(); } };
+    const scroll = (e) => { if (!popRef.current?.contains(e.target)) close(); };
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key, true);
+    window.addEventListener('scroll', scroll, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key, true);
+      window.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', close);
+    };
+  }, [open, close, anchorRef, popRef]);
+  return pos;
+}
+
+const textOf = (ch) => Children.toArray(ch).map((x) => (typeof x === 'object' ? '' : String(x))).join('');
+function collectOptions(children, out = []) {
+  Children.forEach(children, (c) => {
+    if (!isValidElement(c)) return;
+    if (c.type === 'option') out.push({ value: String(c.props.value ?? textOf(c.props.children)), label: textOf(c.props.children), disabled: !!c.props.disabled });
+    else if (c.props?.children) collectOptions(c.props.children, out);
+  });
+  return out;
+}
+
+/** Desplegable: se usa igual que <select>, con <option> adentro. */
+export function Select({ value, onChange, children, disabled, className = '', id, 'aria-label': ariaLabel }) {
+  const opts = collectOptions(children);
+  const cur = String(value ?? '');
+  const sel = opts.find((o) => o.value === cur);
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const anchor = useRef(null); const pop = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  const pos = usePopup(open, close, anchor, pop);
+  const uid = useId();
+
+  useEffect(() => {
+    if (!open || !pos) return;
+    pop.current?.querySelector('[data-hi="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [open, hi, pos]);
+
+  const openIt = () => { if (disabled) return; setHi(Math.max(0, opts.findIndex((o) => o.value === cur))); setOpen(true); };
+  const pick = (o) => { if (o.disabled) return; setOpen(false); anchor.current?.querySelector('button')?.focus(); if (o.value !== cur) onChange?.({ target: { value: o.value } }); };
+  const step = (d) => { let i = hi; for (let n = 0; n < opts.length; n++) { i = (i + d + opts.length) % opts.length; if (!opts[i].disabled) break; } setHi(i); };
+  const onKey = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) openIt(); else step(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!open) openIt(); else if (opts[hi]) pick(opts[hi]); }
+    else if (e.key === 'Home' && open) { e.preventDefault(); setHi(0); }
+    else if (e.key === 'End' && open) { e.preventDefault(); setHi(opts.length - 1); }
+    else if (e.key === 'Tab') setOpen(false);
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+      const i = opts.findIndex((o, k) => k > (open ? hi : -1) && o.label.toLowerCase().startsWith(e.key.toLowerCase()));
+      const j = i >= 0 ? i : opts.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
+      if (j >= 0) { if (open) setHi(j); else pick(opts[j]); }
+    }
+  };
+
+  return (
+    <div className={`xsel ${className}`} ref={anchor}>
+      <button type="button" id={id} className={`xsel-btn${sel && sel.value === '' ? ' ph' : ''}`} disabled={disabled} aria-label={ariaLabel}
+        aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? uid : undefined}
+        onClick={() => (open ? setOpen(false) : openIt())} onKeyDown={onKey}>
+        <span className="xsel-val">{sel ? sel.label : ''}</span>
+        <svg className="xsel-ico" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <ul className="xpop xlist" id={uid} role="listbox" ref={pop} style={pos ? { ...pos, position: 'fixed' } : { position: 'fixed', visibility: 'hidden', top: 0, left: 0 }}>
+          {opts.map((o, i) => (
+            <li key={o.value + ':' + i} role="option" aria-selected={o.value === cur} aria-disabled={o.disabled || undefined}
+              data-hi={i === hi} className={`xopt${o.value === cur ? ' sel' : ''}${i === hi ? ' hi' : ''}${o.disabled ? ' off' : ''}`}
+              onMouseEnter={() => setHi(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}>
+              <span>{o.label || '\u00a0'}</span>{o.value === cur && <span aria-hidden="true">✓</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const MESES_CAL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const parseIso = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; };
+const todayIso = () => { const t = new Date(); return iso(t.getFullYear(), t.getMonth(), t.getDate()); };
+
+/** Calendario propio: se usa igual que <input type="date"> (value 'AAAA-MM-DD', min, max). */
+export function DateInput({ value, onChange, min, max, disabled, className = '', id, placeholder = 'dd/mm/aaaa' }) {
+  const cur = parseIso(value);
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState('days');
+  const [nav, setNav] = useState({ y: 2000, m: 0 });
+  const anchor = useRef(null); const pop = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  const pos = usePopup(open, close, anchor, pop, 288);
+
+  const openIt = () => {
+    if (disabled) return;
+    const base = cur || parseIso(todayIso());
+    setNav({ y: base.y, m: base.m }); setView('days'); setOpen(true);
+  };
+  const out = (v) => (min && v < min) || (max && v > max);
+  const set = (v) => { setOpen(false); anchor.current?.querySelector('button')?.focus(); onChange?.({ target: { value: v } }); };
+  const shift = (dm) => setNav(({ y, m }) => { const t = y * 12 + m + dm; return { y: Math.floor(t / 12), m: ((t % 12) + 12) % 12 }; });
+
+  const first = (new Date(nav.y, nav.m, 1).getDay() + 6) % 7;
+  const total = new Date(nav.y, nav.m + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)];
+  const yearBase = Math.floor(nav.y / 12) * 12;
+  const t = todayIso();
+
+  return (
+    <div className={`xsel xdate ${className}`} ref={anchor}>
+      <button type="button" id={id} className={`xsel-btn${cur ? '' : ' ph'}`} disabled={disabled} aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => (open ? setOpen(false) : openIt())}>
+        <span className="xsel-val">{cur ? `${pad(cur.d)}/${pad(cur.m + 1)}/${cur.y}` : placeholder}</span>
+        <svg className="xsel-ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M3 8.5h14M7 2.8v3M13 2.8v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+      </button>
+      {open && (
+        <div className="xpop xcal" role="dialog" aria-label="Elegir fecha" ref={pop} style={pos ? { ...pos, position: 'fixed' } : { position: 'fixed', visibility: 'hidden', top: 0, left: 0 }}>
+          <div className="xcal-head">
+            <button type="button" className="xcal-nav" aria-label="Anterior" onClick={() => (view === 'days' ? shift(-1) : view === 'months' ? setNav((n) => ({ ...n, y: n.y - 1 })) : setNav((n) => ({ ...n, y: n.y - 12 })))}>‹</button>
+            <button type="button" className="xcal-title" onClick={() => setView(view === 'days' ? 'months' : view === 'months' ? 'years' : 'days')}>
+              {view === 'days' ? `${MESES_CAL[nav.m]} ${nav.y}` : view === 'months' ? nav.y : `${yearBase} – ${yearBase + 11}`}
+            </button>
+            <button type="button" className="xcal-nav" aria-label="Siguiente" onClick={() => (view === 'days' ? shift(1) : view === 'months' ? setNav((n) => ({ ...n, y: n.y + 1 })) : setNav((n) => ({ ...n, y: n.y + 12 })))}>›</button>
+          </div>
+          {view === 'days' && (
+            <div className="xcal-grid">
+              {DIAS.map((d) => <span key={d} className="xcal-dow">{d}</span>)}
+              {cells.map((d, i) => {
+                if (!d) return <span key={'e' + i} />;
+                const v = iso(nav.y, nav.m, d);
+                return <button type="button" key={v} disabled={out(v)} className={`xcal-day${v === value ? ' sel' : ''}${v === t ? ' today' : ''}`} onClick={() => set(v)}>{d}</button>;
+              })}
+            </div>
+          )}
+          {view === 'months' && (
+            <div className="xcal-pick">
+              {MESES_CAL.map((n, i) => <button type="button" key={n} className={`xcal-cell${cur && cur.y === nav.y && cur.m === i ? ' sel' : ''}`} onClick={() => { setNav({ y: nav.y, m: i }); setView('days'); }}>{n.slice(0, 3)}</button>)}
+            </div>
+          )}
+          {view === 'years' && (
+            <div className="xcal-pick">
+              {Array.from({ length: 12 }, (_, i) => yearBase + i).map((y) => <button type="button" key={y} className={`xcal-cell${cur && cur.y === y ? ' sel' : ''}`} onClick={() => { setNav({ y, m: nav.m }); setView('months'); }}>{y}</button>)}
+            </div>
+          )}
+          <div className="xcal-foot">
+            <button type="button" className="xcal-link" disabled={out(t)} onClick={() => set(t)}>Hoy</button>
+            {value ? <button type="button" className="xcal-link" onClick={() => set('')}>Borrar</button> : null}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

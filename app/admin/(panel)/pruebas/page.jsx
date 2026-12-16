@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useToast } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useToast, Select } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR } from '@/lib/dates';
@@ -32,7 +32,7 @@ function Action({ trial, action, onClose, onDone }) {
       <Alert kind="bad">{error}</Alert>
       {action === 'paid' && <>
         <p>Importe: <strong>{formatMoney(trial.amount)}</strong>. Le avisamos por email que quedó confirmada.</p>
-        <Field label="Cómo pagó"><select value={method} onChange={(e) => setMethod(e.target.value)}><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo en la escuela</option></select></Field>
+        <Field label="Cómo pagó"><Select value={method} onChange={(e) => setMethod(e.target.value)}><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo en la escuela</option></Select></Field>
       </>}
       {action === 'reject' && <Field label="Motivo (se lo mostramos y se lo mandamos por email)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej.: el importe no coincide" maxLength={300} /></Field>}
       {action === 'cancel' && <>

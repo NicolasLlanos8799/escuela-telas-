@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Empty, Field, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePager, useConfirm, useToast } from '@/components/ui';
+import { Empty, Field, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePager, useConfirm, useToast, Select } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
@@ -31,7 +31,7 @@ function ChangePlan({ enrollment, onClose, onDone, toast }) {
   return (
     <Modal title="Cambiar de plan" onClose={onClose} wide>
       <p className="muted small">Plan actual: <strong>{enrollment.label}</strong>. El cambio <strong>rige desde el mes siguiente</strong>: la cuota de este mes no se modifica y no se cobra otra inscripción.</p>
-      <Field label="Plan nuevo"><select value={planId} onChange={(e) => { setPlanId(e.target.value); setPicked([]); }}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</select></Field>
+      <Field label="Plan nuevo"><Select value={planId} onChange={(e) => { setPlanId(e.target.value); setPicked([]); }}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</Select></Field>
       {plan && comps.map((it) => {
         const gs = prog.groups.filter((g) => g.component === it.component && g.active);
         return (
@@ -163,10 +163,10 @@ function Alumnas() {
       </PageHead>
       <div className="toolbar"><div className="filters">
         <Field label="Buscar"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI o responsable" /></Field>
-        <Field label="Profe"><select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
-        <Field label="Clase"><select value={program} onChange={(e) => setProgram(e.target.value)}><option value="">Todas</option>{cat.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-        <Field label="Documentación"><select value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
-          <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></select></Field>
+        <Field label="Profe"><Select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
+        <Field label="Clase"><Select value={program} onChange={(e) => setProgram(e.target.value)}><option value="">Todas</option>{cat.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
+        <Field label="Documentación"><Select value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
+          <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></Select></Field>
       </div></div>
       <Tabs value={status} onChange={setStatus} items={CHIPS} />
 

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, PageHead, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
+import { Alert, Field, PageHead, Spinner, Tabs, useConfirm, useToast, Select } from '@/components/ui';
 import PushPrompt from '@/components/PushPrompt';
 import { api } from '@/lib/clientApi';
 
@@ -88,7 +88,7 @@ export default function Configuracion() {
           <div className="grid2">
             <Field label="Se paga del día 1 al día…" hint="Ese día es el último sin recargo (y el del aviso “hoy vence”)."><input type="number" min="1" max="28" value={s.fee_due_day} onChange={set('fee_due_day')} /></Field>
             <Field label="Días para pagar la primera cuota" hint="Si alguien se inscribe pasado el vencimiento, tiene estos días antes del recargo."><input type="number" min="0" max="31" value={s.new_enrollment_grace_days} onChange={set('new_enrollment_grace_days')} /></Field>
-            <Field label="Tipo de recargo"><select value={s.surcharge_type} onChange={set('surcharge_type')}><option value="percent">Porcentaje de la cuota</option><option value="fixed">Monto fijo ($)</option></select></Field>
+            <Field label="Tipo de recargo"><Select value={s.surcharge_type} onChange={set('surcharge_type')}><option value="percent">Porcentaje de la cuota</option><option value="fixed">Monto fijo ($)</option></Select></Field>
           </div>
           <p className="muted small" style={{ margin: '.2rem 0 .8rem' }}>El recargo sube por tramos. Con los valores actuales: del 1 al {s.fee_due_day} sin recargo, del {Number(s.fee_due_day) + 1} al {s.surcharge_tier1_until_day} recargo de {s.surcharge_type === 'percent' ? `${s.surcharge_value}%` : `$${s.surcharge_value}`}, del {Number(s.surcharge_tier1_until_day) + 1} al {s.block_after_day} recargo de {s.surcharge_type === 'percent' ? `${s.surcharge2_value}%` : `$${s.surcharge2_value}`}, y pasado el {s.block_after_day} la alumna no puede ingresar hasta que regularice.</p>
           <div className="grid2">
