@@ -260,7 +260,7 @@ export default function Grupos() {
       <PageHead title="Clases y grupos" sub={`Año ${cat.year} · qué se dicta, en qué horarios y a qué precio`} />
 
       <div className="card">
-        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><a className="btn btn-ghost btn-sm" href="/admin/profes">Porcentajes y clases de cada profe</a><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
+        <div className="row between"><h2 style={{ margin: 0 }}>Profes</h2><div className="row"><button className="btn btn-ghost btn-sm" onClick={() => open('teacher', null, { active: true })}>+ Agregar</button></div></div>
         <div className="chip-row" style={{ marginTop: '.7rem' }}>
           {cat.teachers.map((t) => <button key={t.id} className="chip" style={{ opacity: t.active ? 1 : .5 }} onClick={() => open('teacher', t)}>{t.name}{t.active ? '' : ' (inactiva)'}{t.has_access ? ' ' : ''}</button>)}
           {cat.teachers.length === 0 && <span className="muted">Agregá primero a las profes: cada cuota se asigna a la profe de su clase.</span>}
