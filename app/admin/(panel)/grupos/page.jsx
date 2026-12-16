@@ -66,6 +66,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
           if ((e.label || '') !== (g.label || '')) patch.label = e.label || '';
           const gd = [...(g.days || [])].sort().join(); const ed = [...(e.days || [])].sort().join();
           if (gd !== ed) { if (!e.days?.length) throw new Error('Elegí al menos un día en cada grupo.'); patch.days = e.days; }
+          if (item.kind === 'regular' && Number(e.monthly_fee) !== Number(g.monthly_fee)) { if (!(Number(e.monthly_fee) >= 0)) throw new Error('La cuota no es válida.'); patch.monthly_fee = Number(e.monthly_fee); }
           if (e.start_time !== String(g.start_time).slice(0, 5)) patch.start_time = e.start_time;
           if (e.end_time !== String(g.end_time).slice(0, 5)) patch.end_time = e.end_time;
           if (Object.keys(patch).length) await api(`/api/admin/catalog/group/${g.id}`, { method: 'PATCH', json: patch });
@@ -95,7 +96,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         }
         if (f.type === 'info') return <p key={f.key} className="small" style={{ background: 'var(--info-soft)', color: 'var(--info)', padding: '.6rem .8rem', borderRadius: 8, margin: '0 0 .9rem' }}>{f.label}</p>;
         if (f.type === 'group-caps') {
-          const cur = (g) => v.gedit?.[g.id] || { label: g.label || '', days: g.days || [], start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5), capacity: g.capacity };
+          const cur = (g) => v.gedit?.[g.id] || { label: g.label || '', days: g.days || [], start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5), capacity: g.capacity, monthly_fee: g.monthly_fee };
           const upd = (g, k, val) => set('gedit', { ...(v.gedit || {}), [g.id]: { ...cur(g), [k]: val } });
           return (
             <Field key={f.key} label={f.label} hint="Podés cambiar nombre, días, horario y cupo de cada grupo. El cupo no puede ser menor que las alumnas ya inscriptas.">
@@ -110,6 +111,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
                       <input type="time" value={e.start_time} onChange={(ev) => upd(g, 'start_time', ev.target.value)} style={{ width: 120 }} />
                       <input type="time" value={e.end_time} onChange={(ev) => upd(g, 'end_time', ev.target.value)} style={{ width: 120 }} />
                       <input type="number" min={Math.max(1, g.taken)} max="200" title="Cupo" style={{ width: 90 }} value={e.capacity} onChange={(ev) => upd(g, 'capacity', ev.target.value)} />
+                      {item.kind === 'regular' && <input type="number" min="0" step="0.01" title="Cuota mensual ($)" placeholder="Cuota $" style={{ width: 120 }} value={e.monthly_fee} onChange={(ev) => upd(g, 'monthly_fee', ev.target.value)} />}
                     </div>
                   </div>
                 );
@@ -151,6 +153,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
 
 function GroupsTable({ p, cat, open, toggleActive }) {
   const pager = usePager(p.groups, 10);
+  const single = p.kind === 'regular' && p.groups.length === 1; // con un solo grupo, Editar/Desactivar de la clase alcanzan
   return (
     <div className="item-body">
       <div className="table-wrap cards">
@@ -163,7 +166,7 @@ function GroupsTable({ p, cat, open, toggleActive }) {
                 <td data-l="Horario">{g.schedule}</td>
                 <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}{g.full && <> <Badge kind="bad">Completo</Badge></>}</td>
                 {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
-                <td className="num act"><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-quiet btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button><button className="btn btn-quiet btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></div></td>
+                <td className="num act">{single ? null : <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-quiet btn-sm" onClick={() => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p)}>Editar</button><button className="btn btn-quiet btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></div>}</td>
               </tr>
             ))}
           </tbody></table>
@@ -213,7 +216,7 @@ export default function Grupos() {
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
-      ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),
+      ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario, cupo y cuota' }] : []),
       ...(isNew ? [
         { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: 'Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
         { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
