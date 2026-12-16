@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Alert, Field, PageHead, Spinner } from '@/components/ui';
+import { Alert, Field, PageHead, Spinner, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '' };
@@ -105,7 +105,7 @@ export default function Inscribir() {
         <div className="card">
           <h2>2. Alumna</h2>
           {client && client.students.length > 0 && (
-            <Field label="¿Quién?"><select value={studentId} onChange={(e) => setStudentId(e.target.value)}>{client.students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name}</option>)}<option value="new">Otra alumna nueva</option></select></Field>
+            <Field label="¿Quién?"><Select value={studentId} onChange={(e) => setStudentId(e.target.value)}>{client.students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name}</option>)}<option value="new">Otra alumna nueva</option></Select></Field>
           )}
           {(!client || studentId === 'new') && (
             <>
@@ -113,7 +113,7 @@ export default function Inscribir() {
                 <Field label="Nombre" error={errors.first_name}><input value={s.first_name} onChange={setS1('first_name')} /></Field>
                 <Field label="Apellido" error={errors.last_name}><input value={s.last_name} onChange={setS1('last_name')} /></Field>
                 <Field label="DNI" error={errors.dni}><input inputMode="numeric" value={s.dni} onChange={setS1('dni')} /></Field>
-                <Field label="Fecha de nacimiento" error={errors.birth_date}><input type="date" value={s.birth_date} onChange={setS1('birth_date')} /></Field>
+                <Field label="Fecha de nacimiento" error={errors.birth_date}><DateInput value={s.birth_date} onChange={setS1('birth_date')} /></Field>
                 <Field label="Contacto de emergencia" error={errors.emergency_name}><input value={s.emergency_name} onChange={setS1('emergency_name')} /></Field>
                 <Field label="Teléfono de emergencia" error={errors.emergency_phone}><input value={s.emergency_phone} onChange={setS1('emergency_phone')} /></Field>
               </div>
@@ -150,7 +150,7 @@ export default function Inscribir() {
             return (
               <div key={p.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.9rem' }}>
                 <strong>{p.name}</strong>
-                <Field label="Plan"><select value={pp?.planId || ''} onChange={(e) => setPlan({ ...plan, [p.id]: e.target.value ? { planId: Number(e.target.value), groupIds: [] } : undefined })}><option value="">Ninguno</option>{p.plans.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+                <Field label="Plan"><Select value={pp?.planId || ''} onChange={(e) => setPlan({ ...plan, [p.id]: e.target.value ? { planId: Number(e.target.value), groupIds: [] } : undefined })}><option value="">Ninguno</option>{p.plans.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
                 {pl && pl.items.map((it) => (
                   <div key={it.component}>
                     <div className="label">{COMPONENT[it.component]} — elegí {it.count}</div>
@@ -171,7 +171,7 @@ export default function Inscribir() {
       {(client || newClient) && (
         <div className="card">
           <h2>Opciones</h2>
-          {cat.renewalYear && <Field label="Año"><select value={opt.year} onChange={(e) => setOpt({ ...opt, year: e.target.value })}><option value={cat.year}>{cat.year} (actual)</option><option value={cat.renewalYear}>{cat.renewalYear} (renovación)</option></select></Field>}
+          {cat.renewalYear && <Field label="Año"><Select value={opt.year} onChange={(e) => setOpt({ ...opt, year: e.target.value })}><option value={cat.year}>{cat.year} (actual)</option><option value={cat.renewalYear}>{cat.renewalYear} (renovación)</option></Select></Field>}
           <label className="check"><input type="checkbox" checked={opt.approve} onChange={(e) => setOpt({ ...opt, approve: e.target.checked })} /><span>Competencia: confirmar directamente (sin pasar por aprobación)</span></label>
           <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.force} onChange={(e) => setOpt({ ...opt, force: e.target.checked })} /><span>Permitir pasarse del cupo y de la edad indicada de la clase</span></label>
           <label className="check" style={{ marginTop: '.5rem' }}><input type="checkbox" checked={opt.notify} onChange={(e) => setOpt({ ...opt, notify: e.target.checked })} /><span>Avisar por email</span></label>

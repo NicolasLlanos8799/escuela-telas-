@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Spinner } from '@/components/ui';
+import { Alert, Badge, Spinner, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { DAY_NAMES, parseDate, formatDateAR } from '@/lib/dates';
 
@@ -43,7 +43,7 @@ export default function AttendanceSheet({ apiBase, groupId, onSaved }) {
   return (
     <div className="card flat" style={{ marginTop: '.7rem' }}>
       <div className="row between" style={{ alignItems: 'flex-end' }}>
-        <label className="field" style={{ margin: 0 }}><span className="label">Día de la clase</span><input type="date" value={date} max={today()} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
+        <label className="field" style={{ margin: 0 }}><span className="label">Día de la clase</span><DateInput value={date} max={today()} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
         {sheet && <span className="muted small">{DAY_NAMES[parseDate(date).getUTCDay()]} {formatDateAR(date)}</span>}
       </div>
       {sheet && !sheet.scheduled && <Alert kind="warn">Este grupo no tiene clase ese día ({sheet.group.schedule}). Si igual se dio, podés tomar lista.</Alert>}

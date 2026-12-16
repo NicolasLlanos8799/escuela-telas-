@@ -1,7 +1,7 @@
 'use client';
 import { Fragment, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Field, Spinner, useConfirm } from '@/components/ui';
+import { Alert, Field, Spinner, useConfirm, Select, DateInput } from '@/components/ui';
 import { useUser } from '@/components/AccountShell';
 import { api } from '@/lib/clientApi';
 import PhotoPick from '@/components/PhotoPick';
@@ -206,10 +206,10 @@ function Form() {
       {students.length > 0 && (
         <div className="card">
           <Field label="¿A quién inscribís?">
-            <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+            <Select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
               {students.map((x) => <option key={x.id} value={x.id}>{x.first_name} {x.last_name} (ya cargado/a)</option>)}
               <option value="new">Otra persona (cargar datos nuevos)</option>
-            </select>
+            </Select>
           </Field>
         </div>
       )}
@@ -232,7 +232,7 @@ function Form() {
                 <Field label="Nombre" error={errors.first_name}><input type="text" value={s.first_name} onChange={set('first_name')} autoComplete="off" /></Field>
                 <Field label="Apellido" error={errors.last_name}><input type="text" value={s.last_name} onChange={set('last_name')} autoComplete="off" /></Field>
                 {forWho === 'me' && <Field label="DNI" error={errors.dni}><input type="text" inputMode="numeric" value={s.dni} onChange={set('dni')} placeholder="Sin puntos" /></Field>}
-                <Field label="Fecha de nacimiento" error={errors.birth_date}><input type="date" value={s.birth_date} onChange={set('birth_date')} max={today} /></Field>
+                <Field label="Fecha de nacimiento" error={errors.birth_date}><DateInput value={s.birth_date} onChange={set('birth_date')} max={today} /></Field>
                 <Field label="Celular" error={errors.phone}><input type="tel" inputMode="tel" value={s.phone} onChange={set('phone')} /></Field>
                 {forWho === 'me' && <Field label="Email" error={errors.email}><input type="email" value={s.email} onChange={set('email')} /></Field>}
               </div>
@@ -331,10 +331,10 @@ function Form() {
                 {alreadyIn(p) ? <p className="muted small">Ya tiene lugar en competencia.</p> : (
                   <>
                     <Field label="Plan">
-                      <select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
+                      <Select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
                         <option value="">No me interesa competencia</option>
                         {p.plans.map((pl) => <option key={pl.id} value={pl.id}>{pl.name} — {formatMoney(pl.monthly_fee)} por mes</option>)}
-                      </select>
+                      </Select>
                     </Field>
                     {plan && <>
                       {plan.description && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}

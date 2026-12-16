@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Field, Spinner } from '@/components/ui';
+import { Alert, Field, Spinner, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_NAMES } from '@/lib/dates';
@@ -68,26 +68,26 @@ export default function Prueba() {
               <div className="card">
                 <h2>1. Elegí la actividad y el día</h2>
                 <Field label="Actividad" error={fieldErrors.program}>
-                  <select value={v.programId} onChange={(e) => setV((x) => ({ ...x, programId: e.target.value, groupId: '', date: '' }))}>
+                  <Select value={v.programId} onChange={(e) => setV((x) => ({ ...x, programId: e.target.value, groupId: '', date: '' }))}>
                     <option value="">Elegí una actividad…</option>
                     {opts.programs.map((p) => <option key={p.id} value={p.id}>{p.name}{p.level_label ? ` · ${p.level_label}` : ''}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 {program?.description && <p className="muted small">{program.description}</p>}
                 {program && (
                   <Field label="Horario">
-                    <select value={v.groupId} onChange={(e) => setV((x) => ({ ...x, groupId: e.target.value, date: '' }))}>
+                    <Select value={v.groupId} onChange={(e) => setV((x) => ({ ...x, groupId: e.target.value, date: '' }))}>
                       <option value="">Elegí un horario…</option>
                       {program.groups.map((g) => <option key={g.id} value={g.id}>{[g.label, g.schedule].filter(Boolean).join(' — ')}</option>)}
-                    </select>
+                    </Select>
                   </Field>
                 )}
                 {group && (
                   <Field label="Día de la clase" error={fieldErrors.date}>
-                    <select value={v.date} onChange={set('date')}>
+                    <Select value={v.date} onChange={set('date')}>
                       <option value="">Elegí un día…</option>
                       {group.dates.map((d) => <option key={d} value={d}>{dateLabel(d)}</option>)}
-                    </select>
+                    </Select>
                   </Field>
                 )}
               </div>
@@ -97,7 +97,7 @@ export default function Prueba() {
                 <p className="muted small">Son de la persona que va a hacer la clase. Si es menor de edad, completá igual los datos del menor y el adulto responsable.</p>
                 <div className="grid2">
                   <Field label="Nombre y apellido" error={fieldErrors.fullName}><input type="text" autoComplete="name" value={v.fullName} onChange={set('fullName')} /></Field>
-                  <Field label="Fecha de nacimiento" error={fieldErrors.birthDate}><input type="date" value={v.birthDate} onChange={set('birthDate')} /></Field>
+                  <Field label="Fecha de nacimiento" error={fieldErrors.birthDate}><DateInput value={v.birthDate} onChange={set('birthDate')} /></Field>
                   <Field label="Email" hint="Ahí te mandamos la reserva." error={fieldErrors.email}><input type="email" autoComplete="email" value={v.email} onChange={set('email')} /></Field>
                   <Field label="Teléfono / WhatsApp" error={fieldErrors.phone}><input type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} /></Field>
                 </div>
