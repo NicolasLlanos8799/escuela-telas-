@@ -1,16 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useSchoolName } from '@/lib/useSchool';
 
 /** Marco común de login / registro / recuperación (familias y panel). */
 export default function AuthCard({ title, subtitle, children, footer }) {
-  const [name, setName] = useState('IFA Acrobacias');
-  useEffect(() => {
-    fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school?.name && setName(d.school.name)).catch(() => {});
-  }, []);
+  const name = useSchoolName();
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <a href="/" className="auth-brand"><img className="logo lg" src="/logo.png" alt="" />{name}</a>
+        <a href="/" className="auth-brand"><img className="logo lg" src="/logo-sm.png" alt="" />{name}</a>
         <div className="card">
           <h1 style={{ fontSize: '1.4rem' }}>{title}</h1>
           {subtitle && <p className="muted">{subtitle}</p>}

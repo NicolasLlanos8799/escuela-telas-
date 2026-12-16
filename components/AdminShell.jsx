@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { api } from '@/lib/clientApi';
+import { useSchoolName } from '@/lib/useSchool';
 
 const I = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const ICONS = {
@@ -47,9 +49,9 @@ function Links({ pathname, badge, onGo }) {
       {items.map(([href, label, icon, exact]) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
-          <a key={href} href={href} onClick={onGo} className={`nav${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+          <Link key={href} href={href} onClick={onGo} className={`nav${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
             {ICONS[icon]}<span>{label}</span>{badge[href] > 0 && <span className="count">{badge[href]}</span>}
-          </a>
+          </Link>
         );
       })}
     </div>
@@ -59,12 +61,11 @@ function Links({ pathname, badge, onGo }) {
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const [counts, setCounts] = useState({});
-  const [name, setName] = useState('IFA Acrobacias');
+  const name = useSchoolName();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    api('/api/admin/summary').then((d) => setCounts(d.counts || {})).catch(() => {});
-    fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school?.name && setName(d.school.name)).catch(() => {});
+    api('/api/admin/counts').then((d) => setCounts(d.counts || {})).catch(() => {});
     setOpen(false);
   }, [pathname]);
 
@@ -98,21 +99,21 @@ export default function AdminShell({ children }) {
     <div className="admin">
       <header className="admin-top">
         <button className="burger" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open}>Menú</button>
-        <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
-        {(badge['/admin/cuotas'] > 0) && <a href="/admin/cuotas?status=review" className="pill-alert">{badge['/admin/cuotas']} por revisar</a>}
+        <Link href="/admin" className="brand"><img className="logo" src="/logo-sm.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></Link>
+        {(badge['/admin/cuotas'] > 0) && <Link href="/admin/cuotas?status=review" className="pill-alert">{badge['/admin/cuotas']} por revisar</Link>}
       </header>
       {open && (
         <div className="admin-drawer">
           <div className="scrim" onClick={() => setOpen(false)} />
           <nav aria-label="Panel">
-            <a href="/admin" className="brand" style={{ padding: '.2rem .85rem .6rem' }}><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
+            <Link href="/admin" className="brand" style={{ padding: '.2rem .85rem .6rem' }}><img className="logo" src="/logo-sm.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></Link>
             <Links pathname={pathname} badge={badge} onGo={() => setOpen(false)} />
             {foot}
           </nav>
         </div>
       )}
       <nav className="admin-nav" aria-label="Panel">
-        <a href="/admin" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></a>
+        <Link href="/admin" className="brand"><img className="logo" src="/logo-sm.png" alt="" /><span><span className="bt">{name}</span><small>Panel</small></span></Link>
         <Links pathname={pathname} badge={badge} />
         {foot}
       </nav>

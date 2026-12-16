@@ -41,7 +41,7 @@ export default async function Home() {
     <>
       <header className="site-header">
         <div className="container">
-          <a href="/" className="brand"><img className="logo" src="/logo.png" alt="" /><span><span className="bt">{settings.business_name}</span>{settings.business_subtitle && <small>{settings.business_subtitle}</small>}</span></a>
+          <a href="/" className="brand"><img className="logo" src="/logo-sm.png" alt="" /><span><span className="bt">{settings.business_name}</span>{settings.business_subtitle && <small>{settings.business_subtitle}</small>}</span></a>
           <nav className="row">
             {about.length > 0 && <a className="nav-link" href="#historia">Nuestra historia</a>}
             <a className="nav-link" href="#clases">Clases</a>

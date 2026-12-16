@@ -11,9 +11,8 @@ export const GET = withAdmin(async () => {
   const settings = await getSettings();
   const today = todayIn(settings.timezone);
   const period = periodOf(today);
-  const fees = await listFees({ period }, settings, today);
-
-  const { rows: [counts] } = await query(
+  const feesP = listFees({ period }, settings, today);
+  const countsP = query(
     `SELECT
        (SELECT COUNT(*)::int FROM enrollments WHERE status = 'active' AND year = $1) AS active_enrollments,
        (SELECT COUNT(DISTINCT student_id)::int FROM enrollments WHERE status = 'active' AND year = $1) AS active_students,
@@ -26,7 +25,7 @@ export const GET = withAdmin(async () => {
        (SELECT COUNT(*)::int FROM trial_classes WHERE status = 'review') AS trials_to_review`,
     [settings.enrollment_year]
   );
-  const { rows: occupancy } = await query(
+  const occupancyP = query(
     `SELECT g.id, p.name AS program_name, g.label, g.capacity, COALESCE(t.name, '') AS teacher_name,
             (SELECT COUNT(*)::int FROM enrollment_groups eg JOIN enrollments e ON e.id = eg.enrollment_id
               WHERE eg.group_id = g.id AND e.status IN ('pending','active') AND (e.year = $1 OR p.starts_on IS NOT NULL)) AS taken
@@ -34,5 +33,7 @@ export const GET = withAdmin(async () => {
       WHERE g.active AND p.active ORDER BY p.sort_order, p.id, g.sort_order, g.start_time`,
     [settings.enrollment_year]
   );
+  // Las tres consultas son independientes: se hacen en paralelo.
+  const [fees, { rows: [counts] }, { rows: occupancy }] = await Promise.all([feesP, countsP, occupancyP]);
   return ok({ period, today, dueDay: settings.fee_due_day, counts, occupancy, ...summarize(fees) });
 });

@@ -33,6 +33,11 @@ const nextConfig = {
         ],
       },
       {
+        // Imágenes estáticas: que el navegador las guarde y no las pida en cada visita.
+        source: '/:file(logo-sm\\.png|logo\\.png|favicon.*\\.png|apple-touch-icon\\.png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
         // El service worker tiene que poder controlar todo el sitio y no quedar cacheado.
         source: '/sw.js',
         headers: [

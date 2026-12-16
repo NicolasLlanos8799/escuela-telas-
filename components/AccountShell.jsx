@@ -1,8 +1,10 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Spinner } from '@/components/ui';
 import { api } from '@/lib/clientApi';
+import { useSchoolName } from '@/lib/useSchool';
 
 const UserContext = createContext(null);
 export const useUser = () => useContext(UserContext);
@@ -18,11 +20,10 @@ const NAV = [
 export default function AccountShell({ children }) {
   const pathname = usePathname();
   const [user, setUser] = useState(null);
-  const [school, setSchool] = useState({ name: 'IFA Acrobacias' });
+  const schoolName = useSchoolName();
 
   useEffect(() => {
-    api('/api/account/auth/me').then((d) => setUser(d.user)).catch(() => { window.location.href = `/account/login?next=${encodeURIComponent(pathname)}`; });
-    fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school && setSchool(d.school)).catch(() => {});
+    api('/api/account/auth/me').then((d) => setUser(d.user)).catch(() => { window.location.href = `/account/login?next=${encodeURIComponent(window.location.pathname)}`; });
   }, [pathname]);
 
   async function logout() {
@@ -35,7 +36,7 @@ export default function AccountShell({ children }) {
     <UserContext.Provider value={user}>
       <header className="shell-top">
         <div className="container">
-          <a href="/" className="brand"><img className="logo" src="/logo.png" alt="" /><span>{school.name}</span></a>
+          <a href="/" className="brand"><img className="logo" src="/logo-sm.png" alt="" /><span>{schoolName}</span></a>
           <div className="row">
             <span className="muted small hide-sm">{user.name}</span>
             <button className="btn btn-ghost btn-sm" onClick={logout}>Salir</button>
@@ -43,21 +44,21 @@ export default function AccountShell({ children }) {
         </div>
         <div className="container">
           <nav className="tabs" aria-label="Secciones">
-            {NAV.map(([href, label]) => <a key={href} href={href} className={`tab${pathname === href ? ' active' : ''}`} aria-current={pathname === href ? 'page' : undefined}>{label}</a>)}
+            {NAV.map(([href, label]) => <Link key={href} href={href} className={`tab${pathname === href ? ' active' : ''}`} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>)}
           </nav>
         </div>
       </header>
       <main className="container page">
         {user.pendingDocs?.length > 0 && (
-          <a href="/account/alumnas" className="alert warn" style={{ display: 'block', marginBottom: '1rem', textDecoration: 'none', color: 'inherit' }}>
+          <Link href="/account/alumnas" className="alert warn" style={{ display: 'block', marginBottom: '1rem', textDecoration: 'none', color: 'inherit' }}>
             <strong>Falta documentación:</strong> {user.pendingDocs.map((d) => `${d.name} (${d.missing.join(' y ')})`).join(' · ')}. Tocá acá para subirla.
-          </a>
+          </Link>
         )}
         {children}
       </main>
       <nav className="bottom-nav" aria-label="Secciones">
         {NAV.map(([href, label, icon]) => (
-          <a key={href} href={href} className={pathname === href ? 'on' : ''} aria-current={pathname === href ? 'page' : undefined}>{icon}<span>{label}</span></a>
+          <Link key={href} href={href} className={pathname === href ? 'on' : ''} aria-current={pathname === href ? 'page' : undefined}>{icon}<span>{label}</span></Link>
         ))}
       </nav>
     </UserContext.Provider>

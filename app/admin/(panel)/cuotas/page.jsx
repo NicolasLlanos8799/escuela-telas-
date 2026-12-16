@@ -122,7 +122,7 @@ function Cuotas() {
   }, [period, teacher, status, search, area, season]);
 
   useEffect(() => { const t = setTimeout(() => load().catch((e) => toast(e.message, 'bad')), search ? 250 : 0); return () => clearTimeout(t); }, [load]);
-  useEffect(() => { api('/api/admin/catalog').then((d) => setTeachers(d.teachers)); }, []);
+  useEffect(() => { api('/api/admin/catalog?only=teachers').then((d) => setTeachers(d.teachers)); }, []);
 
   const act = (fee, json, okMsg) => async () => {
     try { await api(`/api/admin/fees/${fee.id}`, { method: 'PATCH', json }); toast(okMsg); load(); } catch (e) { toast(e.message, 'bad'); }
