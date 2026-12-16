@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Alert, Badge, Empty, Field, Modal, MonthPicker, PageHead, Pager, SectionHead, Spinner, Stat, StatusBadge, Tabs, usePager, useConfirm, useToast, Select, DateInput } from '@/components/ui';
+import { Alert, Badge, Empty, Field, Modal, FilterBar, PageHead, Pager, SectionHead, Spinner, Stat, StatusBadge, Tabs, usePager, useConfirm, useToast, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, monthLabel } from '@/lib/dates';
@@ -140,21 +140,14 @@ function Cuotas() {
           <button className="btn btn-primary btn-sm" onClick={async () => { const d = await api('/api/admin/fees', { method: 'POST' }); toast(d.created ? `Se generaron ${d.created} cuotas.` : 'Las cuotas del mes ya estaban generadas.'); load(); }}>Generar cuotas del mes</button>
       </PageHead>
 
-      <div className="toolbar"><div className="filters">
-        <Field label="Mes" className="fixed"><MonthPicker value={period} onChange={setPeriod} /></Field>
-        <Field label="Área">
-          <Select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></Select>
-        </Field>
-        <Field label="Período">
-          <Select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></Select>
-        </Field>
-        <Field label="Profe">
-          <Select value={teacher} onChange={(e) => setTeacher(e.target.value)}>
-            <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
-          </Select>
-        </Field>
-        <Field label="Buscar alumna"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre" /></Field>
-      </div></div>
+      <FilterBar period={period} onPeriod={setPeriod} search={search} onSearch={setSearch} searchPlaceholder="Buscar alumna por nombre…"
+        onClear={(area || season || teacher || search) ? () => { setArea(''); setSeason(''); setTeacher(''); setSearch(''); } : null}>
+        <Select pill label="Área" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></Select>
+        <Select pill label="Período" value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></Select>
+        <Select pill label="Profe" value={teacher} onChange={(e) => setTeacher(e.target.value)}>
+          <option value="">Todas</option>{teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">Sin profe</option>
+        </Select>
+      </FilterBar>
 
       <div className="stats" style={{ marginBottom: '1.2rem' }}>
         <Stat kind="ok" onClick={() => setStatus('paid')} on={status === 'paid'} l={`Cobrado · ${t.paid} cuota${t.paid === 1 ? '' : 's'}`} n={formatMoney(t.paidAmount)} />

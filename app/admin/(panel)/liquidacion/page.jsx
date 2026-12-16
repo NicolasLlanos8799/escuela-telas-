@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Empty, Field, MonthPicker, PageHead, Pager, Spinner, Stat, usePager, Select } from '@/components/ui';
+import { Alert, Empty, Field, FilterBar, PageHead, Pager, Spinner, Stat, usePager, Select } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR } from '@/lib/dates';
@@ -97,11 +97,10 @@ export default function Liquidacion() {
   return (
     <>
       <PageHead title="Liquidación a profes" sub="Cuotas pagas por grupo y lo que le corresponde a cada profe" />
-      <div className="toolbar"><div className="filters">
-        <Field label="Mes" className="fixed"><MonthPicker value={period} onChange={setPeriod} /></Field>
-        <Field label="Área"><Select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></Select></Field>
-        <Field label="Período"><Select value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></Select></Field>
-      </div></div>
+      <FilterBar period={period} onPeriod={setPeriod} onClear={(area || season) ? () => { setArea(''); setSeason(''); } : null}>
+        <Select pill label="Área" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todo</option><option value="general">Clases generales</option><option value="competencia">Competencia</option></Select>
+        <Select pill label="Período" value={season} onChange={(e) => setSeason(e.target.value)}><option value="">Todo</option><option value="verano">Verano / Pretemporada</option><option value="regular">Año regular</option></Select>
+      </FilterBar>
       {error && <Alert kind="bad">{error}</Alert>}
       {!data && !error && <Spinner />}
       {data && (

@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Empty, Field, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePager, useConfirm, useToast, Select } from '@/components/ui';
+import { Empty, Field, FilterBar, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePager, useConfirm, useToast, Select } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
@@ -161,13 +161,13 @@ function Alumnas() {
       <PageHead title="Alumnos/as" sub={list ? `${list.length} resultado${list.length === 1 ? '' : 's'}` : ''}>
         <a className="btn btn-primary btn-sm" href="/admin/inscribir">+ Inscribir a mano</a>
       </PageHead>
-      <div className="toolbar"><div className="filters">
-        <Field label="Buscar"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, DNI o responsable" /></Field>
-        <Field label="Profe"><Select value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
-        <Field label="Clase"><Select value={program} onChange={(e) => setProgram(e.target.value)}><option value="">Todas</option>{cat.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-        <Field label="Documentación"><Select value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
-          <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></Select></Field>
-      </div></div>
+      <FilterBar search={q} onSearch={setQ} searchPlaceholder="Buscar por nombre, DNI o responsable…"
+        onClear={(q || teacher || program || docs || missing) ? () => { setQ(''); setTeacher(''); setProgram(''); setDocs(''); setMissing(false); } : null}>
+        <Select pill label="Profe" value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">Todas</option>{cat.teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>
+        <Select pill label="Clase" value={program} onChange={(e) => setProgram(e.target.value)}><option value="">Todas</option>{cat.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
+        <Select pill label="Documentación" value={missing ? 'missing' : docs} onChange={(e) => { const v = e.target.value; setMissing(v === 'missing'); setDocs(v === 'missing' ? '' : v); }}>
+          <option value="">Todas</option><option value="missing">Incompleta</option><option value="pendiente">A revisar</option><option value="aprobado">Aprobada</option><option value="observado">Observada</option></Select>
+      </FilterBar>
       <Tabs value={status} onChange={setStatus} items={CHIPS} />
 
       {!list ? <Spinner /> : (

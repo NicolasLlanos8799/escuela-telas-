@@ -124,6 +124,9 @@ export function MonthPicker({ value, onChange }) {
       <button type="button" className="mp-arrow" onClick={() => shift(1)} aria-label="Mes siguiente">›</button>
       {open && (
         <div className="mp-pop">
+          <div className="mp-short">
+            {[['Este mes', 0], ['Mes pasado', -1]].map(([n, d]) => { const t = new Date(); const x = new Date(t.getFullYear(), t.getMonth() + d, 1); return <button key={n} type="button" onClick={() => { onChange(`${x.getFullYear()}-${pad(x.getMonth() + 1)}`); setOpen(false); }}>{n}</button>; })}
+          </div>
           <div className="mp-year">
             <button type="button" className="mp-arrow" onClick={() => setYear(year - 1)} aria-label="Año anterior">‹</button>
             <strong>{year}</strong>
@@ -136,6 +139,25 @@ export function MonthPicker({ value, onChange }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Barra de filtros: arriba el mes (opcional) y la búsqueda; abajo los filtros como píldoras
+ *  (<Select pill label="…">). Muestra "Limpiar filtros" cuando onClear viene definido. */
+export function FilterBar({ period, onPeriod, search, onSearch, searchPlaceholder = 'Buscar…', onClear, children }) {
+  return (
+    <div className="filterbar">
+      {(period !== undefined || onSearch) && (
+        <div className="fb-top">
+          {period !== undefined && <MonthPicker value={period} onChange={onPeriod} />}
+          {onSearch && <div className="fb-search"><input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder={searchPlaceholder} aria-label="Buscar" /></div>}
+        </div>
+      )}
+      <div className="fb-pills">
+        {children}
+        {onClear && <button type="button" className="fb-clear" onClick={onClear}>Limpiar filtros</button>}
+      </div>
     </div>
   );
 }
@@ -278,7 +300,7 @@ function collectOptions(children, out = []) {
 }
 
 /** Desplegable: se usa igual que <select>, con <option> adentro. */
-export function Select({ value, onChange, children, disabled, className = '', id, 'aria-label': ariaLabel }) {
+export function Select({ value, onChange, children, disabled, className = '', id, pill = false, label, 'aria-label': ariaLabel }) {
   const opts = collectOptions(children);
   const cur = String(value ?? '');
   const sel = opts.find((o) => o.value === cur);
@@ -311,10 +333,11 @@ export function Select({ value, onChange, children, disabled, className = '', id
   };
 
   return (
-    <div className={`xsel ${className}`} ref={anchor}>
-      <button type="button" id={id} className={`xsel-btn${sel && sel.value === '' ? ' ph' : ''}`} disabled={disabled} aria-label={ariaLabel}
+    <div className={`xsel${pill ? ' xpill' : ''} ${className}`} ref={anchor}>
+      <button type="button" id={id} className={`xsel-btn${sel && sel.value === '' ? ' ph' : ''}${pill && sel && sel.value !== '' ? ' active' : ''}`} disabled={disabled} aria-label={ariaLabel || label}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? uid : undefined}
         onClick={() => (open ? setOpen(false) : openIt())} onKeyDown={onKey}>
+        {label && <span className="xsel-lbl">{label}</span>}
         <span className="xsel-val">{sel ? sel.label : ''}</span>
         <svg className="xsel-ico" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>

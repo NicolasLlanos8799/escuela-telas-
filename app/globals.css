@@ -528,3 +528,33 @@ details > summary { cursor: pointer; }
 .xcal-link { border: 0; background: transparent; color: var(--rose); font: inherit; font-weight: 650; font-size: .88rem; cursor: pointer; padding: .3rem .5rem; border-radius: 8px; }
 .xcal-link:hover:not(:disabled) { background: var(--rose-soft); }
 .xcal-link:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---- barra de filtros nueva ---- */
+.filterbar { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: .9rem 1rem; display: flex; flex-direction: column; gap: .8rem; margin-bottom: 1rem; }
+.fb-top { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.fb-search { flex: 1 1 260px; position: relative; }
+.fb-search::before { content: ''; position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236f6680' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E"); }
+.fb-search input { width: 100%; height: 48px; padding: 0 1rem 0 2.5rem; border: 1.5px solid var(--line); border-radius: 14px; font: inherit; background: #fff; }
+.fb-search input:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
+.fb-pills { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.fb-clear { margin-left: auto; border: 0; background: none; color: var(--rose); font: inherit; font-weight: 700; cursor: pointer; padding: .4rem .6rem; border-radius: 8px; }
+.fb-clear:hover { background: var(--rose-soft); }
+.xsel.xpill { width: auto; }
+.xpill .xsel-btn { width: auto; min-height: 38px; padding: .35rem .8rem; border-radius: 999px; font-weight: 600; color: var(--plum); gap: .4rem; }
+.xpill .xsel-lbl { color: var(--muted); font-weight: 500; }
+.xpill .xsel-btn.active { background: var(--plum); border-color: var(--plum); color: #fff; }
+.xpill .xsel-btn.active .xsel-lbl { color: #ddd0ee; } .xpill .xsel-btn.active .xsel-ico { color: #fff; }
+/* mes en cápsula */
+.filterbar .monthpick { background: var(--cream); border: 0; border-radius: 14px; padding: 4px; min-height: 0; }
+.filterbar .monthpick .mp-label { background: #fff; box-shadow: 0 1px 2px rgba(46,26,71,.1); font-size: 1.1rem; font-weight: 800; padding: .5rem 1rem; min-width: 12.5rem; }
+.filterbar .monthpick .mp-label span { color: var(--rose); }
+.filterbar .monthpick .mp-arrow:hover { background: #fff; }
+.mp-short { display: flex; gap: .4rem; margin-bottom: .6rem; }
+.mp-short button { border: 0; border-radius: 999px; background: var(--rose-soft); color: var(--plum-2); font: inherit; font-size: .82rem; font-weight: 700; padding: .3rem .7rem; cursor: pointer; }
+@media (max-width: 719px) {
+  .filterbar { padding: .7rem; }
+  .fb-top { flex-direction: column; align-items: stretch; }
+  .filterbar .monthpick { width: 100%; justify-content: space-between; } .filterbar .monthpick .mp-label { flex: 1; min-width: 0; }
+  .fb-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .fb-pills > * { flex: none; }
+  .fb-clear { margin-left: 0; white-space: nowrap; }
+}
