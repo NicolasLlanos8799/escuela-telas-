@@ -528,3 +528,134 @@ details > summary { cursor: pointer; }
 .xcal-link { border: 0; background: transparent; color: var(--rose); font: inherit; font-weight: 650; font-size: .88rem; cursor: pointer; padding: .3rem .5rem; border-radius: 8px; }
 .xcal-link:hover:not(:disabled) { background: var(--rose-soft); }
 .xcal-link:disabled { opacity: .4; cursor: not-allowed; }
+
+
+/* ==========================================================================
+   IFA public landing — visual direction approved in December 2026
+   Scoped to .ifa-home so account/admin screens keep their existing design.
+   ========================================================================== */
+.ifa-home {
+  --ifa-night: #180f19;
+  --ifa-night-2: #28152b;
+  --ifa-plum: #582b5d;
+  --ifa-lilac: #c88bea;
+  --ifa-lilac-light: #e0b4f2;
+  --ifa-paper: #f8f3f0;
+  --ifa-ink: #211923;
+  --ifa-muted: #776d76;
+  color: var(--ifa-ink);
+  background: var(--ifa-paper);
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+.ifa-home a { color: inherit; text-decoration: none; }
+.ifa-header {
+  min-height: 76px; padding: 0 clamp(22px, 7vw, 92px); display: flex;
+  align-items: center; justify-content: space-between; gap: 28px;
+  background: #1b111b; color: #fff; position: relative; z-index: 5;
+}
+.ifa-brand { display: inline-flex; align-items: center; gap: 8px; color: #fff !important; flex: none; }
+.ifa-mark { color: var(--ifa-lilac); font-family: Georgia, serif; font-size: 42px; font-style: italic; line-height: .8; transform: skew(-12deg); }
+.ifa-word { font: 48px/.9 Georgia, serif; letter-spacing: -4px; }
+.ifa-brand-caption { margin-left: 13px; padding-left: 15px; border-left: 1px solid #6d596d; font-size: 9px; line-height: 1.55; letter-spacing: .2em; }
+.ifa-nav { display: flex; align-items: center; gap: clamp(18px, 3.5vw, 48px); }
+.ifa-nav a { font-size: 13px; color: #f7eff8; padding: 28px 0 25px; border-bottom: 2px solid transparent; }
+.ifa-nav a:hover, .ifa-nav a.active { border-color: var(--ifa-lilac); }
+.ifa-button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 0 25px; border-radius: 99px; font-size: 13px; font-weight: 700; transition: transform .2s, background .2s; }
+.ifa-button:hover { transform: translateY(-2px); }
+.ifa-button-lilac { background: var(--ifa-lilac); color: #211526 !important; }
+.ifa-button-lilac:hover { background: var(--ifa-lilac-light); }
+.ifa-button-outline { color: #fff !important; border: 1px solid rgba(255,255,255,.8); }
+.ifa-play { font-size: 10px; }
+.ifa-hero { min-height: 560px; height: min(660px, 66vw); position: relative; display: flex; align-items: center; background: var(--ifa-night); color: #fff; }
+.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=2200&q=90'); background-size: cover; background-position: center 34%; }
+.ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24,15,25,1) 0%, rgba(24,15,25,.96) 26%, rgba(24,15,25,.72) 48%, rgba(24,15,25,.08) 100%), linear-gradient(0deg, rgba(24,15,25,.22), transparent 45%); }
+.ifa-hero-content { position: relative; z-index: 1; width: min(560px, 53%); margin-left: clamp(28px, 9.2vw, 130px); padding: 54px 0 72px; }
+.ifa-eyebrow { color: #8e3ca2; font-size: 10px; letter-spacing: .24em; font-weight: 800; margin: 0 0 17px; }
+.ifa-eyebrow-light { color: var(--ifa-lilac); }
+.ifa-hero h1 { color: #fff; font: clamp(48px, 5.3vw, 76px)/.99 Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -2px; margin: 0 0 23px; }
+.ifa-hero h1 em { color: var(--ifa-lilac); font-weight: 400; }
+.ifa-hero-copy { color: rgba(255,255,255,.82); max-width: 390px; font-size: 15px; line-height: 1.65; margin-bottom: 26px; }
+.ifa-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ifa-hero-note { position: absolute; z-index: 1; bottom: 22px; left: clamp(28px, 9.2vw, 130px); right: clamp(28px, 7vw, 92px); display: flex; justify-content: space-between; color: rgba(255,255,255,.58); font-size: 9px; letter-spacing: .2em; }
+.ifa-activities { padding: 82px clamp(22px, 7vw, 92px) 58px; }
+.ifa-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 30px; }
+.ifa-section-heading h2, .ifa-how h2 { font: clamp(34px, 3.5vw, 48px)/1.05 Georgia, serif; letter-spacing: -1px; color: #201720; margin: 0 0 10px; }
+.ifa-section-intro { margin: 0; color: var(--ifa-muted); font-size: 14px; }
+.ifa-text-link { color: #783b83 !important; font-size: 12px; font-weight: 700; white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid #c99bd3; }
+.ifa-activity-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.ifa-activity-card { height: 300px; position: relative; overflow: hidden; border-radius: 15px; background: #39243a; color: #fff !important; isolation: isolate; }
+.ifa-activity-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .55s; }
+.ifa-activity-card:hover img { transform: scale(1.055); }
+.ifa-card-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,10,21,.05) 20%, rgba(19,10,21,.82) 100%); z-index: 1; }
+.ifa-card-number, .ifa-card-tag { position: absolute; top: 17px; z-index: 2; color: rgba(255,255,255,.8); font-size: 9px; letter-spacing: .17em; }
+.ifa-card-number { left: 17px; } .ifa-card-tag { right: 17px; }
+.ifa-card-bottom { position: absolute; z-index: 2; bottom: 17px; left: 18px; right: 16px; display: flex; align-items: end; justify-content: space-between; gap: 10px; }
+.ifa-card-bottom strong { display: block; font: 25px/1.05 Georgia, serif; margin-bottom: 7px; }
+.ifa-card-bottom small { display: block; max-width: 195px; color: rgba(255,255,255,.8); font-size: 10px; line-height: 1.45; }
+.ifa-card-arrow { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; background: var(--ifa-lilac); color: #241528; flex: none; }
+.ifa-demo-note { margin: 14px 0 0; font-size: 10px; color: #958995; }
+.ifa-how { display: grid; grid-template-columns: .8fr 1.7fr; gap: 55px; align-items: center; padding: 50px clamp(22px, 7vw, 92px) 82px; }
+.ifa-how-title > p:last-child { color: var(--ifa-muted); font-size: 13px; }
+.ifa-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+.ifa-step { position: relative; border-top: 1px solid #d7c6d7; padding: 22px 8px 0 0; }
+.ifa-step-index { position: absolute; top: -13px; left: 0; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: var(--ifa-lilac); color: #27172a; font-size: 10px; font-weight: 800; }
+.ifa-step-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: #f0e0f3; color: #692d75; font-size: 27px; margin-bottom: 16px; }
+.ifa-step h3 { color: #251b25; font: 20px Georgia, serif; margin: 0 0 7px; }
+.ifa-step p { color: var(--ifa-muted); font-size: 12px; line-height: 1.55; margin: 0; max-width: 190px; }
+.ifa-cta-band { margin: 0 clamp(16px, 2vw, 26px) 18px; padding: 38px clamp(25px, 5vw, 66px); min-height: 185px; border-radius: 18px; background: linear-gradient(100deg, rgba(25,14,27,.97), rgba(50,26,52,.86)), url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1500&q=80') center 42%/cover; display: flex; justify-content: space-between; align-items: center; gap: 25px; color: #fff; }
+.ifa-cta-band h2 { font: clamp(28px, 3vw, 40px)/1.05 Georgia, serif; color: #fff; margin: 0 0 9px; }
+.ifa-cta-band p:last-child { margin: 0; font-size: 13px; color: rgba(255,255,255,.75); }
+.ifa-footer { background: #1b111b; color: #fff; padding: 36px clamp(22px, 7vw, 92px) 20px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; }
+.ifa-brand-footer .ifa-word { font-size: 39px; }
+.ifa-brand-footer .ifa-mark { font-size: 36px; }
+.ifa-footer > p { color: rgba(255,255,255,.6); font-size: 11px; margin: 0; }
+.ifa-footer nav { display: flex; gap: 23px; }
+.ifa-footer nav a { font-size: 11px; color: rgba(255,255,255,.82); }
+.ifa-footer-bottom { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.13); padding-top: 17px; margin-top: 12px; display: flex; justify-content: space-between; color: rgba(255,255,255,.48); font-size: 9px; letter-spacing: .12em; }
+@media (max-width: 900px) {
+  .ifa-header { padding-inline: 24px; }
+  .ifa-nav { gap: 16px; }
+  .ifa-nav a { font-size: 11px; }
+  .ifa-activity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ifa-activity-card { height: 330px; }
+  .ifa-how { grid-template-columns: 1fr; gap: 26px; }
+}
+@media (max-width: 640px) {
+  .ifa-header { min-height: 68px; padding: 0 18px; gap: 10px; }
+  .ifa-mark { font-size: 34px; } .ifa-word { font-size: 39px; }
+  .ifa-brand-caption { font-size: 7px; margin-left: 6px; padding-left: 8px; }
+  .ifa-nav { display: none; }
+  .ifa-header-cta { min-height: 39px; padding: 0 15px; font-size: 11px; }
+  .ifa-hero { min-height: 650px; height: auto; align-items: end; }
+  .ifa-hero-image { inset: 0; background-position: 58% center; }
+  .ifa-hero-shade { background: linear-gradient(0deg, rgba(24,15,25,.98) 0%, rgba(24,15,25,.84) 43%, rgba(24,15,25,.16) 100%); }
+  .ifa-hero-content { width: auto; margin: 0; padding: 0 24px 100px; }
+  .ifa-hero h1 { font-size: clamp(45px, 12vw, 62px); letter-spacing: -1.5px; }
+  .ifa-hero-copy { font-size: 14px; max-width: 320px; }
+  .ifa-hero-actions { align-items: stretch; flex-direction: column; max-width: 290px; }
+  .ifa-hero-actions .ifa-button { justify-content: center; }
+  .ifa-hero-note { left: 24px; right: 24px; bottom: 20px; font-size: 8px; }
+  .ifa-hero-note span:last-child { text-align: right; }
+  .ifa-activities { padding: 58px 18px 38px; }
+  .ifa-section-heading { align-items: start; flex-direction: column; gap: 14px; }
+  .ifa-section-heading h2, .ifa-how h2 { font-size: 37px; }
+  .ifa-activity-grid { gap: 10px; }
+  .ifa-activity-card { height: 250px; border-radius: 12px; }
+  .ifa-card-bottom { left: 12px; right: 10px; bottom: 12px; }
+  .ifa-card-bottom strong { font-size: 20px; }
+  .ifa-card-bottom small { font-size: 9px; }
+  .ifa-card-arrow { width: 29px; height: 29px; }
+  .ifa-card-number, .ifa-card-tag { top: 12px; font-size: 7px; }
+  .ifa-how { padding: 42px 20px 55px; }
+  .ifa-steps { grid-template-columns: 1fr; gap: 30px; padding-left: 6px; }
+  .ifa-step { padding-left: 54px; padding-top: 0; border-top: 0; border-left: 1px solid #d7c6d7; min-height: 78px; }
+  .ifa-step-index { top: 0; left: -13px; }
+  .ifa-step-icon { position: absolute; left: 10px; top: 0; width: 34px; height: 34px; font-size: 20px; }
+  .ifa-step h3 { font-size: 18px; }
+  .ifa-cta-band { margin: 0 10px 12px; padding: 30px 22px; min-height: 240px; align-items: start; flex-direction: column; justify-content: center; }
+  .ifa-cta-band h2 { font-size: 31px; }
+  .ifa-footer { padding: 30px 20px 18px; grid-template-columns: 1fr; gap: 14px; }
+  .ifa-footer nav { flex-wrap: wrap; gap: 14px 20px; }
+  .ifa-footer-bottom { gap: 12px; flex-wrap: wrap; font-size: 8px; }
+}
