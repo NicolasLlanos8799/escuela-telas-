@@ -659,3 +659,60 @@ details > summary { cursor: pointer; }
   .ifa-footer nav { flex-wrap: wrap; gap: 14px 20px; }
   .ifa-footer-bottom { gap: 12px; flex-wrap: wrap; font-size: 8px; }
 }
+
+
+/* IFA identity palette — inspired by the school's Instagram profile */
+.ifa-home {
+  --ifa-night: #17131b;
+  --ifa-night-2: #24172b;
+  --ifa-plum: #7132a0;
+  --ifa-lilac: #a65be0;
+  --ifa-lilac-light: #c78af0;
+  --ifa-paper: #fbf9f5;
+  --ifa-ink: #211a23;
+  --ifa-muted: #716873;
+  --ifa-orange: #ff7428;
+  --ifa-violet: #8737bd;
+  --ifa-lime: #b9f23b;
+}
+.ifa-home .ifa-mark { color: var(--ifa-orange); }
+.ifa-home .ifa-button-lilac {
+  background: var(--ifa-orange);
+  color: #1b111b !important;
+}
+.ifa-home .ifa-button-lilac:hover { background: #ff914f; }
+.ifa-home .ifa-hero-shade {
+  background: linear-gradient(90deg, rgba(23,19,27,1) 0%, rgba(23,19,27,.96) 26%, rgba(23,19,27,.72) 48%, rgba(23,19,27,.08) 100%), linear-gradient(0deg, rgba(23,19,27,.22), transparent 45%);
+}
+.ifa-home .ifa-hero h1 em { color: var(--ifa-orange); }
+.ifa-home .ifa-eyebrow:not(.ifa-eyebrow-light) { color: var(--ifa-violet); }
+.ifa-home .ifa-eyebrow-light { color: var(--ifa-lime); }
+.ifa-home .ifa-card-arrow {
+  background: var(--ifa-lime);
+  color: #201823;
+}
+.ifa-home .ifa-step-index {
+  background: var(--ifa-orange);
+  color: #201823;
+}
+.ifa-home .ifa-step-icon {
+  background: #eee1f6;
+  color: var(--ifa-violet);
+}
+.ifa-home .ifa-text-link {
+  color: var(--ifa-violet) !important;
+  border-color: var(--ifa-orange);
+}
+.ifa-home .ifa-cta-band {
+  background: linear-gradient(100deg, rgba(23,19,27,.97), rgba(65,27,83,.87)), url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1500&q=80') center 42%/cover;
+}
+.ifa-home .ifa-header, .ifa-home .ifa-footer { background: #17131b; }
+.ifa-home .ifa-brand-caption { border-color: #765d7c; }
+.ifa-home .ifa-step { border-color: #d9c8df; }
+.ifa-home .ifa-activity-card:nth-child(4n+2) .ifa-card-tag { color: var(--ifa-lime); }
+.ifa-home .ifa-activity-card:nth-child(4n+3) .ifa-card-tag { color: #ffc09b; }
+@media (max-width: 640px) {
+  .ifa-home .ifa-hero-shade {
+    background: linear-gradient(0deg, rgba(23,19,27,.98) 0%, rgba(23,19,27,.84) 43%, rgba(23,19,27,.16) 100%);
+  }
+}
