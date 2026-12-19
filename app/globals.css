@@ -571,7 +571,7 @@ details > summary { cursor: pointer; }
 .ifa-button-outline { color: #fff !important; border: 1px solid rgba(255,255,255,.8); }
 .ifa-play { font-size: 10px; }
 .ifa-hero { min-height: 560px; height: min(660px, 66vw); position: relative; display: flex; align-items: center; background: var(--ifa-night); color: #fff; }
-.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=2200&q=90'); background-size: cover; background-position: center 34%; }
+.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('/images/hero-telas-desktop.jpg'); background-size: cover; background-position: 72% center; }
 .ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,27,1) 0%, rgba(24,15,25,.96) 26%, rgba(24,15,25,.72) 48%, rgba(24,15,25,.08) 100%), linear-gradient(0deg, rgba(24,15,25,.22), transparent 45%); }
 .ifa-hero-content { position: relative; z-index: 1; width: min(560px, 53%); margin-left: clamp(28px, 9.2vw, 130px); padding: 54px 0 72px; }
 .ifa-eyebrow { color: var(--ifa-violet); font-size: 10px; letter-spacing: .24em; font-weight: 800; margin: 0 0 17px; }
@@ -631,7 +631,7 @@ details > summary { cursor: pointer; }
   .ifa-nav { display: none; }
   .ifa-header-cta { min-height: 39px; padding: 0 15px; font-size: 11px; }
   .ifa-hero { min-height: 650px; height: auto; align-items: end; }
-  .ifa-hero-image { inset: 0; background-position: 58% center; }
+  .ifa-hero-image { inset: 0; background-image: url('/images/hero-telas-mobile.jpg'); background-position: center top; }
   .ifa-hero-shade { background: linear-gradient(0deg, rgba(24,15,25,.98) 0%, rgba(24,15,25,.84) 43%, rgba(24,15,25,.16) 100%); }
   .ifa-hero-content { width: auto; margin: 0; padding: 0 24px 100px; }
   .ifa-hero h1 { font-size: clamp(45px, 12vw, 62px); letter-spacing: -1.5px; }

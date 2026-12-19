@@ -53,7 +53,7 @@ export default function Home() {
       </header>
 
       <section className="ifa-hero">
-        <div className="ifa-hero-image" role="img" aria-label="Práctica de movimiento y acrobacia en un estudio" />
+        <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas realizando un split en el aire" />
         <div className="ifa-hero-shade" />
         <div className="ifa-hero-content">
           <p className="ifa-eyebrow ifa-eyebrow-light">ESCUELA DE ACROBACIAS · IFA</p>
