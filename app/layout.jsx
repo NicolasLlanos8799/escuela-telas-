@@ -12,7 +12,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'IFA Acrobacias', statusBarStyle: 'default' },
 };
 
-export const viewport = { themeColor: '#2e1a47', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#17131b', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (

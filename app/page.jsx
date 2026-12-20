@@ -49,7 +49,7 @@ export default function Home() {
           <a href="#escuela">La escuela</a>
           <a href="#contacto">Contacto</a>
         </nav>
-        <a className="ifa-button ifa-button-lilac ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
+        <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
       </header>
 
       <section className="ifa-hero">
@@ -60,7 +60,7 @@ export default function Home() {
           <h1>El movimiento<br />es otra forma de<br /><em>expresarte.</em></h1>
           <p className="ifa-hero-copy">Un espacio para descubrir tu fuerza, explorar el movimiento y animarte a volar.</p>
           <div className="ifa-hero-actions">
-            <a className="ifa-button ifa-button-lilac" href="#actividades">Descubrí las actividades</a>
+            <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
             <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function Home() {
           <h2>¿Lista para descubrir<br />todo lo que podés hacer?</h2>
           <p>Encontrá tu lugar en IFA.</p>
         </div>
-        <a className="ifa-button ifa-button-lilac" href="/account/inscripcion">Quiero sumarme</a>
+        <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Quiero sumarme</a>
       </section>
 
       <footer className="ifa-footer" id="contacto">
