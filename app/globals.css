@@ -702,3 +702,7 @@ details > summary { cursor: pointer; }
 
 .ifa-school { scroll-margin-top: 16px; }
 @media (max-width: 640px) { .ifa-school h2 { font-size: 32px; } }
+
+.ifa-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 28px; font-style: normal; font-size: 13px; }
+.ifa-contact a { border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
+.ifa-contact a:hover { border-color: var(--ifa-lime); }
