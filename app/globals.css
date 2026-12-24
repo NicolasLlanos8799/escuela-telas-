@@ -716,5 +716,22 @@ details > summary { cursor: pointer; }
 .ifa-home .ifa-contact-card { display: block; padding: 26px; border-radius: 15px; background: var(--ifa-paper); color: var(--ifa-night); transition: transform .2s; }
 .ifa-contact-card:hover { transform: translateY(-3px); }
 .ifa-contact-card small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--ifa-violet); margin-bottom: 10px; }
-.ifa-contact-card strong { display: block; font: 400 clamp(24px, 3vw, 34px)/1.15 Georgia, serif; margin-bottom: 18px; overflow-wrap: anywhere; }
+.ifa-contact-card strong { display: block; font: 400 clamp(23px, 2.2vw, 30px)/1.15 Georgia, serif; margin-bottom: 18px; overflow-wrap: anywhere; }
 .ifa-contact-card span { display: inline-block; padding: 12px 22px; border-radius: 99px; background: var(--ifa-orange); font-size: 13px; font-weight: 700; }
+
+/* La escuela y ¿Cómo empezar? en la portada */
+.ifa-story { display: grid; grid-template-columns: .85fr 1.15fr; margin: 0 clamp(16px, 5vw, 70px); border-radius: 22px; overflow: hidden; background: var(--ifa-night); color: #fff; scroll-margin-top: 16px; }
+.ifa-story img { width: 100%; height: 100%; min-height: 420px; max-height: 520px; object-fit: cover; object-position: center 62%; display: block; }
+.ifa-story > div { align-self: center; padding: 48px clamp(24px, 5vw, 70px); }
+.ifa-story h2 { font: 400 clamp(40px, 4.6vw, 62px)/1.02 Georgia, serif; letter-spacing: -1px; color: #fff; margin: 0 0 20px; }
+.ifa-story p:not(.ifa-eyebrow) { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.82); margin: 0 0 30px; max-width: 520px; }
+.ifa-home .ifa-how { grid-template-columns: 1fr; gap: 36px; text-align: center; padding-top: 80px; }
+.ifa-how .ifa-steps { gap: 18px; counter-reset: none; }
+.ifa-how .ifa-step { background: #fff; border: 1px solid rgba(135,55,189,.18); border-radius: 20px; padding: 34px 26px 30px; box-shadow: 0 14px 34px rgba(23,19,27,.07); }
+.ifa-how .ifa-step-index { position: static; width: 58px; height: 58px; margin: 0 auto 20px; font: 400 22px Georgia, serif; background: var(--ifa-violet); color: #fff; }
+.ifa-how .ifa-step:nth-child(2) .ifa-step-index { background: var(--ifa-orange); color: var(--ifa-night); }
+.ifa-how .ifa-step:nth-child(3) .ifa-step-index { background: var(--ifa-lime); color: var(--ifa-night); }
+.ifa-how .ifa-step h3 { font-size: 23px; }
+.ifa-how .ifa-step p { font-size: 14px; max-width: 250px; margin: 0 auto; }
+@media (max-width: 900px) { .ifa-story { grid-template-columns: 1fr; } .ifa-story img { min-height: 0; height: 320px; } }
+@media (max-width: 640px) { .ifa-story { margin: 0 12px; } .ifa-home .ifa-how { padding-top: 52px; } .ifa-how .ifa-step { min-height: 0; } }

@@ -43,11 +43,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ifa-detail-about ifa-school" id="escuela">
-        <h2>La escuela</h2>
+      <section className="ifa-story" id="escuela">
+        <img src="/images/escuela/01-premio-mejor-academia.jpg" alt="IFA premiada como Mejor Academia" loading="lazy" />
         <div>
+          <p className="ifa-eyebrow ifa-eyebrow-light">NUESTRA HISTORIA</p>
+          <h2>La escuela</h2>
           <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
-          <a className="ifa-text-link" href="/escuela">Conocé nuestra historia</a>
+          <a className="ifa-button ifa-button-primary" href="/escuela">Conocé nuestra historia</a>
         </div>
       </section>
 
@@ -59,17 +61,17 @@ export default function Home() {
         </div>
         <div className="ifa-steps">
           <article className="ifa-step">
-            <span className="ifa-step-index">01</span>
+            <span className="ifa-step-index">1</span>
             <h3>Elegí una actividad</h3>
             <p>Explorá las disciplinas y encontrá la que va con vos.</p>
           </article>
           <article className="ifa-step">
-            <span className="ifa-step-index">02</span>
+            <span className="ifa-step-index">2</span>
             <h3>Conocé los grupos</h3>
             <p>Revisá niveles, horarios y opciones disponibles.</p>
           </article>
           <article className="ifa-step">
-            <span className="ifa-step-index">03</span>
+            <span className="ifa-step-index">3</span>
             <h3>Empezá a volar</h3>
             <p>Completá tu inscripción y preparate para empezar.</p>
           </article>

@@ -29,10 +29,15 @@ export function PublicFooter() {
             <strong>Av. Alberdi 160</strong>
             <span>Cómo llegar</span>
           </a>
+          <a className="ifa-contact-card" href="https://wa.me/5493412247613" target="_blank" rel="noopener noreferrer">
+            <small>WhatsApp</small>
+            <strong>+54 9 341 224-7613</strong>
+            <span>Escribinos</span>
+          </a>
           <a className="ifa-contact-card" href="https://www.instagram.com/ifa_acrobacias" target="_blank" rel="noopener noreferrer">
             <small>Instagram</small>
             <strong>@ifa_acrobacias</strong>
-            <span>Escribinos</span>
+            <span>Seguinos</span>
           </a>
         </address>
       </div>
