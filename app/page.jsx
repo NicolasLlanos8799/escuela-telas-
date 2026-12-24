@@ -55,11 +55,16 @@ export default function Home() {
 
       <section className="ifa-start">
         <div>
-          <p className="ifa-eyebrow ifa-eyebrow-light">¿CÓMO EMPEZAR?</p>
+          <p className="ifa-eyebrow ifa-eyebrow-light">¿CÓMO ME INSCRIBO?</p>
           <h2>Empezá a <em>volar.</em></h2>
-          <p>Elegí tu actividad, mirá grupos y horarios, y completá la inscripción online. Te acompañamos desde el primer paso.</p>
+          <ol className="ifa-start-list">
+            <li>Creá tu cuenta con Google o con tu email.</li>
+            <li>Cargá los datos de quien va a cursar: vos o alguien a tu cargo.</li>
+            <li>Elegí grupo y horario, y confirmá la inscripción.</li>
+            <li>Pagá por transferencia y subí el comprobante en «Mis cuotas».</li>
+          </ol>
           <div className="ifa-hero-actions">
-            <a className="ifa-button ifa-button-primary" href="#actividades">Elegir actividad</a>
+            <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribirme</a>
             <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>
           </div>
         </div>
