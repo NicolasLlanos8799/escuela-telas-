@@ -33,7 +33,7 @@ export function PublicFooter() {
       <nav aria-label="Navegación del pie">
         <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a><a href="#contacto">Contacto</a>
       </nav>
-      <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA Acrobacias</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
+      <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA · Instituto de Formación Aérea</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>
   );
 }
