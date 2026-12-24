@@ -1,5 +1,5 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
-import ActivityCards from '@/components/ActivityCards';
+import { ACTIVITIES } from '@/lib/activities';
 
 export default function Home() {
   return (
@@ -18,62 +18,62 @@ export default function Home() {
             <a className="ifa-button ifa-button-outline" href="/escuela">Conocé la escuela</a>
           </div>
         </div>
+        <div className="ifa-hero-note"><span>01 / 04</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
       </section>
 
       <section className="ifa-activities" id="actividades">
         <div className="ifa-section-heading">
           <div>
-            <p className="ifa-eyebrow ifa-eyebrow-light">DESCUBRÍ IFA</p>
+            <p className="ifa-eyebrow">DESCUBRÍ IFA</p>
             <h2>Encontrá tu disciplina.</h2>
             <p className="ifa-section-intro">Elegí la actividad que más te inspire y conocé las opciones para empezar.</p>
           </div>
-          <a className="ifa-button ifa-button-outline" href="/actividades">Ver opciones</a>
+          <a className="ifa-text-link" href="/actividades">Ver opciones</a>
         </div>
-        <ActivityCards />
+        <div className="ifa-activity-grid">
+          {ACTIVITIES.map((activity, i) => (
+            <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
+              <span className="ifa-card-number">0{i + 1} / 0{ACTIVITIES.length}</span>
+              <span className="ifa-card-tag">{activity.tag}</span>
+              <span className="ifa-card-bottom">
+                <span><strong>{activity.title}</strong><small>{activity.description}</small></span>
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
 
-      <section className="ifa-about" id="escuela">
-        <div className="ifa-about-photos">
-          <img src="/images/escuela/01-premio-mejor-academia.jpg" alt="Premio a la Mejor Academia para IFA" loading="lazy" />
-          <img src="/images/escuela/02-copa-mejor-academia.jpg" alt="Copa Mejor Academia de Fénix Art Unlimited" loading="lazy" />
-        </div>
+      <section className="ifa-detail-about ifa-school" id="escuela">
+        <h2>La escuela</h2>
         <div>
-          <p className="ifa-eyebrow">LA ESCUELA</p>
-          <h2>Formamos atletas del aire.</h2>
           <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
-          <dl className="ifa-facts">
-            <div><dt>6</dt><dd>años formando en acrobacia aérea</dd></div>
-            <div><dt>+13</dt><dd>años de enseñanza de su fundadora</dd></div>
-            <div><dt>1°</dt><dd>Mejor Academia, Fénix Art Unlimited</dd></div>
-          </dl>
-          <a className="ifa-button ifa-button-dark" href="/escuela">Conocé nuestra historia</a>
+          <a className="ifa-text-link" href="/escuela">Conocé nuestra historia</a>
         </div>
       </section>
 
       <section className="ifa-how">
         <div className="ifa-how-title">
-          <p className="ifa-eyebrow ifa-eyebrow-light">¿CÓMO EMPEZAR?</p>
+          <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
           <h2>Sumarte es fácil.</h2>
           <p>Te acompañamos desde el primer paso.</p>
         </div>
-        <ol className="ifa-steps">
-          <li><span>1</span><h3>Elegí una actividad</h3><p>Explorá las disciplinas y encontrá la que va con vos.</p></li>
-          <li><span>2</span><h3>Conocé los grupos</h3><p>Revisá niveles, horarios y opciones disponibles.</p></li>
-          <li><span>3</span><h3>Empezá a volar</h3><p>Completá tu inscripción y preparate para empezar.</p></li>
-        </ol>
-      </section>
-
-      <section className="ifa-final">
-        <div>
-          <p className="ifa-eyebrow">TU PRÓXIMO PASO</p>
-          <h2>¿Lista para descubrir todo lo que podés hacer?</h2>
-          <p>Encontrá tu lugar en IFA.</p>
-          <div className="ifa-hero-actions">
-            <a className="ifa-button ifa-button-dark" href="/account/inscripcion">Quiero sumarme</a>
-            <a className="ifa-button ifa-button-line" href="/prueba">Clase de prueba</a>
-          </div>
+        <div className="ifa-steps">
+          <article className="ifa-step">
+            <span className="ifa-step-index">01</span>
+            <h3>Elegí una actividad</h3>
+            <p>Explorá las disciplinas y encontrá la que va con vos.</p>
+          </article>
+          <article className="ifa-step">
+            <span className="ifa-step-index">02</span>
+            <h3>Conocé los grupos</h3>
+            <p>Revisá niveles, horarios y opciones disponibles.</p>
+          </article>
+          <article className="ifa-step">
+            <span className="ifa-step-index">03</span>
+            <h3>Empezá a volar</h3>
+            <p>Completá tu inscripción y preparate para empezar.</p>
+          </article>
         </div>
-        <img src="/images/escuela/04-acrobacia-en-telas.jpg" alt="" loading="lazy" />
       </section>
 
       <PublicFooter />

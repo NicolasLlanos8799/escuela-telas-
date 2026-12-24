@@ -1,9 +1,5 @@
 import './globals.css';
-import { Bricolage_Grotesque, Manrope } from 'next/font/google';
 import GlobalLoader from '@/components/GlobalLoader';
-
-const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
-const text = Manrope({ subsets: ['latin'], variable: '--font-text', display: 'swap' });
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
@@ -20,7 +16,7 @@ export const viewport = { themeColor: '#17131b', width: 'device-width', initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es-AR" className={`${display.variable} ${text.variable}`}>
+    <html lang="es-AR">
       <body>{children}<GlobalLoader /></body>
     </html>
   );

@@ -21,15 +21,27 @@ export function PublicHeader({ active }) {
 export function PublicFooter() {
   return (
     <footer className="ifa-footer" id="contacto">
+      <div className="ifa-footer-contact">
+        <p className="ifa-eyebrow ifa-eyebrow-light">CONTACTO</p>
+        <h2>Vení a conocernos.</h2>
+        <address>
+          <a className="ifa-contact-card" href="https://maps.app.goo.gl/HCDdbnvNyKCkD8ys5" target="_blank" rel="noopener noreferrer">
+            <small>Dónde estamos</small>
+            <strong>Av. Alberdi 160</strong>
+            <span>Cómo llegar</span>
+          </a>
+          <a className="ifa-contact-card" href="https://www.instagram.com/ifa_acrobacias" target="_blank" rel="noopener noreferrer">
+            <small>Instagram</small>
+            <strong>@ifa_acrobacias</strong>
+            <span>Escribinos</span>
+          </a>
+        </address>
+      </div>
       <a className="ifa-brand ifa-brand-footer" href="/">
         <span className="ifa-mark">I</span><span className="ifa-word">IFA</span>
         <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
       </a>
       <p>Un espacio para moverte, crear y crecer.</p>
-      <address className="ifa-contact">
-        <a href="https://maps.app.goo.gl/HCDdbnvNyKCkD8ys5" target="_blank" rel="noopener noreferrer">Av. Alberdi 160 · Ver en el mapa</a>
-        <a href="https://www.instagram.com/ifa_acrobacias" target="_blank" rel="noopener noreferrer">Instagram @ifa_acrobacias</a>
-      </address>
       <nav aria-label="Navegación del pie">
         <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a><a href="#contacto">Contacto</a>
       </nav>
