@@ -53,19 +53,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ifa-start">
-        <h2>¿Cómo me inscribo?</h2>
-        <div>
-          <ol className="ifa-start-list">
-            <li>Creá tu cuenta con Google o con tu email.</li>
-            <li>Cargá los datos de quien va a cursar: vos o alguien a tu cargo.</li>
-            <li>Elegí grupo y horario, y confirmá la inscripción.</li>
-            <li>Pagá por transferencia y subí el comprobante en «Mis cuotas».</li>
-          </ol>
-          <div className="ifa-hero-actions">
-            <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribirme</a>
-            <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>
-          </div>
+      <section className="ifa-how">
+        <div className="ifa-how-title">
+          <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
+          <h2>Sumarte es fácil.</h2>
+          <p>Te acompañamos desde el primer paso.</p>
+        </div>
+        <div className="ifa-steps">
+          <a className="ifa-step" href="#actividades">
+            <span className="ifa-step-index">1</span>
+            <h3>Elegí una actividad</h3>
+            <p>Explorá las disciplinas y encontrá la que va con vos.</p>
+            <span className="ifa-step-more">Ver actividades</span>
+          </a>
+          <a className="ifa-step" href="/actividades">
+            <span className="ifa-step-index">2</span>
+            <h3>Conocé los grupos</h3>
+            <p>Revisá niveles, horarios y opciones disponibles.</p>
+            <span className="ifa-step-more">Ver grupos y horarios</span>
+          </a>
+          <a className="ifa-step" href="/account/inscripcion">
+            <span className="ifa-step-index">3</span>
+            <h3>Empezá a volar</h3>
+            <p>Completá tu inscripción y preparate para empezar.</p>
+            <span className="ifa-step-more">Inscribirme</span>
+          </a>
         </div>
       </section>
 
