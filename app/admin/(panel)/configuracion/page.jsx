@@ -132,6 +132,7 @@ export default function Configuracion() {
             <Field label="Teléfono / WhatsApp"><input type="text" value={s.phone || ''} onChange={set('phone')} /></Field>
             <Field label="Dirección"><input type="text" value={s.address || ''} onChange={set('address')} /></Field>
             <Field label="Instagram" hint="Solo el usuario, sin @ (por ejemplo: ifa.acrobacias)."><input type="text" value={s.instagram || ''} onChange={set('instagram')} /></Field>
+            <Field label="TikTok" hint="El usuario (por ejemplo: ifa_acrobacias) o el link del perfil."><input type="text" value={s.tiktok || ''} onChange={set('tiktok')} /></Field>
           </div>
           <Field label="Nuestra historia" hint="Se muestra en la web pública. Separá los párrafos con una línea en blanco. Si lo dejás vacío, la sección no aparece."><textarea rows={8} value={s.about_text || ''} onChange={set('about_text')} placeholder={'Cómo nació la escuela, quiénes la hacen, qué la hace especial…'} /></Field>
           <Field label="Email de la escuela" hint="Recibe los avisos de inscripciones, bajas y pagos, y sirve para recuperar la contraseña del panel."><input type="email" value={s.notify_owner_email || ''} onChange={set('notify_owner_email')} /></Field>
