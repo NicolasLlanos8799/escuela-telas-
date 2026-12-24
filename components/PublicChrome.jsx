@@ -3,7 +3,6 @@ export function PublicHeader({ active }) {
   return (
     <header className="ifa-header">
       <a className="ifa-brand" href="/" aria-label="IFA Instituto de Formación Aérea, inicio">
-        <span className="ifa-mark">I</span>
         <span className="ifa-word">IFA</span>
         <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
       </a>
@@ -18,22 +17,45 @@ export function PublicHeader({ active }) {
   );
 }
 
+const icon = (paths) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>
+);
+
+const CONTACT = [
+  { label: 'WhatsApp', value: '+54 9 341 224-7613', href: 'https://wa.me/5493412247613',
+    icon: icon(<><path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z" /><path d="M9 8.5c0 3.8 2.7 6.5 6.5 6.5l1-1.6-2.3-1.1-.9 1c-1.4-.6-2.5-1.7-3.1-3.1l1-.9-1.1-2.3z" /></>) },
+  { label: 'Instagram', value: '@ifa_acrobacias', href: 'https://www.instagram.com/ifa_acrobacias',
+    icon: icon(<><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></>) },
+  { label: 'Dirección', value: 'Av. Alberdi 160', href: 'https://maps.app.goo.gl/HCDdbnvNyKCkD8ys5',
+    icon: icon(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>) },
+];
+
 export function PublicFooter() {
   return (
     <footer className="ifa-footer" id="contacto">
-      <a className="ifa-brand ifa-brand-footer" href="/">
-        <span className="ifa-mark">I</span><span className="ifa-word">IFA</span>
-        <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
-      </a>
-      <p>Un espacio para moverte, crear y crecer.</p>
-      <address className="ifa-contact">
-        <a href="https://maps.app.goo.gl/HCDdbnvNyKCkD8ys5" target="_blank" rel="noopener noreferrer">Av. Alberdi 160 · Ver en el mapa</a>
-        <a href="https://www.instagram.com/ifa_acrobacias" target="_blank" rel="noopener noreferrer">Instagram @ifa_acrobacias</a>
-      </address>
+      <div className="ifa-footer-brand">
+        <a className="ifa-brand ifa-brand-footer" href="/">
+          <span className="ifa-word">IFA</span>
+          <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
+        </a>
+        <p>Un espacio para moverte, crear y crecer.</p>
+      </div>
+      <div>
+        <h2>Contacto</h2>
+        <address>
+          {CONTACT.map((c) => (
+            <a className="ifa-contact" href={c.href} target="_blank" rel="noopener noreferrer" key={c.label}>
+              {c.icon}
+              <span><small>{c.label}</small>{c.value}</span>
+            </a>
+          ))}
+        </address>
+      </div>
       <nav aria-label="Navegación del pie">
-        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a><a href="#contacto">Contacto</a>
+        <h2>Explorá</h2>
+        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a>
       </nav>
-      <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA Acrobacias</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
+      <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA · Instituto de Formación Aérea</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>
   );
 }

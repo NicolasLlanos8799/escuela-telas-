@@ -18,8 +18,6 @@ export default function Actividades() {
         <div className="ifa-activity-grid">
           {ACTIVITIES.map((activity, i) => (
             <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
-              <img src={activity.image} alt="" style={{ objectPosition: activity.position }} loading="lazy" />
-              <span className="ifa-card-shade" />
               <span className="ifa-card-number">0{i + 1} / 0{ACTIVITIES.length}</span>
               <span className="ifa-card-tag">{activity.tag}</span>
               <span className="ifa-card-bottom">

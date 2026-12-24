@@ -33,7 +33,6 @@ export default async function Actividad({ params }) {
       <PublicHeader active="actividades" />
 
       <section className="ifa-detail-hero">
-        <img src={activity.image} alt="" style={{ objectPosition: activity.position }} />
         <div className="ifa-detail-hero-content">
           <a className="ifa-detail-back" href="/#actividades">Volver a actividades</a>
           <p className="ifa-eyebrow ifa-eyebrow-light">{activity.tag}</p>
