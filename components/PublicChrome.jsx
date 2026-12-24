@@ -1,3 +1,4 @@
+import ScrollReveal from '@/components/ScrollReveal';
 // Encabezado y pie de la web pública.
 import { connection } from 'next/server';
 import { getSettings } from '@/lib/settings';
@@ -12,7 +13,7 @@ export function PublicHeader({ active }) {
       <nav className="ifa-nav" aria-label="Navegación principal">
         <a className={active === 'inicio' ? 'active' : undefined} href="/">Inicio</a>
         <a className={active === 'actividades' ? 'active' : undefined} href="/#actividades">Actividades</a>
-        <a className={active === 'escuela' ? 'active' : undefined} href="/escuela">La escuela</a>
+        <a href="/#escuela">La escuela</a>
         <a href="#contacto">Contacto</a>
       </nav>
       <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
@@ -44,6 +45,8 @@ export async function PublicFooter() {
     contacts.splice(2, 0, { label: 'TikTok', value: `@${tiktok}`, href: `https://www.tiktok.com/@${encodeURIComponent(tiktok)}`, icon: TIKTOK_ICON });
   }
   return (
+    <>
+    <ScrollReveal />
     <footer className="ifa-footer" id="contacto">
       <div className="ifa-footer-brand">
         <a className="ifa-brand ifa-brand-footer" href="/">
@@ -65,9 +68,10 @@ export async function PublicFooter() {
       </div>
       <nav aria-label="Navegación del pie">
         <h2>Explorá</h2>
-        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a>
+        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/#escuela">La escuela</a>
       </nav>
       <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA · Instituto de Formación Aérea</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>
+    </>
   );
 }

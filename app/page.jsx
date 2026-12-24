@@ -1,4 +1,5 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
+import SchoolStory from '@/components/SchoolStory';
 import { ACTIVITIES } from '@/lib/activities';
 
 export default function Home() {
@@ -15,10 +16,10 @@ export default function Home() {
           <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
           <div className="ifa-hero-actions">
             <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
-            <a className="ifa-button ifa-button-outline" href="/escuela">Conocé la escuela</a>
+            <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
           </div>
         </div>
-        <div className="ifa-hero-note"><span>01 / 04</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
+        <div className="ifa-hero-note"><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
       </section>
 
       <section className="ifa-activities" id="actividades">
@@ -43,15 +44,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ifa-story" id="escuela">
-        <img src="/images/escuela/01-premio-mejor-academia.jpg" alt="IFA premiada como Mejor Academia" loading="lazy" />
-        <div>
-          <p className="ifa-eyebrow ifa-eyebrow-light">NUESTRA HISTORIA</p>
-          <h2>La escuela</h2>
-          <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
-          <a className="ifa-button ifa-button-primary" href="/escuela">Conocé nuestra historia</a>
-        </div>
-      </section>
+      <SchoolStory />
 
       <section className="ifa-how">
         <div className="ifa-how-title">
@@ -60,21 +53,24 @@ export default function Home() {
           <p>Te acompañamos desde el primer paso.</p>
         </div>
         <div className="ifa-steps">
-          <article className="ifa-step">
+          <a className="ifa-step" href="#actividades">
             <span className="ifa-step-index">1</span>
             <h3>Elegí una actividad</h3>
             <p>Explorá las disciplinas y encontrá la que va con vos.</p>
-          </article>
-          <article className="ifa-step">
+            <span className="ifa-step-more">Ver actividades</span>
+          </a>
+          <a className="ifa-step" href="/actividades">
             <span className="ifa-step-index">2</span>
             <h3>Conocé los grupos</h3>
             <p>Revisá niveles, horarios y opciones disponibles.</p>
-          </article>
-          <article className="ifa-step">
+            <span className="ifa-step-more">Ver grupos y horarios</span>
+          </a>
+          <a className="ifa-step" href="/account/inscripcion">
             <span className="ifa-step-index">3</span>
             <h3>Empezá a volar</h3>
             <p>Completá tu inscripción y preparate para empezar.</p>
-          </article>
+            <span className="ifa-step-more">Inscribirme</span>
+          </a>
         </div>
       </section>
 
