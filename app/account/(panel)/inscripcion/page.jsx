@@ -17,8 +17,9 @@ function Form() {
   const para = sp.get('para');
   const wantedGroup = Number(sp.get('grupo')) || null; // viene de /actividades
   const wantedPlan = Number(sp.get('plan')) || null;
-  const fromCompetition = Boolean(wantedPlan) || sp.get('area') === 'competencia';
-  const [showAll, setShowAll] = useState(false);
+  const wantedDiscipline = Number(sp.get('disciplina')) || null;
+  const wantedCompetition = sp.get('area') === 'competencia';
+  const [activity, setActivity] = useState(null); // disciplina que se está mirando en el paso 3
   const [cat, setCat] = useState(null);
   const [students, setStudents] = useState([]);
   const user = useUser();
@@ -55,6 +56,18 @@ function Form() {
       if (p.kind === 'competencia' && p.plans.some((pl) => pl.id === wantedPlan)) setPlanPick((c) => ({ ...c, [p.id]: { planId: wantedPlan, groupIds: [] } }));
     }
   }, [Boolean(cat), wantedGroup, wantedPlan]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Abre directo la actividad desde la que llegó (o la del lugar que se le liberó)
+  useEffect(() => {
+    if (!cat) return;
+    const offered = cat.waitlist?.find((w) => w.status === 'offered')?.group_id;
+    const program = cat.programs.find((p) => p.groups.some((g) => g.id === wantedGroup))
+      || cat.programs.find((p) => p.plans.some((pl) => pl.id === wantedPlan))
+      || cat.programs.find((p) => p.discipline_id === wantedDiscipline)
+      || (wantedCompetition && cat.programs.find((p) => p.kind === 'competencia'))
+      || cat.programs.find((p) => p.groups.some((g) => g.id === offered));
+    setActivity(program ? program.discipline_id || 0 : null);
+  }, [Boolean(cat), wantedGroup, wantedPlan, wantedDiscipline, wantedCompetition]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lista de espera: ofertas vigentes (lugar reservado) y filas de la alumna elegida
   const waitFor = (g, status) => cat?.waitlist?.find((w) => w.group_id === g.id && w.status === status && existing && w.student_id === existing.id);
@@ -207,8 +220,15 @@ function Form() {
 
   if (!cat.enrollmentOpen) return <Alert kind="warn">Las inscripciones están cerradas por el momento.</Alert>;
 
-  // Si vino a anotarse a competencia, se muestran sólo sus planes (salvo que pida ver el resto)
-  const onlyCompetition = fromCompetition && !showAll && cat.programs.some((p) => p.kind === 'competencia');
+  // En el paso 3 se ve una actividad por vez, para no recorrer todo el catálogo
+  const key = (p) => p.discipline_id || 0;
+  const activities = [...cat.disciplines, { id: 0, title: 'Otras clases' }].filter((d) => cat.programs.some((p) => key(p) === d.id));
+  const current = activities.length === 1 ? activities[0] : activities.find((d) => d.id === activity);
+  const shown = current ? cat.programs.filter((p) => key(p) === current.id) : [];
+  const onlyCompetition = shown.length > 0 && shown.every((p) => p.kind === 'competencia');
+  // Lo elegido en otras actividades queda a la vista aunque no se esté mirando
+  const elsewhere = chosen.filter((g) => !shown.some((p) => p.id === g.program.id));
+  const drop = (id) => { setPicks((c) => ({ ...c, [id]: null })); setPlanPick((c) => { const v = { ...c }; delete v[id]; return v; }); };
 
   return (
     <form onSubmit={submit} noValidate>
@@ -221,7 +241,7 @@ function Form() {
       {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para quienes ya cursan. <a href="/account/renovar">Renovar</a></Alert>}
 
       <ol className="stepper" aria-label="Pasos de la inscripción">
-        {['Quién', 'Datos', onlyCompetition ? 'Plan' : 'Clases', 'Confirmar'].map((l, i) => (
+        {['Quién', 'Datos', 'Clases', 'Confirmar'].map((l, i) => (
           <li key={l} className={step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{i + 1}</span>{l}</li>
         ))}
       </ol>
@@ -307,9 +327,15 @@ function Form() {
 
       {ready && <div className="card">
         <fieldset>
-          <legend>3 · {onlyCompetition ? 'Plan de competencia' : 'Clases'}</legend>
-          <p className="muted small">{onlyCompetition ? 'Elegí tu plan y los horarios que incluye.' : 'Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.'}</p>
-          {cat.programs.filter((p) => p.kind === 'regular' && !onlyCompetition).sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
+          <legend>3 · {!current ? '¿Qué querés hacer?' : onlyCompetition ? 'Plan de competencia' : `Clases de ${current.title}`}</legend>
+          <p className="muted small">{!current ? 'Elegí una actividad para ver sus horarios.' : onlyCompetition ? 'Elegí tu plan y los horarios que incluye.' : 'Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.'}</p>
+          {elsewhere.length > 0 && <Alert kind="info">Ya elegiste: {elsewhere.map((g) => <span key={g.id} style={{ display: 'block' }}><strong>{g.program.name}</strong> ({g.schedule}) <button type="button" className="btn btn-ghost btn-sm" onClick={() => drop(g.program.id)}>Quitar</button></span>)}</Alert>}
+          {!current && activities.map((d) => (
+            <button type="button" key={d.id} className="opt" style={{ width: '100%', textAlign: 'left', font: 'inherit', background: 'none' }} onClick={() => setActivity(d.id)}>
+              <span><strong>{d.title}</strong>{d.description && <><br /><span className="muted small">{d.description}</span></>}</span>
+            </button>
+          ))}
+          {shown.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => Boolean(x.starts_on)) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
               <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? 'Cursos de verano / temporada' : 'Año regular'}</h3>
@@ -344,7 +370,7 @@ function Form() {
             </Fragment>
           ))}
 
-          {cat.programs.filter((p) => p.kind === 'competencia').map((p) => {
+          {shown.filter((p) => p.kind === 'competencia').map((p) => {
             const pp = planPick[p.id];
             const plan = pp && p.plans.find((x) => x.id === pp.planId);
             return (
@@ -387,7 +413,7 @@ function Form() {
               </div>
             );
           })}
-          {onlyCompetition && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAll(true)}>Sumar también otras clases</button>}
+          {current && activities.length > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setActivity(null)}>{chosen.length ? 'Sumar otra actividad' : 'Ver otras actividades'}</button>}
         </fieldset>
       </div>}
 

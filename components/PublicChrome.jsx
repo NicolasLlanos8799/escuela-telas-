@@ -3,7 +3,7 @@ import ScrollReveal from '@/components/ScrollReveal';
 import { connection } from 'next/server';
 import { getSettings } from '@/lib/settings';
 
-export function PublicHeader({ active }) {
+export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
   return (
     <header className="ifa-header">
       <a className="ifa-brand" href="/" aria-label="IFA Instituto de Formación Aérea, inicio">
@@ -16,7 +16,7 @@ export function PublicHeader({ active }) {
         <a href="/#escuela">La escuela</a>
         <a href="#contacto">Contacto</a>
       </nav>
-      <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
+      <a className="ifa-button ifa-button-primary ifa-header-cta" href={enrollHref}>Inscribirme</a>
     </header>
   );
 }

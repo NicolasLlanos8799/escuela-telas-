@@ -28,11 +28,13 @@ export default async function Actividad({ params }) {
   // Disciplina de competencia: se entra por plan y no tiene clase de prueba
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
-  const enrollHref = competition ? '/account/inscripcion?area=competencia' : '/account/inscripcion';
+  // La inscripción se abre mostrando sólo las clases de esta actividad
+  const query = activity.id ? `?disciplina=${activity.id}` : competition ? '?area=competencia' : '';
+  const enrollHref = `/account/inscripcion${query}`;
 
   return (
     <main className="ifa-home">
-      <PublicHeader active="actividades" />
+      <PublicHeader active="actividades" enrollHref={enrollHref} />
 
       <section className="ifa-detail-hero">
         <div className="ifa-detail-hero-content">
