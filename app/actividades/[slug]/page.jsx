@@ -1,0 +1,100 @@
+import { notFound } from 'next/navigation';
+import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
+import { ACTIVITIES } from '@/lib/activities';
+import { loadPublicCatalog } from '@/lib/publicCatalog';
+import { COMPONENT_LABELS } from '@/lib/enroll';
+
+export const dynamic = 'force-dynamic';
+
+const find = (slug) => ACTIVITIES.find((a) => a.slug === slug);
+
+export async function generateMetadata({ params }) {
+  const activity = find((await params).slug);
+  return activity ? { title: `${activity.title} — IFA Acrobacias`, description: activity.description } : {};
+}
+
+const ageText = ({ min_age: min, max_age: max }) => {
+  if (min && max) return `De ${min} a ${max} años`;
+  if (min) return `Desde los ${min} años`;
+  if (max) return `Hasta los ${max} años`;
+  return null;
+};
+
+export default async function Actividad({ params }) {
+  const activity = find((await params).slug);
+  if (!activity) notFound();
+  const catalog = await loadPublicCatalog();
+  const programs = catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [];
+  const competition = activity.slug === 'competencia';
+
+  return (
+    <main className="ifa-home">
+      <PublicHeader active="actividades" />
+
+      <section className="ifa-detail-hero">
+        <img src={activity.image} alt="" style={{ objectPosition: activity.position }} />
+        <div className="ifa-detail-hero-content">
+          <a className="ifa-detail-back" href="/#actividades">Volver a actividades</a>
+          <p className="ifa-eyebrow ifa-eyebrow-light">{activity.tag}</p>
+          <h1>{activity.title}</h1>
+          <p>{activity.description}</p>
+        </div>
+      </section>
+
+      <section className="ifa-detail-about">
+        <h2>De qué se trata</h2>
+        <div>{activity.about.map((text) => <p key={text}>{text}</p>)}</div>
+      </section>
+
+      <section className="ifa-detail-groups">
+        <h2>Grupos y horarios</h2>
+        {programs.length === 0 && <p className="ifa-section-intro">Todavía no tenemos los horarios publicados. Volvé a mirar más adelante.</p>}
+        <div className="ifa-program-grid">
+          {programs.map((p) => (
+            <article className="ifa-program" key={p.id}>
+              <h3>{p.name}</h3>
+              <p className="ifa-program-meta">{[p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
+              {p.description && <p className="ifa-program-description">{p.description}</p>}
+              <ul>
+                {p.groups.map((g) => (
+                  <li key={g.id}>
+                    <span>
+                      <strong>{[COMPONENT_LABELS[g.component], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
+                      {g.schedule}
+                    </span>
+                    {!competition && <em className={g.full ? 'full' : undefined}>{g.full ? 'Completo' : 'Con cupo'}</em>}
+                  </li>
+                ))}
+              </ul>
+              {p.plans.length > 0 && (
+                <>
+                  <h4>Planes</h4>
+                  {p.plans.map((plan) => (
+                    <div className="ifa-plan" key={plan.id}>
+                      <strong>{plan.name}</strong>
+                      <p>{plan.description}</p>
+                    </div>
+                  ))}
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="ifa-cta-band">
+        <div>
+          <p className="ifa-eyebrow ifa-eyebrow-light">TU PRÓXIMO PASO</p>
+          <h2>¿Querés sumarte?</h2>
+          <p>{catalog && !catalog.enrollmentOpen ? 'Las inscripciones están cerradas por el momento.' : 'Elegí cómo empezar.'}</p>
+        </div>
+        <div className="ifa-hero-actions">
+          {!competition && <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>}
+          {(!catalog || catalog.enrollmentOpen) && <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribirme</a>}
+        </div>
+      </section>
+
+      <PublicFooter />
+    </main>
+  );
+}
