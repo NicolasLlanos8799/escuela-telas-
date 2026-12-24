@@ -53,29 +53,17 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ifa-how">
-        <div className="ifa-how-title">
-          <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
-          <h2>Sumarte es fácil.</h2>
-          <p>Te acompañamos desde el primer paso.</p>
+      <section className="ifa-start">
+        <div>
+          <p className="ifa-eyebrow ifa-eyebrow-light">¿CÓMO EMPEZAR?</p>
+          <h2>Empezá a <em>volar.</em></h2>
+          <p>Elegí tu actividad, mirá grupos y horarios, y completá la inscripción online. Te acompañamos desde el primer paso.</p>
+          <div className="ifa-hero-actions">
+            <a className="ifa-button ifa-button-primary" href="#actividades">Elegir actividad</a>
+            <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>
+          </div>
         </div>
-        <div className="ifa-steps">
-          <article className="ifa-step">
-            <span className="ifa-step-index">1</span>
-            <h3>Elegí una actividad</h3>
-            <p>Explorá las disciplinas y encontrá la que va con vos.</p>
-          </article>
-          <article className="ifa-step">
-            <span className="ifa-step-index">2</span>
-            <h3>Conocé los grupos</h3>
-            <p>Revisá niveles, horarios y opciones disponibles.</p>
-          </article>
-          <article className="ifa-step">
-            <span className="ifa-step-index">3</span>
-            <h3>Empezá a volar</h3>
-            <p>Completá tu inscripción y preparate para empezar.</p>
-          </article>
-        </div>
+        <img src="/images/escuela/03-acrobacia-en-telas.jpg" alt="Alumna de IFA haciendo una figura en telas" loading="lazy" />
       </section>
 
       <PublicFooter />
