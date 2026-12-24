@@ -707,5 +707,5 @@ details > summary { cursor: pointer; }
 .ifa-contact a { border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
 .ifa-contact a:hover { border-color: var(--ifa-lime); }
 
-.ifa-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; padding: 10px clamp(18px, 7vw, 92px) 50px; }
-.ifa-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 15px; display: block; }
+.ifa-gallery { columns: 2 320px; column-gap: 14px; max-width: 1000px; margin: 0 auto; padding: 10px 18px 50px; }
+.ifa-gallery img { width: 100%; height: auto; border-radius: 15px; display: block; margin-bottom: 14px; break-inside: avoid; }
