@@ -754,3 +754,8 @@ details > summary { cursor: pointer; }
 .ifa-how .ifa-step:hover .ifa-step-index { transform: scale(1.14) rotate(-8deg); }
 .ifa-step-more { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 700; color: var(--ifa-violet); border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
 @media (prefers-reduced-motion: reduce) { .ifa-how .ifa-step, .ifa-how .ifa-step-index { transition: none; } }
+
+/* La marca de la sección actual va pegada al texto, no al borde del encabezado */
+.ifa-home .ifa-nav a { position: relative; padding: 26px 0; border-bottom: 0; }
+.ifa-nav a::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% + 13px); height: 3px; border-radius: 3px; background: var(--ifa-lime); transform: scaleX(0); transition: transform .2s; }
+.ifa-nav a:hover::after, .ifa-nav a.active::after { transform: scaleX(1); }
