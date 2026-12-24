@@ -706,3 +706,6 @@ details > summary { cursor: pointer; }
 .ifa-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 28px; font-style: normal; font-size: 13px; }
 .ifa-contact a { border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
 .ifa-contact a:hover { border-color: var(--ifa-lime); }
+
+.ifa-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; padding: 10px clamp(18px, 7vw, 92px) 50px; }
+.ifa-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 15px; display: block; }

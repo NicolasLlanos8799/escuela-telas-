@@ -10,7 +10,7 @@ export function PublicHeader({ active }) {
       <nav className="ifa-nav" aria-label="Navegación principal">
         <a className={active === 'inicio' ? 'active' : undefined} href="/">Inicio</a>
         <a className={active === 'actividades' ? 'active' : undefined} href="/#actividades">Actividades</a>
-        <a href="/#escuela">La escuela</a>
+        <a className={active === 'escuela' ? 'active' : undefined} href="/escuela">La escuela</a>
         <a href="#contacto">Contacto</a>
       </nav>
       <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
@@ -31,7 +31,7 @@ export function PublicFooter() {
         <a href="https://www.instagram.com/ifa_acrobacias" target="_blank" rel="noopener noreferrer">Instagram @ifa_acrobacias</a>
       </address>
       <nav aria-label="Navegación del pie">
-        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/#escuela">La escuela</a><a href="#contacto">Contacto</a>
+        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a><a href="#contacto">Contacto</a>
       </nav>
       <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA Acrobacias</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>

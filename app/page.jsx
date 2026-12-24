@@ -15,7 +15,7 @@ export default function Home() {
           <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
           <div className="ifa-hero-actions">
             <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
-            <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
+            <a className="ifa-button ifa-button-outline" href="/escuela">Conocé la escuela</a>
           </div>
         </div>
         <div className="ifa-hero-note"><span>01 / 04</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
@@ -46,12 +46,10 @@ export default function Home() {
       </section>
 
       <section className="ifa-detail-about ifa-school" id="escuela">
-        <h2>IFA<br />Instituto de Formación Aérea</h2>
+        <h2>La escuela</h2>
         <div>
           <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
-          <p>Nuestra historia nace de una pasión: la acrobacia en telas. Su fundadora, profesora de Educación Física y con más de 13 años enseñando la disciplina, construyó este proyecto con el compromiso de formar atletas, acompañar procesos y promover el crecimiento de la acrobacia aérea.</p>
-          <p>Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno.</p>
-          <p>Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.</p>
+          <a className="ifa-text-link" href="/escuela">Conocé nuestra historia</a>
         </div>
       </section>
 
