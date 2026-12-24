@@ -26,6 +26,7 @@ export default async function Actividad({ params }) {
   const catalog = await loadPublicCatalog();
   const programs = catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [];
   const competition = activity.slug === 'competencia';
+  const canEnroll = !catalog || catalog.enrollmentOpen;
 
   return (
     <main className="ifa-home">
@@ -38,6 +39,7 @@ export default async function Actividad({ params }) {
           <p className="ifa-eyebrow ifa-eyebrow-light">{activity.tag}</p>
           <h1>{activity.title}</h1>
           <p>{activity.description}</p>
+          {canEnroll && <a className="ifa-button ifa-button-primary ifa-detail-enroll" href="/account/inscripcion">Inscribite</a>}
         </div>
       </section>
 
@@ -90,7 +92,7 @@ export default async function Actividad({ params }) {
         </div>
         <div className="ifa-hero-actions">
           {!competition && <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>}
-          {(!catalog || catalog.enrollmentOpen) && <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribirme</a>}
+          {canEnroll && <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribite</a>}
         </div>
       </section>
 
