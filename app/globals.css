@@ -739,3 +739,23 @@ details > summary { cursor: pointer; }
 .ifa-footer nav h2 { margin-bottom: 2px; }
 .ifa-footer nav a { font-size: 15px; }
 @media (max-width: 800px) { .ifa-home .ifa-footer { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; } }
+
+/* El hero ocupa toda la pantalla bajo el encabezado (78px = encabezado + borde) */
+@media (min-width: 641px) {
+  .ifa-home .ifa-hero { height: calc(100vh - 78px); height: calc(100svh - 78px); min-height: 560px; }
+  .ifa-hero-note { justify-content: flex-end; }
+}
+
+/* Pasos tocables */
+.ifa-how .ifa-step { display: block; cursor: pointer; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.ifa-how .ifa-step:hover, .ifa-how .ifa-step:focus-visible { transform: translateY(-8px); border-color: var(--ifa-violet); box-shadow: 0 24px 46px rgba(135,55,189,.22); }
+.ifa-how .ifa-step:active { transform: scale(.97); }
+.ifa-how .ifa-step-index { transition: transform .25s; }
+.ifa-how .ifa-step:hover .ifa-step-index { transform: scale(1.14) rotate(-8deg); }
+.ifa-step-more { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 700; color: var(--ifa-violet); border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
+@media (prefers-reduced-motion: reduce) { .ifa-how .ifa-step, .ifa-how .ifa-step-index { transition: none; } }
+
+/* La marca de la sección actual va pegada al texto, no al borde del encabezado */
+.ifa-home .ifa-nav a { position: relative; padding: 26px 0; border-bottom: 0; }
+.ifa-nav a::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% + 13px); height: 3px; border-radius: 3px; background: var(--ifa-lime); transform: scaleX(0); transition: transform .2s; }
+.ifa-nav a:hover::after, .ifa-nav a.active::after { transform: scaleX(1); }
