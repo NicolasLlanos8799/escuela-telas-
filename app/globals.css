@@ -786,3 +786,4 @@ details > summary { cursor: pointer; }
 }
 @keyframes ifa-rise { from { opacity: 0; translate: 0 30px; } }
 @keyframes ifa-zoom { from { scale: 1.08; opacity: .4; } }
+.ifa-story-body button.ifa-button { border: 1px solid transparent; font-family: inherit; cursor: pointer; }
