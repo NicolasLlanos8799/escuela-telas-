@@ -19,8 +19,8 @@ dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `ma
 
 ## Funciones extra
 
-- **Disciplinas** (`/admin/disciplinas`): las tarjetas de la portada y de `/actividades` se crean, editan, ordenan y
-  ocultan desde el panel; cada clase elige en cuál se muestra. Requiere `npm run db:schema` en la base ya instalada.
+- **Disciplinas** (`/admin/disciplinas`): cada clase pertenece a una (sus grupos la heredan). Se crean, editan,
+  ordenan y ocultan desde el panel, y cada una es una tarjeta de la portada y de `/actividades`. Requiere `npm run db:schema` en la base ya instalada.
 - **Lista de espera**: si un grupo está completo, la familia se anota. Al liberarse un lugar (baja, rechazo,
   más cupo) se le ofrece a la primera de la fila y queda **reservado** `waitlist_hold_hours` horas (48 por
   defecto, en Configuración); nadie puede saltearla. Si no se inscribe a tiempo, pasa a la siguiente. El cron

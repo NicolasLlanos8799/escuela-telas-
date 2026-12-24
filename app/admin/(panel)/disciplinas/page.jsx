@@ -43,7 +43,7 @@ export default function Disciplinas() {
   useEffect(() => { load(); }, [load]);
   if (!cat) return <Spinner />;
   const list = cat.disciplines;
-  if (!list) return <><PageHead title="Disciplinas de la web" /><Alert kind="bad">Falta actualizar la base de datos (npm run db:schema) para poder editar las disciplinas.</Alert></>;
+  if (!list) return <><PageHead title="Disciplinas" /><Alert kind="bad">Falta actualizar la base de datos (npm run db:schema) para poder editar las disciplinas.</Alert></>;
 
   async function run(fn, msg) {
     try { await fn(); if (msg) toast(msg); } catch (e) { toast(e.message, 'bad'); }
@@ -57,19 +57,20 @@ export default function Disciplinas() {
     return Promise.all(next.map((d, n) => (d.sort_order === n ? null : patch(d.id, { sort_order: n }))));
   });
   async function remove(d) {
-    if (!(await confirm({ title: 'Eliminar disciplina', text: `¿Eliminar "${d.title}"? Se quita de la web. Sus clases no se borran, pero quedan sin disciplina.`, okLabel: 'Eliminar', danger: true }))) return;
+    if (cat.programs.some((p) => p.discipline_id === d.id)) return toast('Tiene clases: pasalas a otra disciplina antes de eliminarla, o dejala oculta.', 'bad');
+    if (!(await confirm({ title: 'Eliminar disciplina', text: `¿Eliminar "${d.title}"? Se quita del panel y de la web.`, okLabel: 'Eliminar', danger: true }))) return;
     run(() => api(`/api/admin/catalog/discipline/${d.id}`, { method: 'DELETE' }), 'Eliminada.');
   }
   const loose = cat.programs.filter((p) => p.active && !p.discipline_id);
 
   return (
     <>
-      <PageHead title="Disciplinas de la web" sub="Las tarjetas de la portada y de Actividades" />
+      <PageHead title="Disciplinas" sub="Qué se enseña. Cada una es una tarjeta de la portada y de Actividades" />
       <div className="sec-head">
-        <p className="muted small" style={{ margin: 0 }}>En cada disciplina se ven las clases que la tienen elegida en <a href="/admin/grupos">Clases y grupos</a>.</p>
+        <p className="muted small" style={{ margin: 0 }}>Cada clase pertenece a una disciplina: se elige en <a href="/admin/grupos">Clases y grupos</a>.</p>
         <button className="btn btn-primary btn-sm" onClick={() => setEditing({})}>+ Nueva disciplina</button>
       </div>
-      {loose.length > 0 && <Alert kind="info">Sin disciplina (no aparecen en las actividades de la web): {loose.map((p) => p.name).join(', ')}.</Alert>}
+      {loose.length > 0 && <Alert kind="info">Falta elegirles disciplina en Clases y grupos: {loose.map((p) => p.name).join(', ')}.</Alert>}
       {list.length === 0 && <div className="card"><Empty title="Todavía no hay disciplinas">Creá la primera con el botón de arriba.</Empty></div>}
       {list.map((d, i) => {
         const classes = cat.programs.filter((p) => p.discipline_id === d.id);

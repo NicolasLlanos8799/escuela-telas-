@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, usePager, useConfirm, useToast, Select, DateInput } from '@/components/ui';
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
@@ -49,6 +49,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
     const GROUP_KEYS = ['g_label', 'days', 'start_time', 'end_time', 'capacity', 'monthly_fee']; // del primer grupo, no de la clase
     const body = Object.fromEntries(fields.filter((f) => f.type !== 'info' && f.type !== 'group-caps' && !(entity === 'program' && GROUP_KEYS.includes(f.key))).map((f) => [f.key, v[f.key]]));
     try {
+      if (fields.some((f) => f.key === 'discipline_id') && !v.discipline_id) throw new Error('Elegí la disciplina. Si falta, creala en Disciplinas.');
       const path = item?.id ? `/api/admin/catalog/${entity}/${item.id}` : `/api/admin/catalog/${entity}`;
       const firstGroup = entity === 'program' && !item?.id && v.kind !== 'competencia';
       if (firstGroup && (!v.days?.length || !v.start_time || !v.end_time || !(Number(v.capacity) >= 1))) throw new Error('Cargá el primer grupo: días, horario y cupo.');
@@ -77,7 +78,11 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         } catch (ge) { throw new Error(`La clase se creó, pero el grupo no: ${ge.message}. Cargalo con “+ Grupo”.`); }
       }
       onSaved(d.updatedEnrollments ? `Guardado. Se actualizó la cuota de ${d.updatedEnrollments} inscripci${d.updatedEnrollments > 1 ? 'ones' : 'ón'}.` : 'Guardado.');
-    } catch (e) { setError(e.message); setBusy(false); }
+    } catch (e) {
+      setError(e.message); setBusy(false);
+      // El formulario es largo: que el aviso no quede fuera de la vista
+      setTimeout(() => document.querySelector('.modal .alert.bad')?.scrollIntoView({ block: 'nearest' }), 0);
+    }
   }
   async function remove() {
     if (!(await confirm({ title: 'Borrar', text: '¿Borrar definitivamente? No se puede deshacer.', okLabel: 'Borrar', danger: true }))) return;
@@ -205,10 +210,10 @@ export default function Grupos() {
   const FIELDS = {
     teacher: [{ key: 'name', label: 'Nombre' }, { key: 'email', label: 'Email (opcional)', type: 'email' }, { key: 'commission_percent', label: 'Porcentaje de la cuota (%)', type: 'number', min: 0, step: '0.01', hint: 'Del valor de cada cuota paga de sus alumnas. Si tiene tramos por cantidad de alumnas, se editan en Profes.' }, { key: 'inscription_percent', label: 'Porcentaje de la inscripción (%)', type: 'number', min: 0, step: '0.01', hint: 'De la inscripción que paga cada alumna nueva. En 0 queda toda para la escuela.' }, { key: 'active', label: 'Activa', type: 'bool' }],
     program: (p, isNew) => [
+      ...(cat.disciplines ? [{ key: 'discipline_id', label: 'Disciplina', type: 'select', options: [['', 'Elegí la disciplina…'], ...cat.disciplines.map((d) => [d.id, d.title])] }] : []),
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
       { key: 'kind', label: 'Tipo', type: 'select', options: [['regular', 'Clase regular (cuota por grupo)'], ['competencia', 'Competencia (cuota por plan)']] },
-      ...(cat.disciplines ? [{ key: 'discipline_id', label: 'Disciplina en la web', type: 'select', options: [['', 'Ninguna (no aparece en las actividades)'], ...cat.disciplines.map((d) => [d.id, d.title])] }] : []),
       { key: 'description', label: 'Descripción (opcional)', type: 'textarea' },
       { key: 'min_age', label: 'Edad mínima (opcional)', type: 'number', min: 0 }, { key: 'max_age', label: 'Edad máxima (opcional)', type: 'number', min: 0 },
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
@@ -243,9 +248,11 @@ export default function Grupos() {
 
   const isSeasonal = (p) => Boolean(p.starts_on);
   const inArea = (p) => (area === 'competencia') === (p.kind === 'competencia');
+  const disciplines = cat.disciplines || [];
+  const disciplineName = (p) => disciplines.find((d) => d.id === p.discipline_id)?.title;
   const norm = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const nq = norm(q.trim());
-  const matches = (p) => !nq || norm([p.name, p.level_label, p.teacher_name, ...p.groups.flatMap((g) => [g.label, g.schedule])].join(' ')).includes(nq);
+  const matches = (p) => !nq || norm([disciplineName(p), p.name, p.level_label, p.teacher_name, ...p.groups.flatMap((g) => [g.label, g.schedule])].join(' ')).includes(nq);
   const areaPrograms = cat.programs.filter(inArea).filter(matches);
   const regulars = areaPrograms.filter((p) => !isSeasonal(p));
   const seasonals = areaPrograms.filter(isSeasonal);
@@ -256,6 +263,10 @@ export default function Grupos() {
   const nowD = new Date();
   const summerYear = nowD.getMonth() >= 2 ? nowD.getFullYear() + 1 : nowD.getFullYear(); // desde marzo, el próximo verano es el del año siguiente
   const nextSummer = { from: `${summerYear}-01-01`, to: `${summerYear}-02-${summerYear % 4 === 0 && (summerYear % 100 !== 0 || summerYear % 400 === 0) ? 29 : 28}` };
+  // Las clases se listan bajo su disciplina, en el orden de la web
+  const sections = [...disciplines, { id: null, title: 'Sin disciplina' }]
+    .map((d) => ({ ...d, programs: shown.filter((p) => (p.discipline_id ?? null) === d.id) }))
+    .filter((d) => d.programs.length);
   const open = (entity, item, base = {}, program) => setModal({ entity, item, base, program });
   const m = modal;
   const fieldsFor = m && (typeof FIELDS[m.entity] === 'function' ? FIELDS[m.entity](m.program, !m.item?.id) : FIELDS[m.entity]);
@@ -265,7 +276,7 @@ export default function Grupos() {
     <>
       <PageHead title="Clases y grupos" sub={`Año ${cat.year} · qué se dicta, en qué horarios y a qué precio`} />
 
-      <div className="card flat" style={{ margin: '0 0 .6rem' }}><Field label="Buscar clase o grupo"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre de la clase, profe, grupo o día/horario" /></Field></div>
+      <div className="card flat" style={{ margin: '0 0 .6rem' }}><Field label="Buscar clase o grupo"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Disciplina, clase, profe, grupo o día/horario" /></Field></div>
       <div style={{ margin: '0 0 .2rem' }}>
         <Tabs value={area} onChange={setArea} items={[['general', 'Clases generales', countArea('general')], ['competencia', 'Competencia', countArea('competencia')]]} />
       </div>
@@ -281,7 +292,9 @@ export default function Grupos() {
       </div>
       {shown.length === 0 && <div className="card"><Empty title={`Todavía no hay nada en “${seasonName}”`}>{`Creá lo primero con el botón de arriba${season === 'verano' ? ': ya viene con las fechas de enero y febrero' : ''}.`}</Empty></div>}
 
-      {shown.map((p) => (
+      {sections.map((section) => (<Fragment key={section.id ?? 'none'}>
+      {cat.disciplines && <h3 style={{ margin: '1.2rem 0 .5rem' }}>{section.title}</h3>}
+      {section.programs.map((p) => (
         <div className={`item${p.active ? '' : ' off'}`} key={p.id}>
           <div className="item-head">
             <div><h3>{p.name} {!p.active && <Badge>Desactivada</Badge>} {p.kind === 'competencia' && <Badge kind="info">Competencia</Badge>}</h3>
@@ -318,6 +331,7 @@ export default function Grupos() {
           )}
         </div>
       ))}
+      </Fragment>))}
 
       {confirmEl}
       {m && <EditModal key={`${m.entity}-${m.item?.id || 'new'}`} title={`${m.item?.id ? 'Editar' : 'Nuevo'} ${titles[m.entity].toLowerCase()}`} entity={m.entity} item={m.item} base={m.base} fields={fieldsFor} extra={{ components: cat.components, reload: load }} onClose={() => setModal(null)} onSaved={saved} />}

@@ -8,6 +8,11 @@ export const POST = withAdmin(async (request, ctx) => {
   const entity = Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : null;
   if (!entity) return fail('No encontrado', 404);
   const data = coerce(entity, await request.json(), { partial: false });
+  if (name === 'program' && !data.discipline_id) {
+    // Obligatoria desde que existe la tabla (antes de aplicar el esquema no se puede pedir)
+    const { rows: [t] } = await query(`SELECT to_regclass('disciplines') IS NOT NULL AS ready`);
+    if (t.ready) return fail('Elegí la disciplina de la clase.');
+  }
   if (name === 'discipline') {
     // Se fija al crearla y no cambia al renombrar, para no romper enlaces.
     const base = slugify(data.title);

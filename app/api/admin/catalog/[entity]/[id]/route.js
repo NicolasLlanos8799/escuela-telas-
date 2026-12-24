@@ -18,6 +18,7 @@ export const PATCH = withAdmin(async (request, ctx) => {
   const data = coerce(entity, body, { partial: true });
   const cols = Object.keys(data);
   if (!cols.length) return fail('No hay cambios.');
+  if (name === 'program' && data.discipline_id === null) return fail('Elegí la disciplina de la clase.');
 
   const result = await transact(async (tx) => {
     const { rows } = await tx.query(
@@ -58,7 +59,7 @@ export const DELETE = withAdmin(async (request, ctx) => {
   if (!entity) return fail('No encontrado', 404);
   const id = await idParam(ctx);
   const { rows } = await query(entity.inUse, [id]);
-  if (Number(rows[0].n) > 0) return fail('Ya tiene inscripciones o historial: no se puede borrar. Desactivalo para que no aparezca más.', 409);
+  if (Number(rows[0].n) > 0) return fail(entity.inUseMessage || 'Ya tiene inscripciones o historial: no se puede borrar. Desactivalo para que no aparezca más.', 409);
   const del = await query(`DELETE FROM ${entity.table} WHERE id = $1`, [id]);
   return del.rowCount ? ok() : fail('No encontrado', 404);
 });

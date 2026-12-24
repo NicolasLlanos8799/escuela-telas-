@@ -35,8 +35,8 @@ const GROUPS = [
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [
+    ['/admin/disciplinas', 'Disciplinas', 'globe'],
     ['/admin/grupos', 'Clases y grupos', 'grid'],
-    ['/admin/disciplinas', 'Disciplinas de la web', 'globe'],
     ['/admin/profes', 'Profes', 'teacher'],
     ['/admin/configuracion', 'Configuración', 'cog'],
   ]],

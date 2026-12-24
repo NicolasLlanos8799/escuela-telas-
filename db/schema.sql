@@ -480,8 +480,8 @@ CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance(student_id);
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS attendance_min_percent INTEGER NOT NULL DEFAULT 80; -- mínimo en competencia
 
 -- ---------------------------------------------------------------------------
--- v5 — disciplinas: las tarjetas de la web pública, editables desde el panel.
--- Cada clase elige en cuál se muestra (programs.discipline_id).
+-- v5 — disciplinas: qué se enseña. Cada clase pertenece a una (programs.discipline_id;
+-- sus grupos la heredan) y cada disciplina es una tarjeta de la web pública.
 -- La carga inicial corre una sola vez, al crear la tabla: así no revive las
 -- disciplinas que después se borren desde el panel.
 -- ---------------------------------------------------------------------------
@@ -509,7 +509,7 @@ BEGIN
       ('competencia', 'Competencia', 'EQUIPO', 'Entrenamiento y preparación para ir más allá.',
        E'El equipo de competencia entrena técnica, preparación física y puesta en escena para presentarse en torneos.\n\nEs un espacio exclusivo para quienes integran el equipo: la inscripción queda pendiente hasta que la profe la confirma.', 3);
 
-    ALTER TABLE programs ADD COLUMN discipline_id INTEGER REFERENCES disciplines(id) ON DELETE SET NULL;
+    ALTER TABLE programs ADD COLUMN discipline_id INTEGER REFERENCES disciplines(id) ON DELETE RESTRICT;
     -- Las clases que ya existían quedan donde se venían mostrando.
     UPDATE programs SET discipline_id = (SELECT id FROM disciplines WHERE slug = CASE
       WHEN kind = 'competencia' THEN 'competencia'
