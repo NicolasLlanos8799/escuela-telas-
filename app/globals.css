@@ -727,3 +727,9 @@ details > summary { cursor: pointer; }
 .ifa-start-list li::marker { color: var(--ifa-lime); font-weight: 800; }
 
 @media (max-width: 900px) { .ifa-start > h2 { padding-bottom: 0; } .ifa-start > div { padding-top: 24px; } }
+
+/* El hero ocupa toda la pantalla bajo el encabezado (79px = encabezado + borde) */
+@media (min-width: 641px) {
+  .ifa-home .ifa-hero { height: calc(100vh - 79px); height: calc(100svh - 79px); min-height: 560px; }
+  .ifa-hero-note { justify-content: flex-end; }
+}

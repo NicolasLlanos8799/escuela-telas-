@@ -18,7 +18,7 @@ export default function Home() {
             <a className="ifa-button ifa-button-outline" href="/escuela">Conocé la escuela</a>
           </div>
         </div>
-        <div className="ifa-hero-note"><span>01 / 04</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
+        <div className="ifa-hero-note"><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
       </section>
 
       <section className="ifa-activities" id="actividades">
