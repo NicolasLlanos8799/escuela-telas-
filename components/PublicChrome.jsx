@@ -3,7 +3,6 @@ export function PublicHeader({ active }) {
   return (
     <header className="ifa-header">
       <a className="ifa-brand" href="/" aria-label="IFA Instituto de Formación Aérea, inicio">
-        <span className="ifa-mark">I</span>
         <span className="ifa-word">IFA</span>
         <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
       </a>
@@ -38,7 +37,7 @@ export function PublicFooter() {
         </address>
       </div>
       <a className="ifa-brand ifa-brand-footer" href="/">
-        <span className="ifa-mark">I</span><span className="ifa-word">IFA</span>
+        <span className="ifa-word">IFA</span>
         <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
       </a>
       <p>Un espacio para moverte, crear y crecer.</p>
