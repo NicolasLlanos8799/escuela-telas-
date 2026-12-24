@@ -21,7 +21,7 @@ export default function AccountShell({ children }) {
   const [school, setSchool] = useState({ name: 'IFA Acrobacias' });
 
   useEffect(() => {
-    api('/api/account/auth/me').then((d) => setUser(d.user)).catch(() => { window.location.href = `/account/login?next=${encodeURIComponent(pathname)}`; });
+    api('/api/account/auth/me').then((d) => setUser(d.user)).catch(() => { window.location.href = `/account/login?next=${encodeURIComponent(pathname + window.location.search)}`; });
     fetch('/api/public/catalog').then((r) => r.json()).then((d) => d?.school && setSchool(d.school)).catch(() => {});
   }, [pathname]);
 

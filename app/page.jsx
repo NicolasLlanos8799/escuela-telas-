@@ -1,64 +1,18 @@
-const activities = [
-  {
-    number: "01",
-    title: "Telas",
-    description: "Fuerza, coordinación y expresión en el aire.",
-    image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85",
-    position: "center 38%",
-    tag: "AÉREO",
-  },
-  {
-    number: "02",
-    title: "Tela y cuerda",
-    description: "Explorá nuevas formas de movimiento y altura.",
-    image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1000&q=85",
-    position: "center",
-    tag: "AÉREO",
-  },
-  {
-    number: "03",
-    title: "Flexibilidad",
-    description: "Movilidad, elongación y conciencia corporal.",
-    image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=1000&q=85",
-    position: "center",
-    tag: "MOVIMIENTO",
-  },
-  {
-    number: "04",
-    title: "Competencia",
-    description: "Entrenamiento y preparación para ir más allá.",
-    image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85",
-    position: "center 70%",
-    tag: "EQUIPO",
-  },
-];
-
+import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
+import { ACTIVITIES } from '@/lib/activities';
 
 export default function Home() {
   return (
     <main className="ifa-home">
-      <header className="ifa-header">
-        <a className="ifa-brand" href="/" aria-label="IFA Escuela de Acrobacias, inicio">
-          <span className="ifa-mark">I</span>
-          <span className="ifa-word">IFA</span>
-          <span className="ifa-brand-caption">ESCUELA DE<br />ACROBACIAS</span>
-        </a>
-        <nav className="ifa-nav" aria-label="Navegación principal">
-          <a className="active" href="/">Inicio</a>
-          <a href="#actividades">Actividades</a>
-          <a href="#escuela">La escuela</a>
-          <a href="#contacto">Contacto</a>
-        </nav>
-        <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
-      </header>
+      <PublicHeader active="inicio" />
 
       <section className="ifa-hero">
         <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas realizando un split en el aire" />
         <div className="ifa-hero-shade" />
         <div className="ifa-hero-content">
-          <p className="ifa-eyebrow ifa-eyebrow-light">ESCUELA DE ACROBACIAS · IFA</p>
+          <p className="ifa-eyebrow ifa-eyebrow-light">IFA · INSTITUTO DE FORMACIÓN AÉREA</p>
           <h1>El movimiento<br />es otra forma de<br /><em>expresarte.</em></h1>
-          <p className="ifa-hero-copy">Un espacio para descubrir tu fuerza, explorar el movimiento y animarte a volar.</p>
+          <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
           <div className="ifa-hero-actions">
             <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
             <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
@@ -74,14 +28,14 @@ export default function Home() {
             <h2>Encontrá tu disciplina.</h2>
             <p className="ifa-section-intro">Elegí la actividad que más te inspire y conocé las opciones para empezar.</p>
           </div>
-          <a className="ifa-text-link" href="/account/inscripcion">Ver opciones</a>
+          <a className="ifa-text-link" href="/actividades">Ver opciones</a>
         </div>
         <div className="ifa-activity-grid">
-          {activities.map((activity) => (
-            <a className="ifa-activity-card" href="/account/inscripcion" key={activity.number}>
+          {ACTIVITIES.map((activity, i) => (
+            <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
               <img src={activity.image} alt="" style={{ objectPosition: activity.position }} loading="lazy" />
               <span className="ifa-card-shade" />
-              <span className="ifa-card-number">{activity.number} / 04</span>
+              <span className="ifa-card-number">0{i + 1} / 0{ACTIVITIES.length}</span>
               <span className="ifa-card-tag">{activity.tag}</span>
               <span className="ifa-card-bottom">
                 <span><strong>{activity.title}</strong><small>{activity.description}</small></span>
@@ -89,10 +43,19 @@ export default function Home() {
             </a>
           ))}
         </div>
-        <p className="ifa-demo-note">Selección visual provisoria. Las disciplinas y sus grupos se conectarán al catálogo real en la siguiente etapa.</p>
       </section>
 
-      <section className="ifa-how" id="escuela">
+      <section className="ifa-detail-about ifa-school" id="escuela">
+        <h2>IFA<br />Instituto de Formación Aérea</h2>
+        <div>
+          <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
+          <p>Nuestra historia nace de una pasión: la acrobacia en telas. Su fundadora, profesora de Educación Física y con más de 13 años enseñando la disciplina, construyó este proyecto con el compromiso de formar atletas, acompañar procesos y promover el crecimiento de la acrobacia aérea.</p>
+          <p>Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno.</p>
+          <p>Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.</p>
+        </div>
+      </section>
+
+      <section className="ifa-how">
         <div className="ifa-how-title">
           <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
           <h2>Sumarte es fácil.</h2>
@@ -126,17 +89,7 @@ export default function Home() {
         <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Quiero sumarme</a>
       </section>
 
-      <footer className="ifa-footer" id="contacto">
-        <a className="ifa-brand ifa-brand-footer" href="/">
-          <span className="ifa-mark">I</span><span className="ifa-word">IFA</span>
-          <span className="ifa-brand-caption">ESCUELA DE<br />ACROBACIAS</span>
-        </a>
-        <p>Un espacio para moverte, crear y crecer.</p>
-        <nav aria-label="Navegación del pie">
-          <a href="/">Inicio</a><a href="#actividades">Actividades</a><a href="#escuela">La escuela</a><a href="#contacto">Contacto</a>
-        </nav>
-        <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA Acrobacias</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
-      </footer>
+      <PublicFooter />
     </main>
   );
 }

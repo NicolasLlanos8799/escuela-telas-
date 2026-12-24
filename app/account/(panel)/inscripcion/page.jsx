@@ -15,6 +15,8 @@ function Form() {
   const sp = useSearchParams();
   const preselected = sp.get('alumna');
   const para = sp.get('para');
+  const wantedGroup = Number(sp.get('grupo')) || null; // viene de /actividades
+  const wantedPlan = Number(sp.get('plan')) || null;
   const [cat, setCat] = useState(null);
   const [students, setStudents] = useState([]);
   const user = useUser();
@@ -42,6 +44,15 @@ function Form() {
   useEffect(() => {
     if (user && cat && (para === 'me' || para === 'other') && studentId === 'new' && !forWho) chooseWho(para);
   }, [user, cat, para]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Deja elegido el grupo o plan que tocó en la página de la actividad
+  useEffect(() => {
+    if (!cat) return;
+    for (const p of cat.programs) {
+      if (p.kind === 'regular' && p.groups.some((g) => g.id === wantedGroup && !g.full)) setPicks((c) => ({ ...c, [p.id]: wantedGroup }));
+      if (p.kind === 'competencia' && p.plans.some((pl) => pl.id === wantedPlan)) setPlanPick((c) => ({ ...c, [p.id]: { planId: wantedPlan, groupIds: [] } }));
+    }
+  }, [Boolean(cat), wantedGroup, wantedPlan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lista de espera: ofertas vigentes (lugar reservado) y filas de la alumna elegida
   const waitFor = (g, status) => cat?.waitlist?.find((w) => w.group_id === g.id && w.status === status && existing && w.student_id === existing.id);
@@ -87,6 +98,12 @@ function Form() {
 
   const clash = (g) => [...occupied, ...chosen.filter((c) => c.id !== g.id)].some((o) => o.id !== g.id && groupsOverlap(g, o));
   const alreadyIn = (program) => existing?.enrollments.some((e) => ['active', 'pending'].includes(e.status) && e.year === cat.year && e.program_id === program.id);
+
+  useEffect(() => {
+    if (!cat) return;
+    const blocked = cat.programs.filter((p) => picks[p.id] && (alreadyIn(p) || (age !== null && ((p.min_age != null && age < p.min_age) || (p.max_age != null && age > p.max_age)))));
+    if (blocked.length) setPicks((c) => ({ ...c, ...Object.fromEntries(blocked.map((p) => [p.id, null])) }));
+  }, [cat, studentId, age, picks]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = useMemo(() => {
     if (!cat) return 0;
@@ -195,6 +212,7 @@ function Form() {
       <p className="muted">La inscripción se hace una sola vez en el año. Cada inscripción queda en un grupo y horario fijo.</p>
       <Alert kind="bad">{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
+      {chosen.filter((g) => g.id === wantedGroup).map((g) => <Alert key={g.id} kind="info">Ya dejamos elegido <strong>{g.program.name}{g.label ? ` · ${g.label}` : ''}</strong> ({g.schedule}). Completá los pasos y confirmá.</Alert>)}
       {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para quienes ya cursan. <a href="/account/renovar">Renovar</a></Alert>}
 
       <ol className="stepper" aria-label="Pasos de la inscripción">
