@@ -715,16 +715,15 @@ details > summary { cursor: pointer; }
 .ifa-story > div { align-self: center; padding: 48px clamp(24px, 5vw, 70px); }
 .ifa-story h2 { font: 400 clamp(40px, 4.6vw, 62px)/1.02 Georgia, serif; letter-spacing: -1px; color: #fff; margin: 0 0 20px; }
 .ifa-story p:not(.ifa-eyebrow) { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.82); margin: 0 0 30px; max-width: 520px; }
-.ifa-home .ifa-how { grid-template-columns: 1fr; gap: 36px; text-align: center; padding-top: 80px; }
-.ifa-how .ifa-steps { gap: 18px; counter-reset: none; }
-.ifa-how .ifa-step { background: #fff; border: 1px solid rgba(135,55,189,.18); border-radius: 20px; padding: 34px 26px 30px; box-shadow: 0 14px 34px rgba(23,19,27,.07); }
-.ifa-how .ifa-step-index { position: static; width: 58px; height: 58px; margin: 0 auto 20px; font: 400 22px Georgia, serif; background: var(--ifa-violet); color: #fff; }
-.ifa-how .ifa-step:nth-child(2) .ifa-step-index { background: var(--ifa-orange); color: var(--ifa-night); }
-.ifa-how .ifa-step:nth-child(3) .ifa-step-index { background: var(--ifa-lime); color: var(--ifa-night); }
-.ifa-how .ifa-step h3 { font-size: 23px; }
-.ifa-how .ifa-step p { font-size: 14px; max-width: 250px; margin: 0 auto; }
+.ifa-home .ifa-how { grid-template-columns: .8fr 1.2fr; gap: clamp(30px, 7vw, 100px); align-items: start; padding-top: 84px; }
+.ifa-how .ifa-steps { grid-template-columns: 1fr; gap: 0; padding: 0; }
+.ifa-how .ifa-step { display: grid; grid-template-columns: 76px 1fr; column-gap: 20px; align-items: center; padding: 26px 0; min-height: 0; border: 0; border-top: 1px solid rgba(135,55,189,.28); }
+.ifa-how .ifa-step:last-child { border-bottom: 1px solid rgba(135,55,189,.28); }
+.ifa-how .ifa-step-index { position: static; grid-row: span 2; width: auto; height: auto; display: block; background: none; color: var(--ifa-orange); font: italic 400 68px/1 Georgia, serif; }
+.ifa-how .ifa-step h3 { align-self: end; font-size: 27px; margin: 0 0 6px; }
+.ifa-how .ifa-step p { align-self: start; max-width: none; font-size: 14px; }
 @media (max-width: 900px) { .ifa-story { grid-template-columns: 1fr; } .ifa-story img { min-height: 0; height: 320px; } }
-@media (max-width: 640px) { .ifa-story { margin: 0 12px; } .ifa-home .ifa-how { padding-top: 52px; } .ifa-how .ifa-step { min-height: 0; } }
+@media (max-width: 640px) { .ifa-story { margin: 0 12px; } .ifa-home .ifa-how { grid-template-columns: 1fr; gap: 24px; padding-top: 52px; } .ifa-how .ifa-step { grid-template-columns: 52px 1fr; column-gap: 12px; padding: 20px 0; } .ifa-how .ifa-step-index { font-size: 48px; } .ifa-how .ifa-step h3 { font-size: 21px; } }
 
 /* Pie de la web pública */
 .ifa-home .ifa-footer { grid-template-columns: 1.3fr 1fr .6fr; align-items: start; gap: 40px; padding-top: 64px; }
