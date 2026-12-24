@@ -4,7 +4,8 @@ import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
 
 export const metadata = { title: 'La escuela — IFA Instituto de Formación Aérea' };
 
-// Fotos de public/images/escuela (se leen al compilar).
+// Las fotos que se copien en public/images/escuela aparecen solas, ordenadas por nombre
+// (el nombre, sin el número, se usa como texto alternativo). Se leen al compilar.
 const photos = () => {
   try {
     return fs.readdirSync(path.join(process.cwd(), 'public/images/escuela')).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
@@ -31,7 +32,7 @@ export default function Escuela() {
 
       {gallery.length > 0 && (
         <section className="ifa-gallery" aria-label="Fotos de la escuela">
-          {gallery.map((file) => <img key={file} src={`/images/escuela/${encodeURIComponent(file)}`} alt="Foto de IFA" loading="lazy" />)}
+          {gallery.map((file) => <img key={file} src={`/images/escuela/${encodeURIComponent(file)}`} alt={file.replace(/^\d+-|\.\w+$/g, '').replace(/-/g, ' ')} loading="lazy" />)}
         </section>
       )}
 
