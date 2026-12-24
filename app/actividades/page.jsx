@@ -18,10 +18,9 @@ export default function Actividades() {
         <div className="ifa-activity-grid">
           {ACTIVITIES.map((activity, i) => (
             <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
-              <span className="ifa-card-number">0{i + 1} / 0{ACTIVITIES.length}</span>
               <span className="ifa-card-tag">{activity.tag}</span>
               <span className="ifa-card-bottom">
-                <span><strong>{activity.title}</strong><small>{activity.description}</small></span>
+                <span><strong>{activity.title}</strong><small>{activity.description}</small><span className="ifa-card-more">Ver grupos y horarios</span></span>
               </span>
             </a>
           ))}
