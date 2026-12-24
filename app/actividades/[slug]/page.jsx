@@ -1,15 +1,15 @@
 import { notFound } from 'next/navigation';
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
-import { ACTIVITIES } from '@/lib/activities';
+import { loadDisciplines } from '@/lib/activities';
 import { loadPublicCatalog } from '@/lib/publicCatalog';
 import { COMPONENT_LABELS } from '@/lib/enroll';
 
 export const dynamic = 'force-dynamic';
 
-const find = (slug) => ACTIVITIES.find((a) => a.slug === slug);
+const find = async (slug) => (await loadDisciplines()).find((a) => a.slug === slug);
 
 export async function generateMetadata({ params }) {
-  const activity = find((await params).slug);
+  const activity = await find((await params).slug);
   return activity ? { title: `${activity.title} — IFA Acrobacias`, description: activity.description } : {};
 }
 
@@ -21,11 +21,12 @@ const ageText = ({ min_age: min, max_age: max }) => {
 };
 
 export default async function Actividad({ params }) {
-  const activity = find((await params).slug);
+  const activity = await find((await params).slug);
   if (!activity) notFound();
   const catalog = await loadPublicCatalog();
   const programs = catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [];
-  const competition = activity.slug === 'competencia';
+  // Disciplina de competencia: se entra por plan y no tiene clase de prueba
+  const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
 
   return (
@@ -42,10 +43,12 @@ export default async function Actividad({ params }) {
         </div>
       </section>
 
-      <section className="ifa-detail-about">
-        <h2>De qué se trata</h2>
-        <div>{activity.about.map((text) => <p key={text}>{text}</p>)}</div>
-      </section>
+      {activity.about.length > 0 && (
+        <section className="ifa-detail-about">
+          <h2>De qué se trata</h2>
+          <div>{activity.about.map((text) => <p key={text}>{text}</p>)}</div>
+        </section>
+      )}
 
       <section className="ifa-detail-groups">
         <h2>Grupos y horarios</h2>
@@ -63,7 +66,7 @@ export default async function Actividad({ params }) {
                       <strong>{[COMPONENT_LABELS[g.component], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
                       {g.schedule}
                     </span>
-                    {!competition && (g.full
+                    {p.kind !== 'competencia' && (g.full
                       ? <em>Completo</em>
                       : canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?grupo=${g.id}`} aria-label={`Inscribite en ${p.name}, ${g.schedule}`}>Inscribite</a>)}
                   </li>

@@ -208,6 +208,7 @@ export default function Grupos() {
       { key: 'name', label: 'Nombre de la clase', hint: 'Ej.: Tela infantil' }, { key: 'level_label', label: 'Nivel', hint: 'Ej.: Multinivel' },
       { key: 'teacher_id', label: 'Profe', type: 'select', options: teacherOpts },
       { key: 'kind', label: 'Tipo', type: 'select', options: [['regular', 'Clase regular (cuota por grupo)'], ['competencia', 'Competencia (cuota por plan)']] },
+      ...(cat.disciplines ? [{ key: 'discipline_id', label: 'Disciplina en la web', type: 'select', options: [['', 'Ninguna (no aparece en las actividades)'], ...cat.disciplines.map((d) => [d.id, d.title])] }] : []),
       { key: 'description', label: 'Descripción (opcional)', type: 'textarea' },
       { key: 'min_age', label: 'Edad mínima (opcional)', type: 'number', min: 0 }, { key: 'max_age', label: 'Edad máxima (opcional)', type: 'number', min: 0 },
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },

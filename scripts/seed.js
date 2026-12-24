@@ -78,6 +78,13 @@ const COMPETENCIA = {
         );
       }
     }
+    // Cada clase se muestra en su disciplina de la web
+    await db.query(`UPDATE programs SET discipline_id = (SELECT id FROM disciplines WHERE slug = CASE
+      WHEN kind = 'competencia' THEN 'competencia'
+      WHEN lower(name) LIKE '%cuerda%' THEN 'tela-y-cuerda'
+      WHEN lower(name) LIKE 'tela%' THEN 'telas'
+      WHEN lower(name) LIKE 'flexib%' THEN 'flexibilidad'
+    END)`);
     await db.query('COMMIT');
     console.log('✔ Catálogo cargado: 5 clases + competencia, 5 profes. Falta cargar las cuotas en el panel.');
   } catch (e) {

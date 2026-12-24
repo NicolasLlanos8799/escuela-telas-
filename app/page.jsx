@@ -1,7 +1,11 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
-import { ACTIVITIES } from '@/lib/activities';
+import ActivityGrid from '@/components/ActivityGrid';
+import { loadDisciplines } from '@/lib/activities';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const activities = await loadDisciplines();
   return (
     <main className="ifa-home">
       <PublicHeader active="inicio" />
@@ -30,17 +34,7 @@ export default function Home() {
           </div>
           <a className="ifa-text-link" href="/actividades">Ver opciones</a>
         </div>
-        <div className="ifa-activity-grid">
-          {ACTIVITIES.map((activity, i) => (
-            <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
-              <span className="ifa-card-number">0{i + 1} / 0{ACTIVITIES.length}</span>
-              <span className="ifa-card-tag">{activity.tag}</span>
-              <span className="ifa-card-bottom">
-                <span><strong>{activity.title}</strong><small>{activity.description}</small></span>
-              </span>
-            </a>
-          ))}
-        </div>
+        <ActivityGrid activities={activities} />
       </section>
 
       <section className="ifa-story" id="escuela">
