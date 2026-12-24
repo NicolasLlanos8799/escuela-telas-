@@ -1,9 +1,13 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
-import { ACTIVITIES } from '@/lib/activities';
+import ActivityGrid from '@/components/ActivityGrid';
+import { loadDisciplines } from '@/lib/activities';
 
 export const metadata = { title: 'Actividades — IFA Acrobacias' };
 
-export default function Actividades() {
+export const dynamic = 'force-dynamic';
+
+export default async function Actividades() {
+  const activities = await loadDisciplines();
   return (
     <main className="ifa-home">
       <PublicHeader active="actividades" />
@@ -15,16 +19,7 @@ export default function Actividades() {
             <p className="ifa-section-intro">Tocá una actividad para ver de qué se trata, sus grupos y horarios.</p>
           </div>
         </div>
-        <div className="ifa-activity-grid">
-          {ACTIVITIES.map((activity, i) => (
-            <a className="ifa-activity-card" href={`/actividades/${activity.slug}`} key={activity.slug}>
-              <span className="ifa-card-tag">{activity.tag}</span>
-              <span className="ifa-card-bottom">
-                <span><strong>{activity.title}</strong><small>{activity.description}</small><span className="ifa-card-more">Ver grupos y horarios</span></span>
-              </span>
-            </a>
-          ))}
-        </div>
+        <ActivityGrid activities={activities} />
       </section>
       <PublicFooter />
     </main>

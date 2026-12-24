@@ -479,3 +479,44 @@ CREATE TABLE IF NOT EXISTS attendance (
 );
 CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance(student_id);
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS attendance_min_percent INTEGER NOT NULL DEFAULT 80; -- mínimo en competencia
+
+-- ---------------------------------------------------------------------------
+-- v5 — disciplinas: qué se enseña. Cada clase pertenece a una (programs.discipline_id;
+-- sus grupos la heredan) y cada disciplina es una tarjeta de la web pública.
+-- La carga inicial corre una sola vez, al crear la tabla: así no revive las
+-- disciplinas que después se borren desde el panel.
+-- ---------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF to_regclass('disciplines') IS NULL THEN
+    CREATE TABLE disciplines (
+      id          SERIAL       PRIMARY KEY,
+      slug        VARCHAR(80)  NOT NULL UNIQUE,            -- /actividades/<slug>
+      title       VARCHAR(60)  NOT NULL,
+      tag         VARCHAR(30),                             -- "AÉREO"
+      description VARCHAR(160) NOT NULL,                   -- frase de la tarjeta
+      about       TEXT,                                    -- párrafos separados por una línea en blanco
+      active      BOOLEAN      NOT NULL DEFAULT true,
+      sort_order  INTEGER      NOT NULL DEFAULT 0,
+      created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+    );
+    INSERT INTO disciplines (slug, title, tag, description, about, sort_order) VALUES
+      ('telas', 'Telas', 'AÉREO', 'Fuerza, coordinación y expresión en el aire.',
+       E'La acrobacia en telas combina fuerza, flexibilidad y expresión. Aprendés a trepar, a sostenerte con nudos y a armar figuras en el aire, paso a paso.\n\nHay grupos por edad, desde los más chicos hasta adultos. No hace falta experiencia para empezar en los niveles iniciales.', 0),
+      ('tela-y-cuerda', 'Tela y cuerda', 'AÉREO', 'Explorá nuevas formas de movimiento y altura.',
+       E'Una clase que suma la cuerda aérea al trabajo en tela. Cada elemento pide otros agarres y otra manera de moverse, y entre los dos ampliás tu repertorio.\n\nSe trabaja la fuerza, la técnica y la confianza en altura, a tu ritmo.', 1),
+      ('flexibilidad', 'Flexibilidad', 'MOVIMIENTO', 'Movilidad, elongación y conciencia corporal.',
+       E'Un espacio dedicado a ganar amplitud de movimiento con elongación y ejercicios de movilidad, cuidando las articulaciones.\n\nSirve como complemento de las disciplinas aéreas y también si solo querés moverte mejor.', 2),
+      ('competencia', 'Competencia', 'EQUIPO', 'Entrenamiento y preparación para ir más allá.',
+       E'El equipo de competencia entrena técnica, preparación física y puesta en escena para presentarse en torneos.\n\nEs un espacio exclusivo para quienes integran el equipo: la inscripción queda pendiente hasta que la profe la confirma.', 3);
+
+    ALTER TABLE programs ADD COLUMN discipline_id INTEGER REFERENCES disciplines(id) ON DELETE RESTRICT;
+    -- Las clases que ya existían quedan donde se venían mostrando.
+    UPDATE programs SET discipline_id = (SELECT id FROM disciplines WHERE slug = CASE
+      WHEN kind = 'competencia' THEN 'competencia'
+      WHEN lower(name) LIKE '%cuerda%' THEN 'tela-y-cuerda'
+      WHEN lower(name) LIKE 'tela%' THEN 'telas'
+      WHEN lower(name) LIKE 'flexib%' THEN 'flexibilidad'
+    END);
+  END IF;
+END $$;

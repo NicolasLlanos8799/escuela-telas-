@@ -15,6 +15,7 @@ const ICONS = {
   check: I(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 12.5l3 3 5-6" /></>),
   teacher: I(<><circle cx="12" cy="7.5" r="3.5" /><path d="M5 20c.5-4 3.2-6 7-6s6.5 2 7 6" /><path d="M9 20h6" /></>),
   star: I(<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />),
+  globe: I(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>),
   cog: I(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>),
 };
 
@@ -34,6 +35,7 @@ const GROUPS = [
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [
+    ['/admin/disciplinas', 'Disciplinas', 'globe'],
     ['/admin/grupos', 'Clases y grupos', 'grid'],
     ['/admin/profes', 'Profes', 'teacher'],
     ['/admin/configuracion', 'Configuración', 'cog'],
