@@ -1,0 +1,2 @@
+Las fotos que se copien en esta carpeta (.jpg, .png o .webp) aparecen solas en la página /escuela,
+ordenadas por nombre de archivo.
