@@ -54,9 +54,8 @@ export default function Home() {
       </section>
 
       <section className="ifa-start">
+        <h2>¿Cómo me inscribo?</h2>
         <div>
-          <p className="ifa-eyebrow ifa-eyebrow-light">¿CÓMO ME INSCRIBO?</p>
-          <h2>Empezá a <em>volar.</em></h2>
           <ol className="ifa-start-list">
             <li>Creá tu cuenta con Google o con tu email.</li>
             <li>Cargá los datos de quien va a cursar: vos o alguien a tu cargo.</li>
@@ -68,7 +67,6 @@ export default function Home() {
             <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>
           </div>
         </div>
-        <img src="/images/escuela/03-acrobacia-en-telas.jpg" alt="Alumna de IFA haciendo una figura en telas" loading="lazy" />
       </section>
 
       <PublicFooter />
