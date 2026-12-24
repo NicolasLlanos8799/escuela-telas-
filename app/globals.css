@@ -573,8 +573,8 @@ details > summary { cursor: pointer; }
 .ifa-button-outline { color: #fff !important; border: 1px solid rgba(255,255,255,.8); }
 .ifa-play { font-size: 10px; }
 .ifa-hero { min-height: 560px; height: min(660px, 66vw); position: relative; display: flex; align-items: center; background: var(--ifa-night); color: #fff; }
-.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('/images/hero-telas-desktop.jpg'); background-size: cover; background-position: 72% center; }
-.ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,27,1) 0%, rgba(23,19,27,.96) 26%, rgba(23,19,27,.72) 48%, rgba(23,19,27,.08) 100%), linear-gradient(0deg, rgba(23,19,27,.3), transparent 45%); }
+.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('/images/hero-telas-desktop.jpg'); background-size: cover; background-position: 82% center; }
+.ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,27,1) 0%, rgba(23,19,27,.94) 30%, rgba(23,19,27,.45) 46%, rgba(23,19,27,0) 68%), linear-gradient(0deg, rgba(23,19,27,.3), transparent 45%); }
 .ifa-hero-content { position: relative; z-index: 1; width: min(560px, 53%); margin-left: clamp(28px, 9.2vw, 130px); padding: 54px 0 72px; }
 .ifa-eyebrow { color: var(--ifa-violet); font-size: 10px; letter-spacing: .24em; font-weight: 800; margin: 0 0 17px; }
 .ifa-eyebrow-light { color: var(--ifa-lime); }
@@ -621,6 +621,7 @@ details > summary { cursor: pointer; }
 .ifa-footer-bottom { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.13); padding-top: 17px; margin-top: 12px; display: flex; justify-content: space-between; color: rgba(255,255,255,.48); font-size: 9px; letter-spacing: .12em; }
 @media (max-width: 900px) {
   .ifa-header { padding-inline: 24px; }
+  .ifa-hero-image { background-position: 30% center; }
   .ifa-nav { gap: 16px; }
   .ifa-nav a { font-size: 11px; }
   .ifa-activity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -634,9 +635,9 @@ details > summary { cursor: pointer; }
   .ifa-nav { display: none; }
   .ifa-header-cta { min-height: 39px; padding: 0 15px; font-size: 11px; }
   .ifa-hero { min-height: 650px; height: auto; align-items: end; }
-  .ifa-hero-image { inset: 0; background-image: url('/images/hero-telas-mobile.jpg'); background-position: center top; }
-  .ifa-hero-shade { background: linear-gradient(0deg, rgba(23,19,27,.98) 0%, rgba(23,19,27,.84) 43%, rgba(23,19,27,.16) 100%); }
-  .ifa-hero-content { width: auto; margin: 0; padding: 0 24px 100px; }
+  .ifa-hero-image { inset: 0; background-image: url('/images/hero-telas-mobile.jpg'); background-size: 100% auto; background-repeat: no-repeat; background-position: center -100px; }
+  .ifa-hero-shade { background: linear-gradient(180deg, transparent 280px, rgba(23,19,27,.8) 390px, var(--ifa-night) 560px); }
+  .ifa-hero-content { width: auto; margin: 0; padding: 385px 24px 64px; }
   .ifa-hero h1 { font-size: clamp(45px, 12vw, 62px); letter-spacing: -1.5px; }
   .ifa-hero-copy { font-size: 14px; max-width: 320px; }
   .ifa-hero-actions { align-items: stretch; flex-direction: column; max-width: 290px; }
@@ -698,3 +699,6 @@ details > summary { cursor: pointer; }
   .ifa-detail-groups { padding: 20px 18px 40px; }
 }
 .ifa-detail-enroll { margin-top: 22px; }
+
+.ifa-school { scroll-margin-top: 16px; }
+@media (max-width: 640px) { .ifa-school h2 { font-size: 32px; } }

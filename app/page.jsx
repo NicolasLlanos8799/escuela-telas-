@@ -10,9 +10,9 @@ export default function Home() {
         <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas realizando un split en el aire" />
         <div className="ifa-hero-shade" />
         <div className="ifa-hero-content">
-          <p className="ifa-eyebrow ifa-eyebrow-light">ESCUELA DE ACROBACIAS · IFA</p>
+          <p className="ifa-eyebrow ifa-eyebrow-light">IFA · INSTITUTO DE FORMACIÓN AÉREA</p>
           <h1>El movimiento<br />es otra forma de<br /><em>expresarte.</em></h1>
-          <p className="ifa-hero-copy">Un espacio para descubrir tu fuerza, explorar el movimiento y animarte a volar.</p>
+          <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
           <div className="ifa-hero-actions">
             <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
             <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
@@ -45,7 +45,17 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ifa-how" id="escuela">
+      <section className="ifa-detail-about ifa-school" id="escuela">
+        <h2>IFA<br />Instituto de Formación Aérea</h2>
+        <div>
+          <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
+          <p>Nuestra historia nace de una pasión: la acrobacia en telas. Su fundadora, profesora de Educación Física y con más de 13 años enseñando la disciplina, construyó este proyecto con el compromiso de formar atletas, acompañar procesos y promover el crecimiento de la acrobacia aérea.</p>
+          <p>Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno.</p>
+          <p>Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.</p>
+        </div>
+      </section>
+
+      <section className="ifa-how">
         <div className="ifa-how-title">
           <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
           <h2>Sumarte es fácil.</h2>
