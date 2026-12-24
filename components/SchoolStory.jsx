@@ -16,13 +16,8 @@ const SLIDES = [
   },
   {
     title: 'Cómo entrenamos.',
-    text: 'Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno.',
+    text: 'Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno. Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.',
     photo: '02-copa-mejor-academia', position: 'center 60%', alt: 'Copa a la Mejor Academia',
-  },
-  {
-    title: 'En qué creemos.',
-    text: 'Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.',
-    photo: '05-equipo-mejor-academia', position: 'center 60%', alt: 'El equipo de IFA celebrando en el escenario',
   },
 ];
 
