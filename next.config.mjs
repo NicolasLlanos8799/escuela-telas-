@@ -6,6 +6,10 @@ const isDev = process.env.NODE_ENV !== 'production';
 const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL('.', import.meta.url)),
+  // La escuela pasó a las diapositivas de la portada.
+  async redirects() {
+    return [{ source: '/escuela', destination: '/#escuela', permanent: false }];
+  },
   async headers() {
     return [
       {

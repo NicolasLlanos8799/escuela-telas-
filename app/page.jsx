@@ -1,4 +1,5 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
+import SchoolStory from '@/components/SchoolStory';
 import ActivityGrid from '@/components/ActivityGrid';
 import { loadDisciplines } from '@/lib/activities';
 
@@ -19,7 +20,7 @@ export default async function Home() {
           <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
           <div className="ifa-hero-actions">
             <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
-            <a className="ifa-button ifa-button-outline" href="/escuela">Conocé la escuela</a>
+            <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
           </div>
         </div>
         <div className="ifa-hero-note"><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
@@ -37,15 +38,7 @@ export default async function Home() {
         <ActivityGrid activities={activities} />
       </section>
 
-      <section className="ifa-story" id="escuela">
-        <img src="/images/escuela/01-premio-mejor-academia.jpg" alt="IFA premiada como Mejor Academia" loading="lazy" />
-        <div>
-          <p className="ifa-eyebrow ifa-eyebrow-light">NUESTRA HISTORIA</p>
-          <h2>La escuela</h2>
-          <p>IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.</p>
-          <a className="ifa-button ifa-button-primary" href="/escuela">Conocé nuestra historia</a>
-        </div>
-      </section>
+      <SchoolStory />
 
       <section className="ifa-how">
         <div className="ifa-how-title">

@@ -1,4 +1,8 @@
+import ScrollReveal from '@/components/ScrollReveal';
 // Encabezado y pie de la web pública.
+import { connection } from 'next/server';
+import { getSettings } from '@/lib/settings';
+
 export function PublicHeader({ active }) {
   return (
     <header className="ifa-header">
@@ -9,7 +13,7 @@ export function PublicHeader({ active }) {
       <nav className="ifa-nav" aria-label="Navegación principal">
         <a className={active === 'inicio' ? 'active' : undefined} href="/">Inicio</a>
         <a className={active === 'actividades' ? 'active' : undefined} href="/#actividades">Actividades</a>
-        <a className={active === 'escuela' ? 'active' : undefined} href="/escuela">La escuela</a>
+        <a href="/#escuela">La escuela</a>
         <a href="#contacto">Contacto</a>
       </nav>
       <a className="ifa-button ifa-button-primary ifa-header-cta" href="/account/inscripcion">Inscribirme</a>
@@ -30,8 +34,19 @@ const CONTACT = [
     icon: icon(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>) },
 ];
 
-export function PublicFooter() {
+const TIKTOK_ICON = icon(<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8M14 3.5c.4 2.8 2.3 4.7 5 5" />);
+
+export async function PublicFooter() {
+  await connection(); // lee la configuración en cada visita, no al compilar
+  const { tiktok } = await getSettings();
+  const contacts = [...CONTACT];
+  if (tiktok) {
+    // va justo después de Instagram, con las otras redes
+    contacts.splice(2, 0, { label: 'TikTok', value: `@${tiktok}`, href: `https://www.tiktok.com/@${encodeURIComponent(tiktok)}`, icon: TIKTOK_ICON });
+  }
   return (
+    <>
+    <ScrollReveal />
     <footer className="ifa-footer" id="contacto">
       <div className="ifa-footer-brand">
         <a className="ifa-brand ifa-brand-footer" href="/">
@@ -43,7 +58,7 @@ export function PublicFooter() {
       <div>
         <h2>Contacto</h2>
         <address>
-          {CONTACT.map((c) => (
+          {contacts.map((c) => (
             <a className="ifa-contact" href={c.href} target="_blank" rel="noopener noreferrer" key={c.label}>
               {c.icon}
               <span><small>{c.label}</small>{c.value}</span>
@@ -53,9 +68,10 @@ export function PublicFooter() {
       </div>
       <nav aria-label="Navegación del pie">
         <h2>Explorá</h2>
-        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/escuela">La escuela</a>
+        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/#escuela">La escuela</a>
       </nav>
       <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA · Instituto de Formación Aérea</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>
+    </>
   );
 }
