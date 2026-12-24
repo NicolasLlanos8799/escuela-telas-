@@ -6,6 +6,7 @@ import { query } from '@/lib/db';
 import { hashPassword, generateSessionToken, buildSessionCookie } from '@/lib/clientAuth';
 import { fetchGoogleProfile, googleConfigured, STATE_COOKIE } from '@/lib/google';
 import { baseUrl } from '@/lib/settings';
+import { safeNext } from '@/lib/safeNext';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,8 +69,7 @@ export async function GET(request) {
     );
     await query('UPDATE clients SET last_login_at = now() WHERE id = $1', [clientId]);
 
-    const next = decodeURIComponent(rawNext);
-    const dest = /^\/account\/[A-Za-z0-9/_-]*(\?(grupo|plan)=\d+)?$/.test(next) ? next : '/account/dashboard';
+    const dest = safeNext(decodeURIComponent(rawNext)) || '/account/dashboard';
     const headers = new Headers({ Location: `${baseUrl()}${dest}` });
     headers.append('Set-Cookie', buildSessionCookie(token, expiresAt));
     headers.append('Set-Cookie', clearState);

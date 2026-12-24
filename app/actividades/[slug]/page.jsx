@@ -28,10 +28,13 @@ export default async function Actividad({ params }) {
   // Disciplina de competencia: se entra por plan y no tiene clase de prueba
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
+  // La inscripción se abre mostrando sólo las clases de esta actividad
+  const query = activity.id ? `?disciplina=${activity.id}` : competition ? '?area=competencia' : '';
+  const enrollHref = `/account/inscripcion${query}`;
 
   return (
     <main className="ifa-home">
-      <PublicHeader active="actividades" />
+      <PublicHeader active="actividades" enrollHref={enrollHref} />
 
       <section className="ifa-detail-hero">
         <div className="ifa-detail-hero-content">
@@ -39,7 +42,7 @@ export default async function Actividad({ params }) {
           <p className="ifa-eyebrow ifa-eyebrow-light">{activity.tag}</p>
           <h1>{activity.title}</h1>
           <p>{activity.description}</p>
-          {canEnroll && <a className="ifa-button ifa-button-primary ifa-detail-enroll" href="/account/inscripcion">Inscribite</a>}
+          {canEnroll && <a className="ifa-button ifa-button-primary ifa-detail-enroll" href={enrollHref}>Inscribite</a>}
         </div>
       </section>
 
@@ -97,7 +100,7 @@ export default async function Actividad({ params }) {
         </div>
         <div className="ifa-hero-actions">
           {!competition && <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>}
-          {canEnroll && <a className="ifa-button ifa-button-primary" href="/account/inscripcion">Inscribite</a>}
+          {canEnroll && <a className="ifa-button ifa-button-primary" href={enrollHref}>Inscribite</a>}
         </div>
       </section>
 

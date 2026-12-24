@@ -18,7 +18,7 @@ function Form() {
     e.preventDefault();
     setBusy(true); setError('');
     try {
-      const d = await api('/api/account/auth/register', { method: 'POST', json: f });
+      const d = await api('/api/account/auth/register', { method: 'POST', json: { ...f, next } });
       setDone(d.message);
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
