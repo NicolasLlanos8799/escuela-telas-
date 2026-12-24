@@ -64,7 +64,9 @@ export default async function Actividad({ params }) {
                       <strong>{[COMPONENT_LABELS[g.component], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
                       {g.schedule}
                     </span>
-                    {!competition && <em className={g.full ? 'full' : undefined}>{g.full ? 'Completo' : 'Con cupo'}</em>}
+                    {!competition && (g.full
+                      ? <em>Completo</em>
+                      : canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?grupo=${g.id}`} aria-label={`Inscribite en ${p.name}, ${g.schedule}`}>Inscribite</a>)}
                   </li>
                 ))}
               </ul>
@@ -75,6 +77,7 @@ export default async function Actividad({ params }) {
                     <div className="ifa-plan" key={plan.id}>
                       <strong>{plan.name}</strong>
                       <p>{plan.description}</p>
+                      {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
                     </div>
                   ))}
                 </>

@@ -8,7 +8,7 @@ export async function GET(request) {
   const origin = new URL(request.url).origin;
   if (!googleConfigured()) return Response.redirect(`${origin}/account/login?error=google`, 302);
   const next = new URL(request.url).searchParams.get('next') || '';
-  const safeNext = /^\/account\/[A-Za-z0-9/_-]*$/.test(next) ? next : '';
+  const safeNext = /^\/account\/[A-Za-z0-9/_-]*(\?(grupo|plan)=\d+)?$/.test(next) ? next : '';
   const state = crypto.randomBytes(24).toString('hex');
   const cookie = [
     `${STATE_COOKIE}=${state}|${encodeURIComponent(safeNext)}`,

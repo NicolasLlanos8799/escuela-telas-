@@ -69,7 +69,7 @@ export async function GET(request) {
     await query('UPDATE clients SET last_login_at = now() WHERE id = $1', [clientId]);
 
     const next = decodeURIComponent(rawNext);
-    const dest = /^\/account\/[A-Za-z0-9/_-]*$/.test(next) ? next : '/account/dashboard';
+    const dest = /^\/account\/[A-Za-z0-9/_-]*(\?(grupo|plan)=\d+)?$/.test(next) ? next : '/account/dashboard';
     const headers = new Headers({ Location: `${baseUrl()}${dest}` });
     headers.append('Set-Cookie', buildSessionCookie(token, expiresAt));
     headers.append('Set-Cookie', clearState);

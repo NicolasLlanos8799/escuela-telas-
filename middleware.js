@@ -60,7 +60,7 @@ export async function middleware(request) {
     if (!request.cookies.get('client_session')?.value) {
       if (isAccountApi) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
       const loginUrl = new URL('/account/login', request.url);
-      loginUrl.searchParams.set('next', pathname);
+      loginUrl.searchParams.set('next', pathname + request.nextUrl.search);
       return NextResponse.redirect(loginUrl);
     }
   }
