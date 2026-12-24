@@ -3,13 +3,14 @@
 // cuenta (cargado por el profesor o invitado que reservó antes), se activa la
 // cuenta sobre ESE cliente y hereda su historial y su pack. Si no existe, se
 // crea el cliente. Envía email de verificación.
-// Body: { name, email, phone?, password }
+// Body: { name, email, phone?, password, next? }
 
 import { query } from '@/lib/db';
 import { hashPassword, generateToken } from '@/lib/clientAuth';
 import { sendMail, renderEmail, isEmailConfigured } from '@/lib/mail';
 import { getSettings, baseUrl } from '@/lib/settings';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { safeNext } from '@/lib/safeNext';
 
 export async function POST(request) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
@@ -17,7 +18,7 @@ export async function POST(request) {
     return Response.json({ success: false, error: 'Demasiados intentos. Probá más tarde.' }, { status: 429 });
   }
   try {
-    const { name, email, phone, password } = await request.json();
+    const { name, email, phone, password, next } = await request.json();
 
     if (!name?.trim() || !email?.trim() || !password) {
       return Response.json({ success: false, error: 'Nombre, email y contraseña son requeridos' }, { status: 400 });
@@ -69,7 +70,9 @@ export async function POST(request) {
     }
 
     const settings = await getSettings();
-    const verifyUrl = `${baseUrl()}/account/verificar-email?token=${verifyToken}`;
+    // El enlace recuerda qué estaba eligiendo, para volver ahí después de ingresar.
+    const dest = safeNext(next);
+    const verifyUrl = `${baseUrl()}/account/verificar-email?token=${verifyToken}${dest ? `&next=${encodeURIComponent(dest)}` : ''}`;
     const mail = await sendMail({
       to: safeEmail,
       subject: `Verificá tu cuenta — ${settings.business_name}`,

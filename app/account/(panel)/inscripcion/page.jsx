@@ -17,6 +17,8 @@ function Form() {
   const para = sp.get('para');
   const wantedGroup = Number(sp.get('grupo')) || null; // viene de /actividades
   const wantedPlan = Number(sp.get('plan')) || null;
+  const fromCompetition = Boolean(wantedPlan) || sp.get('area') === 'competencia';
+  const [showAll, setShowAll] = useState(false);
   const [cat, setCat] = useState(null);
   const [students, setStudents] = useState([]);
   const user = useUser();
@@ -205,6 +207,9 @@ function Form() {
 
   if (!cat.enrollmentOpen) return <Alert kind="warn">Las inscripciones están cerradas por el momento.</Alert>;
 
+  // Si vino a anotarse a competencia, se muestran sólo sus planes (salvo que pida ver el resto)
+  const onlyCompetition = fromCompetition && !showAll && cat.programs.some((p) => p.kind === 'competencia');
+
   return (
     <form onSubmit={submit} noValidate>
       {confirmEl}
@@ -216,7 +221,7 @@ function Form() {
       {cat.renewal && <Alert kind="info">Está abierta la <strong>renovación {cat.renewal.year}</strong> para quienes ya cursan. <a href="/account/renovar">Renovar</a></Alert>}
 
       <ol className="stepper" aria-label="Pasos de la inscripción">
-        {['Quién', 'Datos', 'Clases', 'Confirmar'].map((l, i) => (
+        {['Quién', 'Datos', onlyCompetition ? 'Plan' : 'Clases', 'Confirmar'].map((l, i) => (
           <li key={l} className={step === i + 1 ? 'now' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{i + 1}</span>{l}</li>
         ))}
       </ol>
@@ -302,9 +307,9 @@ function Form() {
 
       {ready && <div className="card">
         <fieldset>
-          <legend>3 · Clases</legend>
-          <p className="muted small">Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.</p>
-          {cat.programs.filter((p) => p.kind === 'regular').sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
+          <legend>3 · {onlyCompetition ? 'Plan de competencia' : 'Clases'}</legend>
+          <p className="muted small">{onlyCompetition ? 'Elegí tu plan y los horarios que incluye.' : 'Elegí un grupo por clase. Si un horario coincide con otra clase que ya elegiste, aparece deshabilitado.'}</p>
+          {cat.programs.filter((p) => p.kind === 'regular' && !onlyCompetition).sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on)).map((p, i, arr) => (
             <Fragment key={p.id}>
             {arr.some((x) => Boolean(x.starts_on)) && arr.some((x) => !x.starts_on) && (i === 0 || Boolean(arr[i - 1].starts_on) !== Boolean(p.starts_on)) && (
               <h3 style={{ margin: i === 0 ? '0 0 .5rem' : '1.4rem 0 .5rem' }}>{p.starts_on ? 'Cursos de verano / temporada' : 'Año regular'}</h3>
@@ -343,14 +348,14 @@ function Form() {
             const pp = planPick[p.id];
             const plan = pp && p.plans.find((x) => x.id === pp.planId);
             return (
-              <div key={p.id} style={{ marginTop: '1.4rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+              <div key={p.id} style={onlyCompetition ? { marginBottom: '1.1rem' } : { marginTop: '1.4rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
                 <div className="row between"><strong>Competencia</strong><span className="muted small">Exclusivo para el equipo · Prof. {p.teacher_name}</span></div>
                 <p className="muted small">La cuota de competencia se divide por planes. Tu inscripción queda pendiente hasta que la profe la confirme.</p>
                 {alreadyIn(p) ? <p className="muted small">Ya tiene lugar en competencia.</p> : (
                   <>
                     <Field label="Plan">
                       <Select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
-                        <option value="">No me interesa competencia</option>
+                        <option value="">{onlyCompetition ? 'Elegí un plan' : 'No me interesa competencia'}</option>
                         {p.plans.map((pl) => <option key={pl.id} value={pl.id}>{pl.name} — {formatMoney(pl.monthly_fee)} por mes</option>)}
                       </Select>
                     </Field>
@@ -382,6 +387,7 @@ function Form() {
               </div>
             );
           })}
+          {onlyCompetition && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAll(true)}>Sumar también otras clases</button>}
         </fieldset>
       </div>}
 
