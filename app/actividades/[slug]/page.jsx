@@ -63,7 +63,20 @@ export default async function Actividad({ params }) {
               <p className="ifa-program-meta">{[p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
               {p.description && <p className="ifa-program-description">{p.description}</p>}
               <ul>
-                {p.groups.map((g) => (
+                {/* Competencia del año regular: sólo dos grupos (1 y 2), cada uno con todos sus horarios juntos */}
+                {p.groups.some((g) => g.shift) && Object.entries(SHIFT_LABELS).map(([key, label]) => {
+                  const gs = p.groups.filter((g) => g.shift === key);
+                  if (!gs.length) return null;
+                  return (
+                    <li key={key}>
+                      <span>
+                        <strong>{label}</strong>
+                        {gs.map((g) => <span key={g.id} style={{ display: 'block' }}>{COMPONENT_LABELS[g.component]}: {g.schedule}</span>)}
+                      </span>
+                    </li>
+                  );
+                })}
+                {!p.groups.some((g) => g.shift) && p.groups.map((g) => (
                   <li key={g.id}>
                     <span>
                       <strong>{[COMPONENT_LABELS[g.component], SHIFT_LABELS[g.shift], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
