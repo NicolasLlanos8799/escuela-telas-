@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
 import { loadDisciplines } from '@/lib/activities';
 import { loadPublicCatalog } from '@/lib/publicCatalog';
-import { COMPONENT_LABELS } from '@/lib/enroll';
+import { COMPONENT_LABELS, SHIFT_LABELS } from '@/lib/competition';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,7 +66,7 @@ export default async function Actividad({ params }) {
                 {p.groups.map((g) => (
                   <li key={g.id}>
                     <span>
-                      <strong>{[COMPONENT_LABELS[g.component], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
+                      <strong>{[COMPONENT_LABELS[g.component], SHIFT_LABELS[g.shift], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
                       {g.schedule}
                     </span>
                     {p.kind !== 'competencia' && (g.full
@@ -82,6 +82,7 @@ export default async function Actividad({ params }) {
                     <div className="ifa-plan" key={plan.id}>
                       <strong>{plan.name}</strong>
                       <p>{plan.description}</p>
+                      {plan.items?.length > 0 && <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a los horarios de los dos grupos.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>}
                       {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
                     </div>
                   ))}

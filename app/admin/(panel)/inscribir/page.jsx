@@ -4,7 +4,9 @@ import { Alert, Field, PageHead, Spinner, Select, DateInput } from '@/components
 import { api } from '@/lib/clientApi';
 
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '' };
-const COMPONENT = { entrenamiento: 'Entrenamiento', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
+import { COMPONENT_LABELS as COMPONENT, SHIFT_LABELS } from '@/lib/competition';
+
+const planGroups = (program, plan, shift) => (!plan ? [] : program.groups.filter((g) => g.active && (plan.all_shifts || (g.shift === shift && plan.items.some((it) => it.component === g.component)))));
 
 export default function Inscribir() {
   const [cat, setCat] = useState(null);
@@ -16,7 +18,7 @@ export default function Inscribir() {
   const [studentId, setStudentId] = useState('new');
   const [s, setS] = useState(EMPTY);
   const [picks, setPicks] = useState({});           // programId -> groupId
-  const [plan, setPlan] = useState({});             // programId -> { planId, groupIds }
+  const [plan, setPlan] = useState({});             // programId -> { planId, shift }
   const [opt, setOpt] = useState({ force: false, approve: true, notify: true, invite: true, year: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -39,7 +41,7 @@ export default function Inscribir() {
     setError(''); setErrors({});
     const selections = [
       ...Object.values(picks).filter(Boolean).map((groupId) => ({ groupId })),
-      ...Object.values(plan).filter((p) => p.planId && p.groupIds.length).map((p) => ({ planId: p.planId, groupIds: p.groupIds })),
+      ...Object.values(plan).filter((p) => p.planId).map((p) => ({ planId: p.planId, shift: p.shift || undefined })),
     ];
     if (!selections.length) return setError('Elegí al menos una clase.');
     const body = {
@@ -150,18 +152,23 @@ export default function Inscribir() {
             return (
               <div key={p.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.9rem' }}>
                 <strong>{p.name}</strong>
-                <Field label="Plan"><Select value={pp?.planId || ''} onChange={(e) => setPlan({ ...plan, [p.id]: e.target.value ? { planId: Number(e.target.value), groupIds: [] } : undefined })}><option value="">Ninguno</option>{p.plans.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
-                {pl && pl.items.map((it) => (
-                  <div key={it.component}>
-                    <div className="label">{COMPONENT[it.component]} — elegí {it.count}</div>
-                    {p.groups.filter((g) => g.component === it.component && g.active).map((g) => (
-                      <label key={g.id} className={`opt${pp.groupIds.includes(g.id) ? ' sel' : ''}`}>
-                        <input type="checkbox" checked={pp.groupIds.includes(g.id)} onChange={(e) => setPlan({ ...plan, [p.id]: { ...pp, groupIds: e.target.checked ? [...pp.groupIds, g.id] : pp.groupIds.filter((x) => x !== g.id) } })} />
-                        <span><strong>{g.label}</strong> — {g.schedule} <span className="muted small">{g.taken}/{g.capacity}</span></span>
-                      </label>
-                    ))}
-                  </div>
-                ))}
+                <Field label="Plan"><Select value={pp?.planId || ''} onChange={(e) => setPlan({ ...plan, [p.id]: e.target.value ? { planId: Number(e.target.value), shift: null } : undefined })}><option value="">Ninguno</option>{p.plans.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
+                {pl && pl.all_shifts && <p className="muted small">Plan libre: incluye los horarios de los dos grupos.</p>}
+                {pl && !pl.all_shifts && (
+                  <>
+                    <div className="label">Turno</div>
+                    {Object.entries(SHIFT_LABELS).map(([key, label]) => {
+                      const gs = planGroups(p, pl, key);
+                      if (!gs.length) return null;
+                      return (
+                        <label key={key} className={`opt${pp.shift === key ? ' sel' : ''}`}>
+                          <input type="radio" name={`shift${p.id}`} checked={pp.shift === key} onChange={() => setPlan({ ...plan, [p.id]: { ...pp, shift: key } })} />
+                          <span><strong>{label}</strong>{gs.map((g) => <span key={g.id} style={{ display: 'block' }}>{COMPONENT[g.component]} — {g.schedule} <span className="muted small">{g.taken}/{g.capacity}</span></span>)}</span>
+                        </label>
+                      );
+                    })}
+                  </>
+                )}
               </div>
             );
           })}

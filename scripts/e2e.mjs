@@ -49,7 +49,7 @@ async function register(s, tag) {
 }
 const enrollForm = (data, files = {}) => { const f = new FormData(); f.set('data', JSON.stringify(data)); for (const [k, v] of Object.entries(files)) f.set(k, v); return f; };
 let dniSeq = 0;
-const student = (n, birth = '2016-04-10') => ({ first_name: `Alumna${n}`, last_name: 'Prueba', dni: String(40000000 + (Date.now() % 1000000) * 10 + (dniSeq++ % 10)), birth_date: birth, emergency_name: 'Mamá Prueba', emergency_phone: '3425550000', guardian_name: 'Mamá Prueba', guardian_dni: '28123456', guardian_phone: '3425550000', accept_terms: true });
+const student = (n, birth = '2016-04-10') => ({ first_name: `Alumna${n}`, last_name: 'Prueba', dni: String(40000000 + (Date.now() % 1000000) * 10 + (dniSeq++ % 10)), birth_date: birth, emergency_name: 'Mamá Prueba', emergency_phone: '3425550000', guardian_name: 'Mamá Prueba', guardian_dni: '28123456', guardian_phone: '3425550000', phone: '3425551234', email: 'alumna@example.com', address: 'Calle 123', accept_terms: true });
 
 console.log('E2E escuela de telas →', BASE);
 
@@ -76,7 +76,7 @@ for (const [p, fee] of [[infantil, 30000], [juvenil, 38000], [baby, 25000], [fle
     assert.equal(r.status, 200, JSON.stringify(r.body));
   }
 }
-const plan3 = comp.plans.find((p) => p.name === 'Plan 3');
+const plan3 = comp.plans.find((p) => p.name === 'Premium');
 r = await admin.req(`/api/admin/catalog/plan/${plan3.id}`, { method: 'PATCH', json: { monthly_fee: 60000 } });
 assert.equal(r.status, 200);
 ok('la dueña carga precios de grupos y planes');
@@ -163,15 +163,15 @@ r = await C.req('/api/account/students', { method: 'POST', form: enrollForm({ st
 assert.equal(r.status, 201, JSON.stringify(r.body)); ok('el cupo liberado por la baja lo toma otra alumna');
 
 // ── 6. Competencia ──
-const grp = (comp_, label) => comp.groups.find((g) => g.component === comp_ && g.label === label).id;
 const F = new Session();
 await register(F, 'F');
 const stF = student('F', '2008-02-02'); stF.guardian_name = ''; stF.guardian_dni = ''; stF.guardian_phone = '';
-r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id, groupIds: [grp('entrenamiento', 'Grupo 1')] }] }) });
-assert.equal(r.status, 400); assert.match(r.body.error, /Práctica libre|Preparación/); ok('plan incompleto: rechaza (faltan componentes)');
-r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id, groupIds: [grp('entrenamiento', 'Grupo 1'), grp('preparacion_fisica', 'Grupo 1'), grp('practica_libre', 'Grupo 2')] }] }) });
+r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id }] }) });
+assert.equal(r.status, 400); assert.match(r.body.error, /turno/); ok('plan sin grupo de horarios: rechaza');
+r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id, shift: 'naranja' }] }) });
 assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.enrollments[0].status, 'pending');
-const enrComp = r.body.enrollments[0].id; ok('plan 3 válido: queda pendiente de aprobación');
+assert.equal(r.body.enrollments[0].shift, 'naranja');
+const enrComp = r.body.enrollments[0].id; ok('Premium + Grupo 2 (noche): toma todos sus horarios y queda pendiente de aprobación');
 r = await F.req('/api/account/fees'); assert.equal(r.body.fees.length, 0); ok('sin aprobar no se genera cuota');
 r = await admin.req(`/api/admin/enrollments/${enrComp}`, { method: 'PATCH', json: { action: 'approve' } });
 assert.equal(r.status, 200, JSON.stringify(r.body));

@@ -520,3 +520,37 @@ BEGIN
     END);
   END IF;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- v6 — competencia del año regular: la alumna elige un PLAN (Básico, Amateur,
+-- Premium, Premium Pro o Libre) y después un TURNO: Grupo 1 (Violeta, tarde) o
+-- Grupo 2 (Naranja, noche). El grupo fija todos los horarios que incluye el plan: ya no se
+-- eligen de a uno.
+--   class_groups.shift       → a qué grupo de color pertenece el horario
+--   competition_plans.all_shifts → plan Libre: acceso a los horarios de ambos grupos
+--   enrollments.shift        → el grupo de color que eligió la alumna
+-- ---------------------------------------------------------------------------
+ALTER TABLE class_groups ADD COLUMN IF NOT EXISTS shift VARCHAR(10) CHECK (shift IN ('violeta', 'naranja'));
+ALTER TABLE competition_plans ADD COLUMN IF NOT EXISTS all_shifts BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS shift VARCHAR(10) CHECK (shift IN ('violeta', 'naranja'));
+
+-- Datos ya cargados con la estructura anterior (Plan 1–5, Grupo 1 y Grupo 2 sueltos):
+-- Grupo 1 = Violeta = turno tarde (empieza antes de las 18:30) · Grupo 2 = Naranja = turno noche.
+-- Se decide por el horario, no por el nombre viejo, y los grupos pasan a llamarse Grupo 1 / Grupo 2.
+UPDATE class_groups g SET shift = CASE WHEN g.start_time < TIME '18:30' THEN 'violeta' ELSE 'naranja' END
+  FROM programs p WHERE p.id = g.program_id AND p.kind = 'competencia' AND g.shift IS NULL AND g.component IS NOT NULL;
+UPDATE class_groups g SET label = CASE g.shift WHEN 'violeta' THEN 'Grupo 1' ELSE 'Grupo 2' END
+  FROM programs p WHERE p.id = g.program_id AND p.kind = 'competencia' AND g.shift IS NOT NULL
+   AND (g.label IS NULL OR g.label IN ('Grupo 1', 'Grupo 2', 'Grupo Violeta', 'Grupo Naranja'));
+UPDATE class_groups g SET capacity = 45
+  FROM programs p WHERE p.id = g.program_id AND p.kind = 'competencia' AND g.capacity = 16;
+UPDATE competition_plans SET name = 'Básico', description = 'Armado de secuencia ×2 (2 veces 2 horas) · 4 horas semanales' WHERE name = 'Plan 1';
+UPDATE competition_plans SET name = 'Amateur', description = 'Armado de secuencia + entrenamiento abierto ×3 (2 veces 2 horas + 1 día de práctica) · 6 horas semanales' WHERE name = 'Plan 2';
+UPDATE competition_plans SET name = 'Premium', description = 'Armado de secuencia + entrenamiento abierto + entrenamiento de fuerza ×3 (2 veces 3 horas + 1 día de práctica) · 8 horas semanales' WHERE name = 'Plan 3';
+UPDATE competition_plans SET name = 'Premium Pro', description = 'Armado de secuencia + entrenamiento abierto + fuerza + técnica ×4 (2 veces 3 horas + 2 veces 2 horas) · 10 horas semanales' WHERE name = 'Plan 4';
+UPDATE competition_plans SET name = 'Libre', all_shifts = true, description = 'Libre acceso ×5 · hasta 24 horas semanales, en los horarios de los dos grupos' WHERE name = 'Plan 5';
+UPDATE enrollments e SET shift = x.shift
+  FROM (SELECT eg.enrollment_id, MIN(g.shift) AS shift
+          FROM enrollment_groups eg JOIN class_groups g ON g.id = eg.group_id
+         GROUP BY eg.enrollment_id HAVING COUNT(DISTINCT g.shift) = 1 AND MIN(g.shift) IS NOT NULL) x
+ WHERE x.enrollment_id = e.id AND e.kind = 'plan' AND e.shift IS NULL;

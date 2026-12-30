@@ -4,6 +4,7 @@ import { Alert, Badge, Empty, Field, Modal, PageHead, Pager, Spinner, Tabs, useP
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { DAY_SHORT } from '@/lib/dates';
+import { SHIFT_LABELS } from '@/lib/competition';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -127,14 +128,14 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
         if (f.type === 'plan-items') {
           return (
-            <Field key={f.key} label={f.label} hint="Cuántos grupos de cada componente incluye el plan (ej.: Entrenamiento 2 = los dos grupos).">
+            <Field key={f.key} label={f.label} hint="Marcá qué incluye el plan. La alumna recibe, en el turno que elija (tarde o noche), todos los horarios de estos componentes.">
               {extra.components && Object.entries(extra.components).map(([comp, label]) => {
-                const cur = (v.items || []).find((i) => i.component === comp)?.count || 0;
+                const on = (v.items || []).some((i) => i.component === comp);
                 return (
-                  <div className="row between" key={comp} style={{ padding: '.2rem 0' }}>
+                  <label className="check" key={comp} style={{ padding: '.2rem 0' }}>
+                    <input type="checkbox" checked={on} onChange={(e) => { const rest = (v.items || []).filter((i) => i.component !== comp); set('items', e.target.checked ? [...rest, { component: comp, count: 1 }] : rest); }} />
                     <span>{label}</span>
-                    <input type="number" min="0" max="6" style={{ width: 80 }} value={cur} onChange={(e) => { const n = Number(e.target.value); const rest = (v.items || []).filter((i) => i.component !== comp); set('items', n > 0 ? [...rest, { component: comp, count: n }] : rest); }} />
-                  </div>
+                  </label>
                 );
               })}
             </Field>
@@ -165,7 +166,7 @@ function GroupsTable({ p, cat, open, toggleActive }) {
             {p.groups.length === 0 && <tr><td colSpan={5} className="muted">Sin grupos todavía. Sumá el primero con “+ Grupo”.</td></tr>}
             {pager.rows.map((g) => (
               <tr key={g.id} style={{ opacity: g.active ? 1 : .55 }}>
-                <td data-l="Grupo"><strong>{g.label || '—'}</strong>{!g.active && <> <Badge>Inactivo</Badge></>}{p.kind === 'competencia' && g.component && <div className="muted small">{cat.components[g.component]}</div>}</td>
+                <td data-l="Grupo"><strong>{g.label || '—'}</strong>{!g.active && <> <Badge>Inactivo</Badge></>}{p.kind === 'competencia' && g.component && <div className="muted small">{[cat.components[g.component], g.shift && SHIFT_LABELS[g.shift]].filter(Boolean).join(' · ')}</div>}</td>
                 <td data-l="Horario">{g.schedule}</td>
                 <td className="num" data-l="Cupo"><span style={{ color: g.full ? 'var(--bad)' : undefined, fontWeight: 700 }}>{g.taken}</span>/{g.capacity}{g.full && <> <Badge kind="bad">Completo</Badge></>}</td>
                 {p.kind === 'regular' && <td className="num" data-l="Cuota">{g.monthly_fee > 0 ? formatMoney(g.monthly_fee) : <span className="badge warn">Sin precio</span>}</td>}
@@ -222,7 +223,7 @@ export default function Grupos() {
       ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),
       ...(isNew ? [
         { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: 'Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
-        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus grupos (por componente) y sus planes.' },
+        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus horarios (indicando si son del Grupo 1 (turno tarde) o del Grupo 2 (turno noche)) y sus planes.' },
         { key: 'g_label', label: 'Nombre del grupo', showIf: (v) => v.kind !== 'competencia', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
         { key: 'days', label: 'Días', type: 'days', showIf: (v) => v.kind !== 'competencia' },
         { key: 'start_time', label: 'Desde', type: 'time', showIf: (v) => v.kind !== 'competencia' }, { key: 'end_time', label: 'Hasta', type: 'time', showIf: (v) => v.kind !== 'competencia' },
@@ -236,13 +237,16 @@ export default function Grupos() {
       { key: 'start_time', label: 'Desde', type: 'time' }, { key: 'end_time', label: 'Hasta', type: 'time' },
       { key: 'capacity', label: 'Cantidad máxima de alumnas', type: 'number', min: 1 },
       ...(p.kind === 'competencia'
-        ? [{ key: 'component', label: 'Componente', type: 'select', options: [['', '—'], ...Object.entries(cat.components)] }]
+        ? [
+            { key: 'shift', label: 'Grupo / turno', type: 'select', options: [['', '—'], ...Object.entries(SHIFT_LABELS)] },
+            { key: 'component', label: 'Componente', type: 'select', options: [['', '—'], ...Object.entries(cat.components)] },
+          ]
         : [{ key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' }]),
       { key: 'active', label: 'Activo', type: 'bool' },
     ],
     plan: [
-      { key: 'name', label: 'Nombre', hint: 'Ej.: Plan 3' }, { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' },
-      { key: 'items', label: 'Qué incluye', type: 'plan-items' }, { key: 'description', label: 'Descripción (se muestra al inscribirse)', type: 'textarea' }, { key: 'active', label: 'Activo', type: 'bool' },
+      { key: 'name', label: 'Nombre', hint: 'Ej.: Premium' }, { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' },
+      { key: 'items', label: 'Qué incluye', type: 'plan-items' }, { key: 'all_shifts', label: 'Plan libre: acceso a los horarios de los dos grupos (la alumna no elige turno ni ocupa cupo)', type: 'bool' }, { key: 'description', label: 'Descripción (se muestra al inscribirse)', type: 'textarea' }, { key: 'active', label: 'Activo', type: 'bool' },
     ],
   };
 
@@ -319,7 +323,7 @@ export default function Grupos() {
               {p.plans.map((pl) => (
                 <div className="row between" key={pl.id} style={{ padding: '.6rem 0', borderTop: '1px solid var(--line)', opacity: pl.active ? 1 : .6, alignItems: 'flex-start' }}>
                   <div><strong>{pl.name}</strong> {!pl.active && <Badge>Inactivo</Badge>} — {pl.monthly_fee > 0 ? formatMoney(pl.monthly_fee) : <span className="badge warn">Sin precio</span>}
-                    <div className="muted small">{pl.items.map((i) => `${cat.components[i.component]} ×${i.count}`).join(' · ')}</div></div>
+                    <div className="muted small">{pl.items.map((i) => cat.components[i.component]).join(' · ')}{pl.all_shifts ? ' · acceso a ambos grupos' : ''}</div></div>
                   <div className="row">
                     <button className="btn btn-ghost btn-sm" onClick={() => open('plan', pl, {}, p)}>Editar</button>
                     <button className="btn btn-ghost btn-sm" onClick={() => toggleActive('plan', pl)}>{pl.active ? 'Desactivar' : 'Activar'}</button>

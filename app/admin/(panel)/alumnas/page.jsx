@@ -5,13 +5,14 @@ import { Empty, Field, Modal, PageHead, Pager, Spinner, StatusBadge, Tabs, usePa
 import { api } from '@/lib/clientApi';
 import { formatMoney } from '@/lib/money';
 import { formatDateAR, ageOn, monthLabel } from '@/lib/dates';
+import { COMPONENT_LABELS, SHIFT_LABELS } from '@/lib/competition';
 
 const CHIPS = [['', 'Todas'], ['active', 'Inscriptas'], ['pending', 'Competencia pendiente'], ['baja', 'Con baja']];
 
 function ChangePlan({ enrollment, onClose, onDone, toast }) {
   const [prog, setProg] = useState(null);
   const [planId, setPlanId] = useState('');
-  const [picked, setPicked] = useState([]);
+  const [shift, setShift] = useState(enrollment.shift || '');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { api('/api/admin/catalog').then((c) => setProg(c.programs.find((p) => p.id === enrollment.program_id) || false)); }, [enrollment.program_id]);
@@ -19,35 +20,31 @@ function ChangePlan({ enrollment, onClose, onDone, toast }) {
   if (!prog) return <Modal title="Cambiar de plan" onClose={onClose}><p className="muted">No se encontró la clase.</p></Modal>;
   const plans = prog.plans.filter((p) => p.active && p.id !== enrollment.plan_id);
   const plan = plans.find((p) => String(p.id) === String(planId));
-  const comps = plan ? (plan.items || []) : [];
-  const toggle = (id) => setPicked((x) => (x.includes(id) ? x.filter((i) => i !== id) : [...x, id]));
   async function save() {
     setBusy(true);
     try {
-      await api(`/api/admin/enrollments/${enrollment.id}/change-plan`, { method: 'POST', json: { planId: Number(planId), groupIds: picked, reason } });
+      await api(`/api/admin/enrollments/${enrollment.id}/change-plan`, { method: 'POST', json: { planId: Number(planId), shift: shift || undefined, reason } });
       toast('Plan cambiado. Rige desde el mes siguiente.'); onDone();
     } catch (e) { toast(e.message, 'bad'); setBusy(false); }
   }
   return (
     <Modal title="Cambiar de plan" onClose={onClose} wide>
       <p className="muted small">Plan actual: <strong>{enrollment.label}</strong>. El cambio <strong>rige desde el mes siguiente</strong>: la cuota de este mes no se modifica y no se cobra otra inscripción.</p>
-      <Field label="Plan nuevo"><Select value={planId} onChange={(e) => { setPlanId(e.target.value); setPicked([]); }}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</Select></Field>
-      {plan && comps.map((it) => {
-        const gs = prog.groups.filter((g) => g.component === it.component && g.active);
-        return (
-          <div key={it.component} style={{ margin: '.6rem 0' }}>
-            <strong>{it.component.replace(/_/g, ' ')}</strong> <span className="muted small">(elegir {it.count})</span>
-            {gs.map((g) => (
-              <label key={g.id} className="row" style={{ gap: '.5rem', padding: '.2rem 0' }}>
-                <input type="checkbox" checked={picked.includes(g.id)} onChange={() => toggle(g.id)} />
-                <span>{g.label || 'Grupo'} · {g.schedule} <span className="muted small">({g.taken}/{g.capacity})</span></span>
-              </label>
-            ))}
-          </div>
-        );
-      })}
+      <Field label="Plan nuevo"><Select value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</Select></Field>
+      {plan && plan.all_shifts && <p className="muted small">Plan libre: incluye los horarios de los dos grupos.</p>}
+      {plan && !plan.all_shifts && (
+        <Field label="Turno">
+          <Select value={shift} onChange={(e) => setShift(e.target.value)}>
+            <option value="">Elegir…</option>
+            {Object.entries(SHIFT_LABELS).map(([key, label]) => {
+              const gs = prog.groups.filter((g) => g.active && g.shift === key && plan.items.some((it) => it.component === g.component));
+              return gs.length ? <option key={key} value={key}>{label} — {gs.map((g) => `${COMPONENT_LABELS[g.component]} ${g.schedule}`).join(' · ')}</option> : null;
+            })}
+          </Select>
+        </Field>
+      )}
       <Field label="Motivo (opcional)"><input type="text" value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
-      <div className="row"><button className="btn btn-primary" disabled={!plan || busy} onClick={save}>Confirmar cambio</button><button className="btn btn-ghost" onClick={onClose}>Cancelar</button></div>
+      <div className="row"><button className="btn btn-primary" disabled={!plan || (!plan.all_shifts && !shift) || busy} onClick={save}>Confirmar cambio</button><button className="btn btn-ghost" onClick={onClose}>Cancelar</button></div>
     </Modal>
   );
 }
