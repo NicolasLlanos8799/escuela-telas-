@@ -32,6 +32,20 @@ export default async function Actividad({ params }) {
   const query = activity.id ? `?disciplina=${activity.id}` : competition ? '?area=competencia' : '';
   const enrollHref = `/account/inscripcion${query}`;
 
+  const plansBlock = (p) => p.plans.length > 0 && (
+    <>
+      <h4>Planes</h4>
+      {p.plans.map((plan) => (
+        <div className="ifa-plan" key={plan.id}>
+          <strong>{plan.name}</strong>
+          <p>{plan.description}</p>
+          {plan.items?.length > 0 && <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a los horarios de los dos grupos.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>}
+          {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
+        </div>
+      ))}
+    </>
+  );
+
   return (
     <main className="ifa-home">
       <PublicHeader active="actividades" enrollHref={enrollHref} />
@@ -62,6 +76,8 @@ export default async function Actividad({ params }) {
               <h3>{p.name}</h3>
               <p className="ifa-program-meta">{[p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
               {p.description && <p className="ifa-program-description">{p.description}</p>}
+              {p.kind === 'competencia' && plansBlock(p)}
+              {p.kind === 'competencia' && p.groups.length > 0 && <h4>Grupos y horarios</h4>}
               <ul>
                 {/* Competencia del año regular: sólo dos grupos (1 y 2), cada uno con todos sus horarios juntos */}
                 {p.groups.some((g) => g.shift) && Object.entries(SHIFT_LABELS).map(([key, label]) => {
@@ -88,19 +104,7 @@ export default async function Actividad({ params }) {
                   </li>
                 ))}
               </ul>
-              {p.plans.length > 0 && (
-                <>
-                  <h4>Planes</h4>
-                  {p.plans.map((plan) => (
-                    <div className="ifa-plan" key={plan.id}>
-                      <strong>{plan.name}</strong>
-                      <p>{plan.description}</p>
-                      {plan.items?.length > 0 && <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a los horarios de los dos grupos.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>}
-                      {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
-                    </div>
-                  ))}
-                </>
-              )}
+              {p.kind !== 'competencia' && plansBlock(p)}
             </article>
           ))}
         </div>
