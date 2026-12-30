@@ -6,7 +6,7 @@ import { parseDate, DAY_NAMES, formatDateAR } from '@/lib/dates';
 
 const when = (c) => c && `${DAY_NAMES[parseDate(c.date).getUTCDay()]} ${formatDateAR(c.date)} · ${c.start}–${c.end} hs — ${c.program}${c.group ? ` (${c.group})` : ''}`;
 
-const COMPONENT = { entrenamiento: 'Entrenamiento', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
+import { COMPONENT_LABELS as COMPONENT, SHIFT_LABELS } from '@/lib/competition';
 const pct = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 
 /** Resumen legible de lo que cobra una profe. */
@@ -199,7 +199,7 @@ export default function Profes() {
                     <strong>{c.name}</strong> <span className="muted">{[c.level_label, c.kind === 'competencia' ? 'Competencia' : null, c.active ? null : 'oculta'].filter(Boolean).join(' · ')}</span>
                     <ul style={{ margin: '.15rem 0 0', paddingLeft: '1.1rem' }}>
                       {c.groups.filter((g) => g.active).map((g) => (
-                        <li key={g.id}>{[g.component && COMPONENT[g.component], g.label].filter(Boolean).join(' · ') || 'Horario único'} — {g.schedule} · <strong>{g.taken}/{g.capacity}</strong> alumnas</li>
+                        <li key={g.id}>{[g.component && COMPONENT[g.component], g.shift && SHIFT_LABELS[g.shift], g.label].filter(Boolean).join(' · ') || 'Horario único'} — {g.schedule} · <strong>{g.taken}/{g.capacity}</strong> alumnas</li>
                       ))}
                       {c.groups.filter((g) => g.active).length === 0 && <li className="muted">sin grupos cargados</li>}
                     </ul>

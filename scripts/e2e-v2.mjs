@@ -122,9 +122,8 @@ assert.equal(r.status, 409); ok('con la lista desactivada no se puede anotar');
 await admin.req(`/api/admin/settings`, { method: 'PATCH', json: { waitlist_enabled: true } });
 
 // ───────────── Carga manual de la escuela ─────────────
-const plan1 = comp.plans.find((p) => p.name === 'Plan 1');
-const entr = comp.groups.filter((g) => g.component === 'entrenamiento');
-const body = { client: { name: 'Marta Gómez', email: `marta.${Date.now()}@example.com`, phone: '3425551111' }, student: kid('M'), selections: [{ groupId: byLabel(infantil, 'Grupo 3').id }, { planId: plan1.id, groupIds: [entr[0].id] }] };
+const plan1 = comp.plans.find((p) => p.name === 'Básico');
+const body = { client: { name: 'Marta Gómez', email: `marta.${Date.now()}@example.com`, phone: '3425551111' }, student: kid('M'), selections: [{ groupId: byLabel(infantil, 'Grupo 3').id }, { planId: plan1.id, shift: 'naranja' }] };
 r = await admin.req('/api/admin/enrollments', { method: 'POST', json: body });
 assert.equal(r.status, 201, JSON.stringify(r.body));
 assert.equal(r.body.enrollments.length, 2); assert.ok(r.body.enrollments.every((e) => e.status === 'active')); assert.ok(r.body.inviteLink);

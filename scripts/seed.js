@@ -26,22 +26,24 @@ const PROGRAMS = [
 const COMPETENCIA = {
   name: 'Competencia', level: 'Exclusivo para el equipo de competencia', teacher: 'Sheila Garavelli',
   description: 'Exclusivo para el equipo de competencia. La inscripción queda pendiente hasta que la profe la confirme.',
+  // Grupo Violeta (Grupo 2 antes) y Grupo Naranja (Grupo 1 antes): cada uno fija los horarios de todo el plan.
   groups: [
-    { c: 'entrenamiento', label: 'Grupo 1', days: L_M, from: '18:30', to: '20:30' },
-    { c: 'entrenamiento', label: 'Grupo 2', days: M_J, from: '16:30', to: '18:30' },
-    { c: 'preparacion_fisica', label: 'Grupo 1', days: L_M, from: '20:30', to: '21:30' },
-    { c: 'preparacion_fisica', label: 'Grupo 2', days: M_J, from: '15:30', to: '16:30' },
-    { c: 'tecnica', label: 'Grupo 1', days: M_J, from: '19:00', to: '21:00' },
-    { c: 'tecnica', label: 'Grupo 2', days: L_M, from: '16:30', to: '18:30' },
-    { c: 'practica_libre', label: 'Grupo 1', days: VIE, from: '16:30', to: '18:30' },
-    { c: 'practica_libre', label: 'Grupo 2', days: VIE, from: '18:30', to: '20:30' },
+    { c: 'entrenamiento', shift: 'naranja', days: L_M, from: '18:30', to: '20:30' },
+    { c: 'entrenamiento', shift: 'violeta', days: M_J, from: '16:30', to: '18:30' },
+    { c: 'preparacion_fisica', shift: 'naranja', days: L_M, from: '20:30', to: '21:30' },
+    { c: 'preparacion_fisica', shift: 'violeta', days: M_J, from: '15:30', to: '16:30' },
+    { c: 'tecnica', shift: 'naranja', days: M_J, from: '19:00', to: '21:00' },
+    { c: 'tecnica', shift: 'violeta', days: L_M, from: '16:30', to: '18:30' },
+    { c: 'practica_libre', shift: 'violeta', days: VIE, from: '16:30', to: '18:30' },
+    { c: 'practica_libre', shift: 'naranja', days: VIE, from: '18:30', to: '20:30' },
   ],
+  // [nombre, descripción, componentes, acceso libre a los dos grupos]
   plans: [
-    ['Plan 1', 'Entrenamiento de competencia (2 días a la semana de 2 horas)', { entrenamiento: 1 }],
-    ['Plan 2', 'Entrenamiento de competencia (2 días a la semana de 2 horas)\nPráctica libre (1 día a la semana de 2 horas)', { entrenamiento: 1, practica_libre: 1 }],
-    ['Plan 3', 'Entrenamiento de competencia (2 días de 2 horas)\nPráctica libre (1 día de 2 horas)\nPreparación física (2 días de 1 hora)', { entrenamiento: 1, practica_libre: 1, preparacion_fisica: 1 }],
-    ['Plan 4', 'Entrenamiento de competencia (2 días de 2 horas)\nPráctica libre (1 día de 2 horas)\nPreparación física (2 días de 1 hora)\nTécnica (2 días de 2 horas)', { entrenamiento: 1, practica_libre: 1, preparacion_fisica: 1, tecnica: 1 }],
-    ['Plan 5', 'Entrenamiento de competencia (4 días de 2 horas)\nPráctica libre (1 día de 2 horas)\nPreparación física (4 días de 1 hora)\nTécnica (4 días de 2 horas)', { entrenamiento: 2, practica_libre: 1, preparacion_fisica: 2, tecnica: 2 }],
+    ['Básico', 'Armado de secuencia ×2 (2 veces 2 horas) · 4 horas semanales', ['entrenamiento'], false],
+    ['Amateur', 'Armado de secuencia + entrenamiento abierto ×3 (2 veces 2 horas + 1 día de práctica) · 6 horas semanales', ['entrenamiento', 'practica_libre'], false],
+    ['Premium', 'Armado de secuencia + entrenamiento abierto + entrenamiento de fuerza ×3 (2 veces 3 horas + 1 día de práctica) · 8 horas semanales', ['entrenamiento', 'practica_libre', 'preparacion_fisica'], false],
+    ['Premium Pro', 'Armado de secuencia + entrenamiento abierto + fuerza + técnica ×4 (2 veces 3 horas + 2 veces 2 horas) · 10 horas semanales', ['entrenamiento', 'practica_libre', 'preparacion_fisica', 'tecnica'], false],
+    ['Libre', 'Libre acceso ×5 · hasta 24 horas semanales, en los horarios de los dos grupos', ['entrenamiento', 'practica_libre', 'preparacion_fisica', 'tecnica'], true],
   ],
 };
 
@@ -66,15 +68,15 @@ const COMPETENCIA = {
       let g = 0;
       for (const grp of p.groups) {
         await db.query(
-          `INSERT INTO class_groups (program_id, label, days, start_time, end_time, capacity, component, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-          [prog.id, grp.label || null, grp.days, grp.from, grp.to, grp.cap || 16, grp.c || null, g++]
+          `INSERT INTO class_groups (program_id, label, days, start_time, end_time, capacity, component, shift, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [prog.id, grp.label || (grp.shift ? (grp.shift === 'violeta' ? 'Grupo Violeta' : 'Grupo Naranja') : null), grp.days, grp.from, grp.to, grp.cap || (grp.shift ? 45 : 16), grp.c || null, grp.shift || null, g++]
         );
       }
       let o = 0;
-      for (const [name, description, items] of p.plans || []) {
+      for (const [name, description, comps, allShifts] of p.plans || []) {
         await db.query(
-          `INSERT INTO competition_plans (program_id, name, description, items, sort_order) VALUES ($1,$2,$3,$4,$5)`,
-          [prog.id, name, description, JSON.stringify(Object.entries(items).map(([component, count]) => ({ component, count }))), o++]
+          `INSERT INTO competition_plans (program_id, name, description, items, all_shifts, sort_order) VALUES ($1,$2,$3,$4,$5,$6)`,
+          [prog.id, name, description, JSON.stringify(comps.map((component) => ({ component, count: 1 }))), allShifts, o++]
         );
       }
     }

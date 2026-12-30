@@ -8,7 +8,10 @@ import PhotoPick from '@/components/PhotoPick';
 import { formatMoney } from '@/lib/money';
 import { ageOn, groupsOverlap, formatScheduleShort } from '@/lib/dates';
 
-const COMPONENT = { entrenamiento: 'Entrenamiento de competencia', preparacion_fisica: 'Preparación física', tecnica: 'Técnica', practica_libre: 'Práctica libre' };
+import { COMPONENT_LABELS as COMPONENT, SHIFT_LABELS } from '@/lib/competition';
+
+/** Horarios que incluye un plan en el grupo elegido (Libre: los de ambos grupos). */
+const planGroups = (program, plan, shift) => (!plan ? [] : program.groups.filter((g) => plan.all_shifts || (g.shift === shift && plan.items.some((it) => it.component === g.component))));
 const EMPTY = { first_name: '', last_name: '', dni: '', birth_date: '', phone: '', email: '', address: '', health_insurance: '', emergency_name: '', emergency_phone: '', medical_notes: '', guardian_name: '', guardian_dni: '', guardian_phone: '', image_consent: false, accept_terms: false };
 
 function Form() {
@@ -29,7 +32,7 @@ function Form() {
   const [dni, setDni] = useState(null);
   const [cert, setCert] = useState(null);
   const [picks, setPicks] = useState({});       // programId -> groupId (clases comunes)
-  const [planPick, setPlanPick] = useState({}); // programId -> { planId, groupIds: [] }
+  const [planPick, setPlanPick] = useState({}); // programId -> { planId, shift }
   const [errors, setErrors] = useState({});
   const [confirmEl, confirm] = useConfirm();
   const [error, setError] = useState('');
@@ -53,7 +56,7 @@ function Form() {
     if (!cat) return;
     for (const p of cat.programs) {
       if (p.kind === 'regular' && p.groups.some((g) => g.id === wantedGroup && !g.full)) setPicks((c) => ({ ...c, [p.id]: wantedGroup }));
-      if (p.kind === 'competencia' && p.plans.some((pl) => pl.id === wantedPlan)) setPlanPick((c) => ({ ...c, [p.id]: { planId: wantedPlan, groupIds: [] } }));
+      if (p.kind === 'competencia' && p.plans.some((pl) => pl.id === wantedPlan)) setPlanPick((c) => ({ ...c, [p.id]: { planId: wantedPlan, shift: null } }));
     }
   }, [Boolean(cat), wantedGroup, wantedPlan]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -98,7 +101,7 @@ function Form() {
     const byId = new Map(cat.programs.flatMap((p) => p.groups.map((g) => [g.id, { ...g, program: p }])));
     const list = [];
     for (const gid of Object.values(picks)) if (gid) list.push(byId.get(gid));
-    for (const pp of Object.values(planPick)) for (const gid of pp.groupIds) list.push(byId.get(gid));
+    for (const [pid, pp] of Object.entries(planPick)) { const prog = cat.programs.find((x) => x.id === Number(pid)); for (const g of planGroups(prog, prog?.plans.find((x) => x.id === pp.planId), pp.shift)) list.push(byId.get(g.id)); }
     return list.filter(Boolean);
   }, [cat, picks, planPick]);
 
@@ -130,7 +133,7 @@ function Form() {
 
   const oneOff = useMemo(() => {
     if (!cat) return 0;
-    const ids = new Set([...Object.values(picks).filter(Boolean), ...Object.values(planPick).flatMap((pp) => pp.groupIds)]);
+    const ids = new Set([...Object.values(picks).filter(Boolean), ...Object.entries(planPick).flatMap(([pid, pp]) => { const prog = cat.programs.find((x) => x.id === Number(pid)); return planGroups(prog, prog?.plans.find((x) => x.id === pp.planId), pp.shift).map((g) => g.id); })]);
     return cat.programs.filter((p) => p.groups.some((g) => ids.has(g.id))).reduce((n, p) => n + Number(p.enrollment_fee || 0), 0);
   }, [cat, picks, planPick]);
 
@@ -144,23 +147,12 @@ function Form() {
   }
   const set = (k) => (e) => setS((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-  function togglePlanGroup(program, plan, group) {
-    setPlanPick((cur) => {
-      const now = cur[program.id] || { planId: plan.id, groupIds: [] };
-      const has = now.groupIds.includes(group.id);
-      const needed = plan.items.find((it) => it.component === group.component)?.count || 0;
-      const sameComp = now.groupIds.filter((id) => program.groups.find((g) => g.id === id)?.component === group.component);
-      let groupIds = has ? now.groupIds.filter((id) => id !== group.id) : [...now.groupIds, group.id];
-      if (!has && sameComp.length >= needed) groupIds = groupIds.filter((id) => id !== sameComp[0]); // reemplaza el más viejo
-      return { ...cur, [program.id]: { planId: plan.id, groupIds } };
-    });
-  }
-
+  // el plan está listo cuando eligió grupo (salvo Libre) y ese grupo tiene horarios cargados
   const planComplete = (program) => {
     const pp = planPick[program.id];
     const plan = pp && program.plans.find((p) => p.id === pp.planId);
-    if (!plan) return false;
-    return plan.items.every((it) => pp.groupIds.filter((id) => program.groups.find((g) => g.id === id)?.component === it.component).length === it.count);
+    if (!plan || (!plan.all_shifts && !pp.shift)) return false;
+    return planGroups(program, plan, pp.shift).length > 0;
   };
 
   async function submit(e) {
@@ -168,11 +160,11 @@ function Form() {
     setError(''); setErrors({});
     const selections = [
       ...Object.values(picks).filter(Boolean).map((groupId) => ({ groupId })),
-      ...Object.values(planPick).filter((pp) => pp.groupIds.length).map((pp) => ({ planId: pp.planId, groupIds: pp.groupIds })),
+      ...Object.values(planPick).map((pp) => ({ planId: pp.planId, shift: pp.shift || undefined })),
     ];
     if (!selections.length) return setError('Elegí al menos una clase.');
     for (const p of cat.programs.filter((x) => x.kind === 'competencia')) {
-      if (planPick[p.id]?.groupIds.length && !planComplete(p)) return setError(`Completá los horarios del plan de ${p.name}: tenés que elegir todos los grupos que incluye.`);
+      if (planPick[p.id] && !planComplete(p)) return setError(`Elegí el grupo de horarios del plan de ${p.name}: Violeta o Naranja.`);
     }
     if (!existing && forWho === 'me' && !dni) return setErrors({ dni_file: 'Subí la foto del DNI.' }) || setError('Subí la foto del DNI para continuar.');
     if (!existing && !s.accept_terms) return setErrors({ accept_terms: 'Tenés que aceptar las condiciones.' }) || setError('Tenés que aceptar las condiciones para inscribirte.');
@@ -379,34 +371,43 @@ function Form() {
                 <p className="muted small">La cuota de competencia se divide por planes. Tu inscripción queda pendiente hasta que la profe la confirme.</p>
                 {alreadyIn(p) ? <p className="muted small">Ya tiene lugar en competencia.</p> : (
                   <>
-                    <Field label="Plan">
-                      <Select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), groupIds: [] }; else delete v[p.id]; return v; })}>
+                    <Field label="1 · Elegí tu plan">
+                      <Select value={pp?.planId || ''} onChange={(e) => setPlanPick((cur) => { const v = { ...cur }; if (e.target.value) v[p.id] = { planId: Number(e.target.value), shift: null }; else delete v[p.id]; return v; })}>
                         <option value="">{onlyCompetition ? 'Elegí un plan' : 'No me interesa competencia'}</option>
-                        {p.plans.map((pl) => <option key={pl.id} value={pl.id}>{pl.name} — {formatMoney(pl.monthly_fee)} por mes</option>)}
+                        {p.plans.map((pl) => <option key={pl.id} value={pl.id}>{pl.name}{pl.monthly_fee > 0 ? ` — ${formatMoney(pl.monthly_fee)} por mes` : ''}</option>)}
                       </Select>
                     </Field>
                     {plan && <>
                       {plan.description && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}
-                      {plan.items.map((it) => {
-                        const groups = p.groups.filter((g) => g.component === it.component && (!g.full || pp.groupIds.includes(g.id))); // sólo horarios con lugar
-                        const n = pp.groupIds.filter((id) => groups.some((g) => g.id === id)).length;
-                        return (
-                          <div key={it.component} style={{ marginBottom: '.8rem' }}>
-                            <div className="label">{COMPONENT[it.component]} — elegí {it.count} horario{it.count > 1 ? 's' : ''} {n === it.count ? '' : `(${n}/${it.count})`}</div>
-                            {groups.length === 0 && <p className="muted small">Por ahora no quedan lugares para esto.</p>}
-                            {groups.map((g) => {
-                              const sel = pp.groupIds.includes(g.id);
-                              const off = g.full || (!sel && clash(g));
-                              return (
-                                <label key={g.id} className={`opt${sel ? ' sel' : ''}${off ? ' off' : ''}`}>
-                                  <input type={it.count > 1 ? 'checkbox' : 'radio'} name={`c${it.component}`} checked={sel} disabled={off} onChange={() => togglePlanGroup(p, plan, g)} />
-                                  <span><strong>{g.label}</strong> — {g.schedule}<br /><span className="muted small">{g.full ? 'Cupo completo' : `${g.left} lugares disponibles`}{!g.full && !sel && clash(g) ? ' · coincide con otra clase que elegiste' : ''}</span></span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        );
-                      })}
+                      <p className="small muted" style={{ margin: '.2rem 0 .6rem' }}>Incluye: {plan.items.map((it) => COMPONENT[it.component]).join(' · ')}.</p>
+                      {plan.all_shifts ? (
+                        <>
+                          <div className="label">Horarios</div>
+                          <p className="small">Este plan es de acceso libre: incluye los horarios de los dos grupos.</p>
+                          {planGroups(p, plan, null).map((g) => <div key={g.id} className="small muted">{[COMPONENT[g.component], g.shift && SHIFT_LABELS[g.shift]].filter(Boolean).join(' · ')} — {g.schedule}</div>)}
+                        </>
+                      ) : (
+                        <>
+                          <div className="label">2 · Elegí tu grupo de horarios</div>
+                          {Object.entries(SHIFT_LABELS).map(([key, label]) => {
+                            const gs = planGroups(p, plan, key);
+                            if (!gs.length) return null;
+                            const sel = pp.shift === key;
+                            const full = gs.some((g) => g.full);
+                            const off = full || (!sel && gs.some((g) => clash(g)));
+                            return (
+                              <label key={key} className={`opt${sel ? ' sel' : ''}${off ? ' off' : ''}`}>
+                                <input type="radio" name={`shift${p.id}`} checked={sel} disabled={off} onChange={() => setPlanPick((cur) => ({ ...cur, [p.id]: { ...cur[p.id], shift: key } }))} />
+                                <span className="grow">
+                                  <strong>{label}</strong>
+                                  {gs.map((g) => <span key={g.id} style={{ display: 'block' }}>{COMPONENT[g.component]} — {g.schedule}</span>)}
+                                  <span className="muted small">{full ? 'Cupo completo' : `${Math.min(...gs.map((g) => g.left))} lugares disponibles`}{!full && !sel && off ? ' · coincide con otra clase que elegiste' : ''}</span>
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </>
+                      )}
                     </>}
                   </>
                 )}

@@ -1,4 +1,4 @@
-// POST { planId, groupIds, reason?, force? } → la dueña cambia a la alumna de plan de competencia.
+// POST { planId, shift, reason?, force? } → la dueña cambia a la alumna de plan de competencia.
 // Rige desde el mes siguiente: la cuota de este mes queda como está (paga o pendiente) y
 // el plan nuevo empieza a cobrarse el mes que viene. No se cobra otra inscripción.
 import { transact } from '@/lib/db';
@@ -27,10 +27,10 @@ export const POST = withAdmin(async (request, ctx) => {
     // 1) cierra el plan anterior (libera sus lugares; no se borra nada)
     await cancelEnrollment(tx, id, { by: 'admin', reason: `Cambio de plan${body.reason ? `: ${String(body.reason).slice(0, 200)}` : ''}`, today });
 
-    // 2) abre el plan nuevo (valida cupos, horarios y que los grupos cubran el plan)
+    // 2) abre el plan nuevo (valida cupos y horarios; el grupo de color fija los horarios del plan)
     const [created] = await enrollStudent(tx, {
       student, settings, today,
-      selections: [{ planId, groupIds: body.groupIds || [] }],
+      selections: [{ planId, shift: body.shift || old.shift || null }],
       options: { admin: true, autoApprove: true, force: !!body.force, year: old.year },
     });
 

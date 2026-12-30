@@ -7,7 +7,7 @@ dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `ma
 ## Qué hace
 
 - **Familias**: crean cuenta, cargan alumnas (menores con datos del responsable), suben DNI y certificado médico,
-  se inscriben a una o más clases (se valida cupo y que los horarios no se pisen) o a un **Plan 1–5 de Competencia**.
+  se inscriben a una o más clases (se valida cupo y que los horarios no se pisen) o a un **plan de Competencia** (Básico, Amateur, Premium, Premium Pro o Libre).
 - **Cuotas**: se generan al inscribirse y cada mes por cron. Se pagan del 1 al 10 (configurable) por
   transferencia con comprobante (la dueña aprueba) (no hay pago online). Aviso el día 1, aviso "hoy es el último día",
   aviso de vencida. Pasado el vencimiento se suma recargo (10 % por defecto, o monto fijo).
@@ -35,6 +35,20 @@ dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `ma
 - **Panel de profes** (`/profe`): Clases y grupos → editar la profe → *Darle acceso* (necesita email). Ve sus
   grupos, sus alumnas (contacto de emergencia y nota médica, sin DNI) y si pagaron o están vencidas. Es solo
   lectura y no ve montos de otras profes ni comprobantes.
+
+## Competencia del año regular
+
+La alumna elige en dos pasos: **1) el plan** (Básico, Amateur, Premium, Premium Pro o Libre) y **2) el grupo de
+horarios** (**Violeta** o **Naranja**). El grupo fija todos los horarios que incluye el plan: ya no se eligen de a uno.
+
+- Cada plan suma componentes: Básico = armado de secuencia · Amateur = + entrenamiento abierto (práctica del viernes) ·
+  Premium = + fuerza (gym) · Premium Pro = + técnica · **Libre** = acceso a los horarios de los dos grupos (no elige
+  grupo ni ocupa cupo).
+- Panel (Clases y grupos → Competencia): cada horario se carga con su **grupo de horarios** y su **componente**; cada plan
+  tiene sus componentes marcados, su precio y, si es Libre, la opción *acceso a los dos grupos*. Cupo: 45 por horario.
+- Sigue quedando pendiente de aprobación, y la dueña puede cambiar de plan o de grupo desde la ficha de la alumna.
+- Requiere `npm run db:schema` en la base ya instalada: renombra los Plan 1–5 a los nombres nuevos y marca
+  Grupo 1 = Naranja, Grupo 2 = Violeta. Los precios de los planes se cargan desde el panel.
 
 ## Condiciones de pago, profes y clase de prueba
 
@@ -73,7 +87,7 @@ hora Argentina); Vercel manda `Authorization: Bearer $CRON_SECRET`.
 
 1. **Precios**: el seed deja todas las cuotas en $0 (el cliente no pasó montos). Panel → Grupos.
 2. **Nombre de la escuela** y **datos para transferir** (alias/CBU) en Configuración.
-3. **Cupo de los grupos de Competencia**: no vino en el pedido; quedó en 16 por defecto.
+3. **Cupo de los grupos de Competencia**: no vino en el pedido; quedó en 16 por defecto (en competencia es 45).
 4. Resend (emails) y VAPID (push) si quieren avisos; sin canal configurado la app funciona igual.
 
 ## Decisiones
