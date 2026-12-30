@@ -425,7 +425,7 @@ function Form() {
                       ) : plan.all_shifts ? (
                         <>
                           <div className="label">Horarios</div>
-                          <p className="small">Este plan es de acceso libre: incluye los horarios de los dos grupos.</p>
+                          <p className="small">Este plan es de acceso libre: incluye todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas: esas se contratan aparte.</p>
                           {planGroups(p, plan, null).map((g) => <div key={g.id} className="small muted">{[COMPONENT[g.component], g.shift && SHIFT_LABELS[g.shift]].filter(Boolean).join(' · ')} — {g.schedule}</div>)}
                         </>
                       ) : (

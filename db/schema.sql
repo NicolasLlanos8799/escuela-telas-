@@ -549,7 +549,7 @@ UPDATE competition_plans SET name = 'Básico', description = 'Armado de secuenci
 UPDATE competition_plans SET name = 'Amateur', description = 'Armado de secuencia + entrenamiento abierto ×3 (2 veces 2 horas + 1 día de práctica) · 6 horas semanales' WHERE name = 'Plan 2';
 UPDATE competition_plans SET name = 'Premium', description = 'Armado de secuencia + entrenamiento abierto + entrenamiento de fuerza ×3 (2 veces 3 horas + 1 día de práctica) · 8 horas semanales' WHERE name = 'Plan 3';
 UPDATE competition_plans SET name = 'Premium Pro', description = 'Armado de secuencia + entrenamiento abierto + fuerza + técnica ×4 (2 veces 3 horas + 2 veces 2 horas) · 10 horas semanales' WHERE name = 'Plan 4';
-UPDATE competition_plans SET name = 'Libre', all_shifts = true, description = 'Libre acceso ×5 · hasta 24 horas semanales, en los horarios de los dos grupos' WHERE name = 'Plan 5';
+UPDATE competition_plans SET name = 'Libre', all_shifts = true, description = 'Libre acceso ×5 · hasta 24 horas semanales. Incluye todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas (Tela infantil, Tela juvenil, Flexibilidad…): esas se contratan aparte.' WHERE name = 'Plan 5';
 UPDATE enrollments e SET shift = x.shift
   FROM (SELECT eg.enrollment_id, MIN(g.shift) AS shift
           FROM enrollment_groups eg JOIN class_groups g ON g.id = eg.group_id

@@ -43,7 +43,7 @@ const COMPETENCIA = {
     ['Amateur', 'Armado de secuencia + entrenamiento abierto ×3 (2 veces 2 horas + 1 día de práctica) · 6 horas semanales', ['entrenamiento', 'practica_libre'], false],
     ['Premium', 'Armado de secuencia + entrenamiento abierto + entrenamiento de fuerza ×3 (2 veces 3 horas + 1 día de práctica) · 8 horas semanales', ['entrenamiento', 'practica_libre', 'preparacion_fisica'], false],
     ['Premium Pro', 'Armado de secuencia + entrenamiento abierto + fuerza + técnica ×4 (2 veces 3 horas + 2 veces 2 horas) · 10 horas semanales', ['entrenamiento', 'practica_libre', 'preparacion_fisica', 'tecnica'], false],
-    ['Libre', 'Libre acceso ×5 · hasta 24 horas semanales, en los horarios de los dos grupos', ['entrenamiento', 'practica_libre', 'preparacion_fisica', 'tecnica'], true],
+    ['Libre', 'Libre acceso ×5 · hasta 24 horas semanales. Incluye todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas (Tela infantil, Tela juvenil, Flexibilidad…): esas se contratan aparte.', ['entrenamiento', 'practica_libre', 'preparacion_fisica', 'tecnica'], true],
   ],
 };
 
