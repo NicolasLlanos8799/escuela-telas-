@@ -24,7 +24,9 @@ export default async function Actividad({ params }) {
   const activity = await find((await params).slug);
   if (!activity) notFound();
   const catalog = await loadPublicCatalog();
-  const programs = catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [];
+  // La pretemporada (curso de temporada) va primero, a la izquierda; después la competencia del año regular
+  const programs = (catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [])
+    .sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on));
   // Disciplina de competencia: se entra por plan y no tiene clase de prueba
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
