@@ -156,8 +156,44 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
   );
 }
 
+/** Competencia del año regular: sólo dos grupos (Grupo 1 · turno tarde y Grupo 2 · turno noche); cada uno junta todos sus horarios. */
+function ShiftGroupsTable({ p, cat, open, toggleActive }) {
+  const edit = (g) => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p);
+  return (
+    <div className="item-body">
+      <div className="table-wrap cards">
+        <table className="t cards"><thead><tr><th>Grupo</th><th>Horarios</th><th className="num">Alumnas (inscriptas / máx.)</th></tr></thead>
+          <tbody>
+            {Object.entries(SHIFT_LABELS).map(([key, label]) => {
+              const gs = p.groups.filter((g) => g.shift === key);
+              if (!gs.length) return null;
+              // toda alumna de un turno tiene el armado de secuencia, así que su cupo es el de ese horario (el mayor de los del turno)
+              const taken = Math.max(...gs.map((g) => g.taken));
+              const cap = Math.min(...gs.map((g) => g.capacity));
+              return (
+                <tr key={key}>
+                  <td data-l="Grupo"><strong>{label.split(' · ')[0]}</strong><div className="muted small">{label.split(' · ')[1]}</div></td>
+                  <td data-l="Horarios">
+                    {gs.map((g) => (
+                      <div key={g.id} className="row between" style={{ gap: '.6rem', opacity: g.active ? 1 : .55, padding: '.15rem 0' }}>
+                        <span><strong>{cat.components[g.component] || '—'}</strong> · {g.schedule}{!g.active && <> <Badge>Inactivo</Badge></>}</span>
+                        <span className="row"><button className="btn btn-quiet btn-sm" onClick={() => edit(g)}>Editar</button><button className="btn btn-quiet btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></span>
+                      </div>
+                    ))}
+                  </td>
+                  <td className="num" data-l="Cupo"><span style={{ color: taken >= cap ? 'var(--bad)' : undefined, fontWeight: 700 }}>{taken}</span>/{cap}{taken >= cap && <> <Badge kind="bad">Completo</Badge></>}</td>
+                </tr>
+              );
+            })}
+          </tbody></table>
+      </div>
+    </div>
+  );
+}
+
 function GroupsTable({ p, cat, open, toggleActive }) {
   const pager = usePager(p.groups, 10);
+  if (p.kind === 'competencia' && p.groups.some((g) => g.shift)) return <ShiftGroupsTable p={p} cat={cat} open={open} toggleActive={toggleActive} />;
   return (
     <div className="item-body">
       <div className="table-wrap cards">
