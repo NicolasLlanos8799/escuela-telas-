@@ -33,7 +33,7 @@ function ChangePlan({ enrollment, onClose, onDone, toast }) {
       <Field label="Plan nuevo"><Select value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Elegir…</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.monthly_fee)}</option>)}</Select></Field>
       {plan && plan.all_shifts && <p className="muted small">Plan libre: incluye los horarios de los dos grupos.</p>}
       {plan && !plan.all_shifts && (
-        <Field label="Grupo de horarios">
+        <Field label="Turno">
           <Select value={shift} onChange={(e) => setShift(e.target.value)}>
             <option value="">Elegir…</option>
             {Object.entries(SHIFT_LABELS).map(([key, label]) => {

@@ -167,7 +167,7 @@ const F = new Session();
 await register(F, 'F');
 const stF = student('F', '2008-02-02'); stF.guardian_name = ''; stF.guardian_dni = ''; stF.guardian_phone = '';
 r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id }] }) });
-assert.equal(r.status, 400); assert.match(r.body.error, /Violeta o Naranja/); ok('plan sin grupo de horarios: rechaza');
+assert.equal(r.status, 400); assert.match(r.body.error, /turno/); ok('plan sin grupo de horarios: rechaza');
 r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id, shift: 'naranja' }] }) });
 assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.enrollments[0].status, 'pending');
 assert.equal(r.body.enrollments[0].shift, 'naranja');

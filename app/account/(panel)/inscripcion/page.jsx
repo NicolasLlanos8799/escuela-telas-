@@ -164,7 +164,7 @@ function Form() {
     ];
     if (!selections.length) return setError('Elegí al menos una clase.');
     for (const p of cat.programs.filter((x) => x.kind === 'competencia')) {
-      if (planPick[p.id] && !planComplete(p)) return setError(`Elegí el grupo de horarios del plan de ${p.name}: Violeta o Naranja.`);
+      if (planPick[p.id] && !planComplete(p)) return setError(`Elegí el turno del plan de ${p.name}: tarde (Grupo 1) o noche (Grupo 2).`);
     }
     if (!existing && forWho === 'me' && !dni) return setErrors({ dni_file: 'Subí la foto del DNI.' }) || setError('Subí la foto del DNI para continuar.');
     if (!existing && !s.accept_terms) return setErrors({ accept_terms: 'Tenés que aceptar las condiciones.' }) || setError('Tenés que aceptar las condiciones para inscribirte.');
@@ -388,7 +388,7 @@ function Form() {
                         </>
                       ) : (
                         <>
-                          <div className="label">2 · Elegí tu grupo de horarios</div>
+                          <div className="label">2 · Elegí tu turno</div>
                           {Object.entries(SHIFT_LABELS).map(([key, label]) => {
                             const gs = planGroups(p, plan, key);
                             if (!gs.length) return null;

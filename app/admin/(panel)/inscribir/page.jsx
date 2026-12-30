@@ -156,7 +156,7 @@ export default function Inscribir() {
                 {pl && pl.all_shifts && <p className="muted small">Plan libre: incluye los horarios de los dos grupos.</p>}
                 {pl && !pl.all_shifts && (
                   <>
-                    <div className="label">Grupo de horarios</div>
+                    <div className="label">Turno</div>
                     {Object.entries(SHIFT_LABELS).map(([key, label]) => {
                       const gs = planGroups(p, pl, key);
                       if (!gs.length) return null;

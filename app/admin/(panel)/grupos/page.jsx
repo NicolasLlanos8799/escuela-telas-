@@ -128,7 +128,7 @@ function EditModal({ title, entity, item, base, fields, onClose, onSaved, extra 
         if (f.type === 'textarea') return <Field key={f.key} label={f.label} hint={f.hint}><textarea value={v[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} /></Field>;
         if (f.type === 'plan-items') {
           return (
-            <Field key={f.key} label={f.label} hint="Marcá qué incluye el plan. La alumna recibe, en el grupo que elija (Violeta o Naranja), todos los horarios de estos componentes.">
+            <Field key={f.key} label={f.label} hint="Marcá qué incluye el plan. La alumna recibe, en el turno que elija (tarde o noche), todos los horarios de estos componentes.">
               {extra.components && Object.entries(extra.components).map(([comp, label]) => {
                 const on = (v.items || []).some((i) => i.component === comp);
                 return (
@@ -223,7 +223,7 @@ export default function Grupos() {
       ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),
       ...(isNew ? [
         { key: 'g_info', type: 'info', showIf: (v) => v.kind !== 'competencia', label: 'Primer grupo de la clase: acá se cargan el horario, el cupo y la cuota mensual. Si la clase tiene más horarios, después los sumás con “+ Grupo”.' },
-        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus horarios (indicando si son del Grupo Violeta o del Naranja) y sus planes.' },
+        { key: 'g_info2', type: 'info', showIf: (v) => v.kind === 'competencia', label: 'En competencia el precio está en cada plan: después de crearla sumá sus horarios (indicando si son del Grupo 1 (turno tarde) o del Grupo 2 (turno noche)) y sus planes.' },
         { key: 'g_label', label: 'Nombre del grupo', showIf: (v) => v.kind !== 'competencia', hint: 'Ej.: Grupo 1 (vacío si hay uno solo)' },
         { key: 'days', label: 'Días', type: 'days', showIf: (v) => v.kind !== 'competencia' },
         { key: 'start_time', label: 'Desde', type: 'time', showIf: (v) => v.kind !== 'competencia' }, { key: 'end_time', label: 'Hasta', type: 'time', showIf: (v) => v.kind !== 'competencia' },
@@ -238,7 +238,7 @@ export default function Grupos() {
       { key: 'capacity', label: 'Cantidad máxima de alumnas', type: 'number', min: 1 },
       ...(p.kind === 'competencia'
         ? [
-            { key: 'shift', label: 'Grupo de horarios', type: 'select', options: [['', '—'], ...Object.entries(SHIFT_LABELS)] },
+            { key: 'shift', label: 'Grupo / turno', type: 'select', options: [['', '—'], ...Object.entries(SHIFT_LABELS)] },
             { key: 'component', label: 'Componente', type: 'select', options: [['', '—'], ...Object.entries(cat.components)] },
           ]
         : [{ key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' }]),
@@ -246,7 +246,7 @@ export default function Grupos() {
     ],
     plan: [
       { key: 'name', label: 'Nombre', hint: 'Ej.: Premium' }, { key: 'monthly_fee', label: 'Cuota mensual ($)', type: 'number', min: 0, step: '0.01' },
-      { key: 'items', label: 'Qué incluye', type: 'plan-items' }, { key: 'all_shifts', label: 'Plan libre: acceso a los horarios de los dos grupos (la alumna no elige Violeta o Naranja ni ocupa cupo)', type: 'bool' }, { key: 'description', label: 'Descripción (se muestra al inscribirse)', type: 'textarea' }, { key: 'active', label: 'Activo', type: 'bool' },
+      { key: 'items', label: 'Qué incluye', type: 'plan-items' }, { key: 'all_shifts', label: 'Plan libre: acceso a los horarios de los dos grupos (la alumna no elige turno ni ocupa cupo)', type: 'bool' }, { key: 'description', label: 'Descripción (se muestra al inscribirse)', type: 'textarea' }, { key: 'active', label: 'Activo', type: 'bool' },
     ],
   };
 

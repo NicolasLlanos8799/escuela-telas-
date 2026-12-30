@@ -26,7 +26,7 @@ const PROGRAMS = [
 const COMPETENCIA = {
   name: 'Competencia', level: 'Exclusivo para el equipo de competencia', teacher: 'Sheila Garavelli',
   description: 'Exclusivo para el equipo de competencia. La inscripción queda pendiente hasta que la profe la confirme.',
-  // Grupo Violeta (Grupo 2 antes) y Grupo Naranja (Grupo 1 antes): cada uno fija los horarios de todo el plan.
+  // Grupo 1 = Violeta = turno tarde · Grupo 2 = Naranja = turno noche: cada uno fija los horarios de todo el plan.
   groups: [
     { c: 'entrenamiento', shift: 'naranja', days: L_M, from: '18:30', to: '20:30' },
     { c: 'entrenamiento', shift: 'violeta', days: M_J, from: '16:30', to: '18:30' },
@@ -69,7 +69,7 @@ const COMPETENCIA = {
       for (const grp of p.groups) {
         await db.query(
           `INSERT INTO class_groups (program_id, label, days, start_time, end_time, capacity, component, shift, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [prog.id, grp.label || (grp.shift ? (grp.shift === 'violeta' ? 'Grupo Violeta' : 'Grupo Naranja') : null), grp.days, grp.from, grp.to, grp.cap || (grp.shift ? 45 : 16), grp.c || null, grp.shift || null, g++]
+          [prog.id, grp.label || (grp.shift ? (grp.shift === 'violeta' ? 'Grupo 1' : 'Grupo 2') : null), grp.days, grp.from, grp.to, grp.cap || (grp.shift ? 45 : 16), grp.c || null, grp.shift || null, g++]
         );
       }
       let o = 0;

@@ -38,17 +38,17 @@ dueña con cuotas separadas por profe. Está armada sobre la arquitectura de `ma
 
 ## Competencia del año regular
 
-La alumna elige en dos pasos: **1) el plan** (Básico, Amateur, Premium, Premium Pro o Libre) y **2) el grupo de
-horarios** (**Violeta** o **Naranja**). El grupo fija todos los horarios que incluye el plan: ya no se eligen de a uno.
+La alumna elige en dos pasos: **1) el plan** (Básico, Amateur, Premium, Premium Pro o Libre) y **2) el turno**
+(**Grupo 1 · Violeta · turno tarde** o **Grupo 2 · Naranja · turno noche**). El turno fija todos los horarios que incluye el plan: ya no se eligen de a uno.
 
 - Cada plan suma componentes: Básico = armado de secuencia · Amateur = + entrenamiento abierto (práctica del viernes) ·
   Premium = + fuerza (gym) · Premium Pro = + técnica · **Libre** = acceso a los horarios de los dos grupos (no elige
   grupo ni ocupa cupo).
-- Panel (Clases y grupos → Competencia): cada horario se carga con su **grupo de horarios** y su **componente**; cada plan
+- Panel (Clases y grupos → Competencia): cada horario se carga con su **grupo/turno** y su **componente**; cada plan
   tiene sus componentes marcados, su precio y, si es Libre, la opción *acceso a los dos grupos*. Cupo: 45 por horario.
 - Sigue quedando pendiente de aprobación, y la dueña puede cambiar de plan o de grupo desde la ficha de la alumna.
 - Requiere `npm run db:schema` en la base ya instalada: renombra los Plan 1–5 a los nombres nuevos y marca
-  Grupo 1 = Naranja, Grupo 2 = Violeta. Los precios de los planes se cargan desde el panel.
+  Grupo 1 = Violeta (tarde) y Grupo 2 = Naranja (noche) según el horario de cada clase. Los precios de los planes se cargan desde el panel.
 
 ## Condiciones de pago, profes y clase de prueba
 
