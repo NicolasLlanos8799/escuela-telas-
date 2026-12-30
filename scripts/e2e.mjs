@@ -171,7 +171,7 @@ assert.equal(r.status, 400); assert.match(r.body.error, /turno/); ok('plan sin g
 r = await F.req('/api/account/students', { method: 'POST', form: enrollForm({ student: stF, selections: [{ planId: plan3.id, shift: 'naranja' }] }) });
 assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.enrollments[0].status, 'pending');
 assert.equal(r.body.enrollments[0].shift, 'naranja');
-const enrComp = r.body.enrollments[0].id; ok('Premium + Grupo Naranja: toma todos sus horarios y queda pendiente de aprobación');
+const enrComp = r.body.enrollments[0].id; ok('Premium + Grupo 2 (noche): toma todos sus horarios y queda pendiente de aprobación');
 r = await F.req('/api/account/fees'); assert.equal(r.body.fees.length, 0); ok('sin aprobar no se genera cuota');
 r = await admin.req(`/api/admin/enrollments/${enrComp}`, { method: 'PATCH', json: { action: 'approve' } });
 assert.equal(r.status, 200, JSON.stringify(r.body));
