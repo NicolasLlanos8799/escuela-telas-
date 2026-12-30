@@ -18,6 +18,8 @@ function ChangePlan({ enrollment, onClose, onDone, toast }) {
   useEffect(() => { api('/api/admin/catalog').then((c) => setProg(c.programs.find((p) => p.id === enrollment.program_id) || false)); }, [enrollment.program_id]);
   if (prog === null) return <Modal title="Cambiar de plan" onClose={onClose}><Spinner /></Modal>;
   if (!prog) return <Modal title="Cambiar de plan" onClose={onClose}><p className="muted">No se encontró la clase.</p></Modal>;
+  const hasShifts = prog.groups.some((g) => g.shift);
+  if (!hasShifts) return <Modal title="Cambiar de plan" onClose={onClose}><p className="muted">Los planes de temporada no se cambian desde acá: dá de baja y volvé a inscribir.</p></Modal>;
   const plans = prog.plans.filter((p) => p.active && p.id !== enrollment.plan_id);
   const plan = plans.find((p) => String(p.id) === String(planId));
   async function save() {
