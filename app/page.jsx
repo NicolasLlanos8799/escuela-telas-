@@ -6,7 +6,7 @@ import { loadDisciplines } from '@/lib/activities';
 
 export const dynamic = 'force-dynamic';
 
-const display = localFont({ src: './fonts/cormorant-garamond-latin-400-normal.woff2', weight: '400' });
+const display = localFont({ src: './fonts/bodoni-moda-latin-400-normal.woff2', weight: '400' });
 
 export default async function Home() {
   const activities = await loadDisciplines();
