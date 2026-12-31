@@ -158,7 +158,7 @@ export default function Inscribir() {
               <div key={p.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.9rem' }}>
                 <strong>{p.name}</strong>
                 <Field label="Plan"><Select value={pp?.planId || ''} onChange={(e) => setPlan({ ...plan, [p.id]: e.target.value ? { planId: Number(e.target.value), shift: null, groupIds: [] } : undefined })}><option value="">Ninguno</option>{p.plans.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
-                {pl && !usesShifts(p) && <><div className="label">Horarios que incluye</div>{planGroups(p, pl, null).map((g) => <div key={g.id} className="small">{COMPONENT[g.component]} — {g.schedule} <span className="muted">{g.taken}/{g.capacity}</span></div>)}</>}
+                {pl && !usesShifts(p) && <><div className="label">Horarios que incluye</div>{planGroups(p, pl, null).map((g) => <div key={g.id} className="small">{g.label || COMPONENT[g.component]} — {g.schedule} <span className="muted">{g.taken}/{g.capacity}</span></div>)}</>}
                 {pl && usesShifts(p) && pl.all_shifts && <p className="muted small">Plan libre: incluye los horarios de los dos grupos.</p>}
                 {pl && usesShifts(p) && !pl.all_shifts && (
                   <>
