@@ -191,8 +191,41 @@ function ShiftGroupsTable({ p, cat, open, toggleActive }) {
   );
 }
 
+/** Pretemporada: un grupo por plan (Grupo 1 = Competencia, Grupo 2 = Competencia + técnica), cada uno con los horarios que incluye. */
+function PlanGroupsTable({ p, open, toggleActive }) {
+  const edit = (g) => open('group', { ...g, start_time: String(g.start_time).slice(0, 5), end_time: String(g.end_time).slice(0, 5) }, {}, p);
+  const plans = p.plans.filter((pl) => pl.active);
+  return (
+    <div className="item-body">
+      <div className="table-wrap cards">
+        <table className="t cards"><thead><tr><th>Grupo</th><th>Horarios</th></tr></thead>
+          <tbody>
+            {plans.map((pl, i) => {
+              const gs = p.groups.filter((g) => pl.items.some((it) => it.component === g.component));
+              return (
+                <tr key={pl.id}>
+                  <td data-l="Grupo"><strong>Grupo {i + 1}</strong><div className="muted small">{pl.name.split(':').pop().trim()}</div></td>
+                  <td data-l="Horarios">
+                    {gs.length === 0 && <span className="muted small">Sin horarios cargados.</span>}
+                    {gs.map((g) => (
+                      <div key={g.id} className="row between" style={{ gap: '.6rem', opacity: g.active ? 1 : .55, padding: '.15rem 0' }}>
+                        <span><strong>{g.label || '—'}</strong> · {g.schedule} <span className="muted small">{g.taken}/{g.capacity}</span>{!g.active && <> <Badge>Inactivo</Badge></>}</span>
+                        <span className="row"><button className="btn btn-quiet btn-sm" onClick={() => edit(g)}>Editar</button><button className="btn btn-quiet btn-sm" onClick={() => toggleActive('group', g)}>{g.active ? 'Desactivar' : 'Activar'}</button></span>
+                      </div>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody></table>
+      </div>
+    </div>
+  );
+}
+
 function GroupsTable({ p, cat, open, toggleActive }) {
   const pager = usePager(p.groups, 10);
+  if (p.kind === 'competencia' && !p.groups.some((g) => g.shift) && p.plans.some((pl) => pl.active)) return <PlanGroupsTable p={p} open={open} toggleActive={toggleActive} />;
   if (p.kind === 'competencia' && p.groups.some((g) => g.shift)) return <ShiftGroupsTable p={p} cat={cat} open={open} toggleActive={toggleActive} />;
   return (
     <div className="item-body">
