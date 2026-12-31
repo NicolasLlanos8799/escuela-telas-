@@ -41,7 +41,9 @@ export default async function Actividad({ params }) {
         <div className="ifa-plan" key={plan.id}>
           <strong>{plan.name}</strong>
           <p>{plan.description}</p>
-          {plan.items?.length > 0 && <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a los horarios de los dos grupos.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>}
+          {plan.items?.length > 0 && (p.groups.some((g) => g.shift)
+            ? <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>
+            : <p>Incluye: {p.groups.filter((g) => plan.items.some((it) => it.component === g.component)).map((g) => `${COMPONENT_LABELS[g.component]} (${g.schedule})`).join(' + ')}.</p>)}
           {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
         </div>
       ))}
