@@ -1,5 +1,9 @@
+import localFont from 'next/font/local';
 import './globals.css';
 import GlobalLoader from '@/components/GlobalLoader';
+
+// Nunito: las letras redondeadas del logo, en toda la web
+const nunito = localFont({ src: './fonts/nunito-latin-wght-normal.woff2', weight: '200 1000', variable: '--font-nunito' });
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
@@ -16,7 +20,7 @@ export const viewport = { themeColor: '#17131b', width: 'device-width', initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es-AR">
+    <html lang="es-AR" className={nunito.variable}>
       <body>{children}<GlobalLoader /></body>
     </html>
   );

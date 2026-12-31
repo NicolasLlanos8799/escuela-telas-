@@ -12,7 +12,7 @@ export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
     { label: 'Contacto', href: '#contacto' },
   ];
   return (
-    <header className="ifa-header">
+    <header className={active === 'inicio' ? 'ifa-header ifa-header-over' : 'ifa-header'}>
       <a className="ifa-brand" href="/" aria-label="IFA Instituto de Formación Aérea, inicio">
         <img className="ifa-brand-logo" src="/logo.png" alt="" width="60" height="60" />
         <span className="ifa-word">IFA</span>

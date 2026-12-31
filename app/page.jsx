@@ -1,12 +1,9 @@
-import localFont from 'next/font/local';
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
 import SchoolStory from '@/components/SchoolStory';
 import ActivityGrid from '@/components/ActivityGrid';
 import { loadDisciplines } from '@/lib/activities';
 
 export const dynamic = 'force-dynamic';
-
-const display = localFont({ src: './fonts/bodoni-moda-latin-400-normal.woff2', weight: '400' });
 
 export default async function Home() {
   const activities = await loadDisciplines();
@@ -18,7 +15,7 @@ export default async function Home() {
         <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas arqueada en el aire" />
         <div className="ifa-hero-shade" />
         <div className="ifa-hero-content">
-          <h1 className={display.className}>
+          <h1>
             <span className="ifa-hero-word">IFA</span>
             <span className="ifa-hero-sub">Instituto de Formación Aérea</span>
           </h1>
