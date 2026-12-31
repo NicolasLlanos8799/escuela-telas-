@@ -571,17 +571,23 @@ details > summary { cursor: pointer; }
 .ifa-button-primary:hover { filter: brightness(1.08); }
 .ifa-button-outline { color: #fff !important; border: 1px solid rgba(255,255,255,.8); }
 .ifa-play { font-size: 10px; }
-.ifa-hero { min-height: 560px; height: min(660px, 66vw); position: relative; display: flex; align-items: center; background: var(--ifa-night); color: #fff; }
-.ifa-hero-image { position: absolute; inset: 0 0 0 34%; background-image: url('/images/hero-telas-desktop.jpg'); background-size: cover; background-position: 82% center; }
-.ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,27,1) 0%, rgba(23,19,27,.94) 30%, rgba(23,19,27,.45) 46%, rgba(23,19,27,0) 68%), linear-gradient(0deg, rgba(23,19,27,.3), transparent 45%); }
-.ifa-hero-content { position: relative; z-index: 1; width: min(560px, 53%); margin-left: clamp(28px, 9.2vw, 130px); padding: 54px 0 72px; }
+.ifa-hero { min-height: 560px; height: 100vh; height: 100svh; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: var(--ifa-night); color: #fff; }
+.ifa-hero-image { position: absolute; inset: 0; background-image: url('/images/hero-telas-desktop.jpg'); background-size: cover; background-position: center; }
+.ifa-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23,19,27,.65), transparent 20%, transparent 45%, rgba(23,19,27,.55) 70%, rgba(23,19,27,.92)); }
+.ifa-hero-content { position: relative; z-index: 1; width: 100%; padding: 0 20px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ifa-eyebrow { color: var(--ifa-violet); font-size: 10px; letter-spacing: .24em; font-weight: 800; margin: 0 0 17px; }
 .ifa-eyebrow-light { color: var(--ifa-lime); }
-.ifa-hero h1 { color: #fff; font: clamp(48px, 5.3vw, 76px)/.99 Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -2px; margin: 0 0 23px; }
-.ifa-hero h1 em { color: var(--ifa-orange); font-weight: 400; }
-.ifa-hero-copy { color: rgba(255,255,255,.82); max-width: 390px; font-size: 15px; line-height: 1.65; margin-bottom: 26px; }
+.ifa-hero h1 { color: #fff; font-weight: 400; margin: 0; text-shadow: 0 2px 28px rgba(23,19,27,.7); }
+/* El margen derecho negativo compensa el espaciado tras la última letra y deja la palabra centrada */
+.ifa-hero-word { display: block; font-size: clamp(96px, 15vw, 220px); line-height: .9; letter-spacing: .42em; margin-right: -.42em; }
+.ifa-hero-sub { display: block; margin: 14px -.34em 0 0; font-size: clamp(14px, 1.7vw, 24px); letter-spacing: .34em; text-transform: lowercase; }
+.ifa-hero-down { width: 44px; height: 44px; margin-top: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); transition: background .2s, transform .2s; }
+.ifa-hero-down:hover, .ifa-hero-down:focus-visible { background: rgba(255,255,255,.22); transform: translateY(3px); }
+.ifa-hero-down svg { width: 22px; height: 22px; }
+/* En la portada el encabezado va encima de la foto; la marca ya está grande en el hero */
+.ifa-home .ifa-header { position: absolute; inset: 0 0 auto; background: transparent; border-bottom: 0; }
+.ifa-home .ifa-header .ifa-brand { visibility: hidden; }
 .ifa-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.ifa-hero-note { position: absolute; z-index: 1; bottom: 22px; left: clamp(28px, 9.2vw, 130px); right: clamp(28px, 7vw, 92px); display: flex; justify-content: space-between; color: rgba(255,255,255,.58); font-size: 9px; letter-spacing: .2em; }
 .ifa-activities { padding: 82px clamp(22px, 7vw, 92px) 58px; }
 .ifa-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 30px; }
 .ifa-section-heading h2, .ifa-how h2 { font: clamp(34px, 3.5vw, 48px)/1.05 Georgia, serif; letter-spacing: -1px; color: var(--ifa-violet); margin: 0 0 10px; }
@@ -617,9 +623,9 @@ details > summary { cursor: pointer; }
 .ifa-footer nav a { font-size: 11px; color: rgba(255,255,255,.82); }
 .ifa-footer nav a:hover { color: var(--ifa-lime); }
 .ifa-footer-bottom { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.13); padding-top: 17px; margin-top: 12px; display: flex; justify-content: space-between; color: rgba(255,255,255,.48); font-size: 9px; letter-spacing: .12em; }
+.ifa-burger { display: none; }
 @media (max-width: 900px) {
   .ifa-header { padding-inline: 24px; }
-  .ifa-hero-image { background-position: 30% center; }
   .ifa-nav { gap: 16px; }
   .ifa-nav a { font-size: 11px; }
   .ifa-activity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -631,17 +637,20 @@ details > summary { cursor: pointer; }
   .ifa-word { font-size: 39px; }
   .ifa-brand-caption { font-size: 7px; margin-left: 6px; padding-left: 8px; }
   .ifa-nav { display: none; }
+  .ifa-header-cta { margin-left: auto; }
+  .ifa-burger { display: block; flex: none; }
+  .ifa-burger button { width: 39px; height: 39px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  .ifa-burger svg { width: 22px; height: 22px; }
+  .ifa-menu { position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; display: flex; flex-direction: column; padding: 8px 22px; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); background: rgba(23,19,27,.96); box-shadow: 0 20px 40px rgba(0,0,0,.45); }
+  .ifa-home .ifa-menu a { padding: 17px 0; font-size: 17px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .ifa-home .ifa-menu a:last-child { border-bottom: 0; }
+  .ifa-home .ifa-menu a.active { color: var(--ifa-lime); }
   .ifa-header-cta { min-height: 39px; padding: 0 15px; font-size: 11px; }
-  .ifa-hero { min-height: 650px; height: auto; align-items: end; }
-  .ifa-hero-image { inset: 0; background-image: url('/images/hero-telas-mobile.jpg'); background-size: 100% auto; background-repeat: no-repeat; background-position: center -100px; }
-  .ifa-hero-shade { background: linear-gradient(180deg, transparent 280px, rgba(23,19,27,.8) 390px, var(--ifa-night) 560px); }
-  .ifa-hero-content { width: auto; margin: 0; padding: 385px 24px 64px; }
-  .ifa-hero h1 { font-size: clamp(45px, 12vw, 62px); letter-spacing: -1.5px; }
-  .ifa-hero-copy { font-size: 14px; max-width: 320px; }
+  .ifa-hero-image { background-image: url('/images/hero-telas-mobile.jpg'); }
+  .ifa-hero-word { font-size: clamp(76px, 25vw, 130px); }
+  .ifa-hero-sub { font-size: 14px; letter-spacing: .2em; margin-right: -.2em; }
   .ifa-hero-actions { align-items: stretch; flex-direction: column; max-width: 290px; }
   .ifa-hero-actions .ifa-button { justify-content: center; }
-  .ifa-hero-note { left: 24px; right: 24px; bottom: 20px; font-size: 8px; }
-  .ifa-hero-note span:last-child { text-align: right; }
   .ifa-activities { padding: 58px 18px 38px; }
   .ifa-section-heading { align-items: start; flex-direction: column; gap: 14px; }
   .ifa-section-heading h2, .ifa-how h2 { font-size: 37px; }
@@ -731,12 +740,6 @@ details > summary { cursor: pointer; }
 .ifa-footer nav a { font-size: 15px; }
 @media (max-width: 800px) { .ifa-home .ifa-footer { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; } }
 
-/* El hero ocupa toda la pantalla bajo el encabezado (78px = encabezado + borde) */
-@media (min-width: 641px) {
-  .ifa-home .ifa-hero { height: calc(100vh - 78px); height: calc(100svh - 78px); min-height: 560px; }
-  .ifa-hero-note { justify-content: flex-end; }
-}
-
 /* Pasos tocables */
 .ifa-how .ifa-step { display: block; cursor: pointer; transition: transform .25s, box-shadow .25s, border-color .25s; }
 .ifa-how .ifa-step:hover, .ifa-how .ifa-step:focus-visible { transform: translateY(-8px); border-color: var(--ifa-violet); box-shadow: 0 24px 46px rgba(135,55,189,.22); }
@@ -782,7 +785,6 @@ details > summary { cursor: pointer; }
   .ifa-hero-content > :nth-child(3) { animation-delay: .26s; }
   .ifa-hero-content > :nth-child(4) { animation-delay: .4s; }
   .ifa-hero-image { animation: ifa-zoom 1.8s cubic-bezier(.2,.7,.2,1) backwards; }
-  .ifa-home .ifa-hero { overflow: hidden; }
 }
 @keyframes ifa-rise { from { opacity: 0; translate: 0 30px; } }
 @keyframes ifa-zoom { from { scale: 1.08; opacity: .4; } }

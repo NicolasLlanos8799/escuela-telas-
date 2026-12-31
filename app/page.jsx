@@ -1,9 +1,12 @@
+import localFont from 'next/font/local';
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
 import SchoolStory from '@/components/SchoolStory';
 import ActivityGrid from '@/components/ActivityGrid';
 import { loadDisciplines } from '@/lib/activities';
 
 export const dynamic = 'force-dynamic';
+
+const display = localFont({ src: './fonts/cormorant-garamond-latin-400-normal.woff2', weight: '400' });
 
 export default async function Home() {
   const activities = await loadDisciplines();
@@ -12,18 +15,17 @@ export default async function Home() {
       <PublicHeader active="inicio" />
 
       <section className="ifa-hero">
-        <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas realizando un split en el aire" />
+        <div className="ifa-hero-image" role="img" aria-label="Acróbata en telas aéreas moradas arqueada en el aire" />
         <div className="ifa-hero-shade" />
         <div className="ifa-hero-content">
-          <p className="ifa-eyebrow ifa-eyebrow-light">IFA · INSTITUTO DE FORMACIÓN AÉREA</p>
-          <h1>El movimiento<br />es otra forma de<br /><em>expresarte.</em></h1>
-          <p className="ifa-hero-copy">Enseñar es mucho más que transmitir movimientos: acompañamos a cada persona a descubrir su potencial.</p>
-          <div className="ifa-hero-actions">
-            <a className="ifa-button ifa-button-primary" href="#actividades">Descubrí las actividades</a>
-            <a className="ifa-button ifa-button-outline" href="#escuela">Conocé la escuela</a>
-          </div>
+          <h1 className={display.className}>
+            <span className="ifa-hero-word">IFA</span>
+            <span className="ifa-hero-sub">Instituto de Formación Aérea</span>
+          </h1>
+          <a className="ifa-hero-down" href="#actividades" aria-label="Ver actividades">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>
+          </a>
         </div>
-        <div className="ifa-hero-note"><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
       </section>
 
       <section className="ifa-activities" id="actividades">

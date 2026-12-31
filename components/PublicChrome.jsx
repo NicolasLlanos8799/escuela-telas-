@@ -1,9 +1,16 @@
 import ScrollReveal from '@/components/ScrollReveal';
+import MobileMenu from '@/components/MobileMenu';
 // Encabezado y pie de la web pública.
 import { connection } from 'next/server';
 import { getSettings } from '@/lib/settings';
 
 export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
+  const links = [
+    { label: 'Inicio', href: '/', active: active === 'inicio' },
+    { label: 'Actividades', href: '/#actividades', active: active === 'actividades' },
+    { label: 'La escuela', href: '/#escuela' },
+    { label: 'Contacto', href: '#contacto' },
+  ];
   return (
     <header className="ifa-header">
       <a className="ifa-brand" href="/" aria-label="IFA Instituto de Formación Aérea, inicio">
@@ -11,12 +18,10 @@ export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
         <span className="ifa-brand-caption">INSTITUTO DE<br />FORMACIÓN AÉREA</span>
       </a>
       <nav className="ifa-nav" aria-label="Navegación principal">
-        <a className={active === 'inicio' ? 'active' : undefined} href="/">Inicio</a>
-        <a className={active === 'actividades' ? 'active' : undefined} href="/#actividades">Actividades</a>
-        <a href="/#escuela">La escuela</a>
-        <a href="#contacto">Contacto</a>
+        {links.map((l) => <a className={l.active ? 'active' : undefined} href={l.href} key={l.href}>{l.label}</a>)}
       </nav>
       <a className="ifa-button ifa-button-primary ifa-header-cta" href={enrollHref}>Inscribirme</a>
+      <MobileMenu links={links} />
     </header>
   );
 }
