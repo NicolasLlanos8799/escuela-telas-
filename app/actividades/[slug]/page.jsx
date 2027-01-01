@@ -31,8 +31,8 @@ export default async function Actividad({ params }) {
   // Los cursos de temporada (verano / pretemporada) y el año regular no se cursan a la vez: se muestran por separado
   const seasonal = programs.filter((p) => p.starts_on);
   const periods = [
-    { key: 'temporada', title: activity.slug === 'competencia' ? 'Pretemporada (enero y febrero)' : 'Temporada de verano (enero y febrero)', list: seasonal },
-    { key: 'regular', title: activity.slug === 'competencia' ? 'Competencia año regular (marzo a diciembre)' : 'Año regular (marzo a diciembre)', list: programs.filter((p) => !p.starts_on) },
+    { key: 'temporada', title: activity.slug === 'competencia' ? 'Pretemporada (Enero y Febrero)' : 'Temporada de verano (Enero y Febrero)', list: seasonal },
+    { key: 'regular', title: activity.slug === 'competencia' ? 'Competencia año regular (Marzo a Diciembre)' : 'Año regular (Marzo a Diciembre)', list: programs.filter((p) => !p.starts_on) },
   ].filter((x) => x.list.length > 0);
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
