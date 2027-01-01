@@ -60,19 +60,14 @@ export default async function Actividad({ params }) {
     <main className="ifa-home">
       <PublicHeader active="actividades" enrollHref={enrollHref} />
 
+      {/* Una sola portada que cuenta la actividad de corrido: nombre, frase, relato y el botón */}
       <section className="ifa-detail-head">
         <p className="ifa-eyebrow">{activity.tag}</p>
         <h1>{activity.title}</h1>
-        <p>{activity.description}</p>
+        <p className="ifa-detail-lead">{activity.description}</p>
+        {activity.about.map((text) => <p className="ifa-detail-story" key={text}>{text}</p>)}
         {canEnroll && <a className="ifa-button ifa-button-primary" href={enrollHref}>Inscribite</a>}
       </section>
-
-      {activity.about.length > 0 && (
-        <section className="ifa-detail-about">
-          <h2>De qué se trata</h2>
-          <div>{activity.about.map((text) => <p key={text}>{text}</p>)}</div>
-        </section>
-      )}
 
       <section className="ifa-detail-groups">
         <h2>Grupos y horarios</h2>
