@@ -62,7 +62,6 @@ export default async function Actividad({ params }) {
 
       <section className="ifa-detail-head">
         <h1>{activity.title}</h1>
-        {canEnroll && <a className="ifa-button ifa-button-primary" href={enrollHref}>Inscribite</a>}
       </section>
 
       <section className="ifa-detail-groups">
