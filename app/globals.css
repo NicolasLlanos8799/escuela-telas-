@@ -688,6 +688,8 @@ details > summary { cursor: pointer; }
 .ifa-period { margin-top: 26px; }
 .ifa-period:first-of-type { margin-top: 10px; }
 .ifa-period-title { font: 800 clamp(20px, 2.2vw, 26px)/1.2 var(--font); color: var(--ifa-violet); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid rgba(23,19,27,.1); }
+.ifa-program-soon { opacity: .62; filter: grayscale(.85); background: rgba(23,19,27,.04); }
+.ifa-soon-note { margin: 10px 0 2px; padding: 9px 12px; border-radius: 10px; background: rgba(23,19,27,.08); color: var(--ifa-ink, #17131b); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
 .ifa-program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: start; }
 .ifa-program { border: 1px solid rgba(135,55,189,.25); border-radius: 15px; padding: 24px; background: #fff; }
 .ifa-program h3 { font: 800 24px var(--font); margin: 0 0 6px; }

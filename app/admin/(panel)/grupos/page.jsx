@@ -287,6 +287,7 @@ export default function Grupos() {
       { key: 'description', label: 'Descripción (opcional)', type: 'textarea' },
       { key: 'min_age', label: 'Edad mínima (opcional)', type: 'number', min: 0 }, { key: 'max_age', label: 'Edad máxima (opcional)', type: 'number', min: 0 },
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
+      { key: 'enrollment_opens_on', label: 'La inscripción abre el (opcional)', type: 'date', hint: 'Hasta esa fecha la clase se muestra en la web apagada, con el aviso de cuándo abre, y nadie puede inscribirse. Vacío = ya está abierta.' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
       ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),
@@ -376,6 +377,7 @@ export default function Grupos() {
                 {p.kind === 'regular' && (() => { const f = [...new Set(p.groups.filter((g) => g.active).map((g) => g.monthly_fee))].sort((a, b) => a - b); return <><span><b>Cuota mensual:</b> {f.length === 0 || f[f.length - 1] === 0 ? <span className="badge warn">Sin precio (cargalo en el grupo)</span> : f.length === 1 ? formatMoney(f[0]) : `${formatMoney(f[0])} a ${formatMoney(f[f.length - 1])}`}</span></>; })()}
                 <span><b>Inscripción:</b> {Number(p.enrollment_fee) > 0 ? `${formatMoney(p.enrollment_fee)} (pago único)` : 'sin cargo propio'}</span> <span><b>Grupos:</b> {p.groups.filter((g) => g.active).length}</span>
               </div>
+              {p.enrollment_open === false && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="warn">Inscripción cerrada</Badge> abre el {p.enrollment_opens_on.slice(8, 10)}/{p.enrollment_opens_on.slice(5, 7)}/{p.enrollment_opens_on.slice(0, 4)}</div>}
               {p.starts_on && <div className="small" style={{ marginTop: '.2rem' }}><Badge kind="info">Temporada</Badge> {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}{Number(p.enrollment_fee) > 0 ? ` · inscripción ${formatMoney(p.enrollment_fee)}` : ''}</div>}</div>
             <div className="item-actions"><button className="btn btn-ghost btn-sm" onClick={() => open('program', p, {}, p)}>Editar</button><button className="btn btn-ghost btn-sm" onClick={() => toggleActive('program', p)}>{p.active ? 'Desactivar' : 'Activar'}</button><button className="btn btn-primary btn-sm" onClick={() => open('group', null, { program_id: p.id, days: [1, 3], capacity: 12, monthly_fee: 0, active: true }, p)}>+ Grupo</button></div>
           </div>

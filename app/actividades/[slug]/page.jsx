@@ -13,6 +13,13 @@ export async function generateMetadata({ params }) {
   return activity ? { title: `${activity.title} — IFA Acrobacias`, description: activity.description } : {};
 }
 
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+/** "2027-03-01" → "Marzo" (si es el día 1) o "15 de Marzo". */
+const opensText = (ymd) => {
+  const [, m, d] = String(ymd).slice(0, 10).split('-').map(Number);
+  return d === 1 ? MESES[m - 1] : `${d} de ${MESES[m - 1]}`;
+};
+
 const ageText = ({ min_age: min, max_age: max }) => {
   if (min && max) return `De ${min} a ${max} años`;
   if (min) return `Desde los ${min} años`;
@@ -35,7 +42,8 @@ export default async function Actividad({ params }) {
     { key: 'regular', title: activity.slug === 'competencia' ? 'Competencia año regular (Marzo a Diciembre)' : 'Año regular (Marzo a Diciembre)', list: programs.filter((p) => !p.starts_on) },
   ].filter((x) => x.list.length > 0);
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
-  const canEnroll = !catalog || catalog.enrollmentOpen;
+  const canEnrollNow = !catalog || catalog.enrollmentOpen;
+  const canEnroll = canEnrollNow;
   // La inscripción se abre mostrando sólo las clases de esta actividad
   const query = activity.id ? `?disciplina=${activity.id}` : competition ? '?area=competencia' : '';
   const enrollHref = `/account/inscripcion${query}`;
@@ -50,7 +58,7 @@ export default async function Actividad({ params }) {
           {plan.items?.length > 0 && (p.groups.some((g) => g.shift)
             ? <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>
             : <p>Incluye: {p.groups.filter((g) => plan.items.some((it) => it.component === g.component)).map((g) => `${COMPONENT_LABELS[g.component]} (${g.schedule})`).join(' + ')}.</p>)}
-          {canEnroll && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
+          {canEnrollNow && p.enrollment_open !== false && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
         </div>
       ))}
     </>
@@ -71,9 +79,13 @@ export default async function Actividad({ params }) {
         <div key={period.key} className="ifa-period">
           <h3 className="ifa-period-title">{period.title}</h3>
         <div className="ifa-program-grid">
-          {period.list.map((p) => (
-            <article className="ifa-program" key={p.id}>
+          {period.list.map((p) => {
+            const soon = p.enrollment_open === false; // la inscripción todavía no abrió: se muestra apagada
+            const canEnroll = canEnrollNow && !soon;
+            return (
+            <article className={`ifa-program${soon ? ' ifa-program-soon' : ''}`} key={p.id}>
               <h3>{p.name}</h3>
+              {soon && <p className="ifa-soon-note">Estas clases todavía no tienen la inscripción abierta. Vas a poder inscribirte a partir de {opensText(p.enrollment_opens_on)}.</p>}
               <p className="ifa-program-meta">{[p.starts_on && `Del ${p.starts_on.slice(8, 10)}/${p.starts_on.slice(5, 7)} al ${(p.ends_on || p.starts_on).slice(8, 10)}/${(p.ends_on || p.starts_on).slice(5, 7)}`, p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
               {p.description && <p className="ifa-program-description">{p.description}</p>}
               {p.kind === 'competencia' && plansBlock(p)}
@@ -115,7 +127,8 @@ export default async function Actividad({ params }) {
               </ul>
               {p.kind !== 'competencia' && plansBlock(p)}
             </article>
-          ))}
+            );
+          })}
         </div>
         </div>
         ))}
