@@ -82,7 +82,7 @@ export default async function Actividad({ params }) {
         {programs.length === 0 && <p className="ifa-section-intro">Todavía no tenemos los horarios publicados. Volvé a mirar más adelante.</p>}
         {periods.map((period) => (
         <div key={period.key} className="ifa-period">
-          {periods.length > 1 && <h3 className="ifa-period-title">{period.title}</h3>}
+          <h3 className="ifa-period-title">{period.title}</h3>
         <div className="ifa-program-grid">
           {period.list.map((p) => (
             <article className="ifa-program" key={p.id}>
