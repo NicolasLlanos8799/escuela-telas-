@@ -1,5 +1,6 @@
 import ScrollReveal from '@/components/ScrollReveal';
 import MobileMenu from '@/components/MobileMenu';
+import HeaderScroll from '@/components/HeaderScroll';
 // Encabezado y pie de la web pública.
 import { connection } from 'next/server';
 import { getSettings } from '@/lib/settings';
@@ -23,6 +24,7 @@ export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
       </nav>
       <a className="ifa-button ifa-button-primary ifa-header-cta" href={enrollHref}>Inscribirme</a>
       <MobileMenu links={links} />
+      <HeaderScroll />
     </header>
   );
 }
