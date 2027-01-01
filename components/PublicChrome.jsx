@@ -65,9 +65,9 @@ export async function PublicFooter() {
         <h2>Contacto</h2>
         <address>
           {contacts.map((c) => (
-            <a className="ifa-contact" href={c.href} target="_blank" rel="noopener noreferrer" key={c.label}>
+            <a className="ifa-contact" href={c.href} target="_blank" rel="noopener noreferrer" aria-label={`${c.label}: ${c.value}`} key={c.label}>
               {c.icon}
-              <span><small>{c.label}</small>{c.value}</span>
+              <span>{c.value}</span>
             </a>
           ))}
         </address>
