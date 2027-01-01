@@ -374,7 +374,8 @@ function Form() {
             const plan = pp && p.plans.find((x) => x.id === pp.planId);
             return (
               <div key={p.id} style={onlyCompetition ? { marginBottom: '1.1rem' } : { marginTop: '1.4rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
-                <div className="row between"><strong>Competencia</strong><span className="muted small">Exclusivo para el equipo · Prof. {p.teacher_name}</span></div>
+                <div className="row between"><strong>{p.starts_on ? p.name.replace('Competencia · ', '') : 'Competencia del año regular'}</strong><span className="muted small">Exclusivo para el equipo · Prof. {p.teacher_name}</span></div>
+                {p.starts_on && <p className="small" style={{ margin: '.2rem 0' }}>Del {p.starts_on.slice(8, 10)}/{p.starts_on.slice(5, 7)} al {(p.ends_on || p.starts_on).slice(8, 10)}/{(p.ends_on || p.starts_on).slice(5, 7)}</p>}
                 <p className="muted small">La cuota de competencia se divide por planes. Tu inscripción queda pendiente hasta que la profe la confirme.</p>
                 {alreadyIn(p) ? <p className="muted small">Ya tiene lugar en competencia.</p> : (
                   <>
@@ -386,11 +387,11 @@ function Form() {
                     </Field>
                     {plan && <>
                       {plan.description && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}
-                      <p className="small muted" style={{ margin: '.2rem 0 .6rem' }}>Incluye: {plan.items.map((it) => COMPONENT[it.component]).join(' · ')}.</p>
+                      <p className="small muted" style={{ margin: '.2rem 0 .6rem' }}>Incluye: {(usesShifts(p) ? plan.items.map((it) => COMPONENT[it.component]) : planGroups(p, plan, null).map((g) => g.label || COMPONENT[g.component])).join(' · ')}.</p>
                       {!usesShifts(p) ? (
                         <>
                           <div className="label">Horarios que incluye</div>
-                          {planGroups(p, plan, null).map((g) => <div key={g.id} className="small">{COMPONENT[g.component]} — {g.schedule}{g.full ? <span className="muted"> · cupo completo</span> : ''}</div>)}
+                          {planGroups(p, plan, null).map((g) => <div key={g.id} className="small">{g.label || COMPONENT[g.component]} — {g.schedule}{g.full ? <span className="muted"> · cupo completo</span> : ''}</div>)}
                         </>
                       ) : plan.all_shifts ? (
                         <>
