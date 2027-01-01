@@ -555,3 +555,10 @@ UPDATE enrollments e SET shift = x.shift
           FROM enrollment_groups eg JOIN class_groups g ON g.id = eg.group_id
          GROUP BY eg.enrollment_id HAVING COUNT(DISTINCT g.shift) = 1 AND MIN(g.shift) IS NOT NULL) x
  WHERE x.enrollment_id = e.id AND e.kind = 'plan' AND e.shift IS NULL;
+
+-- ---------------------------------------------------------------------------
+-- v7 — apertura de inscripción por clase: hasta esa fecha la clase se muestra en
+-- la web (apagada, con el aviso) pero nadie puede inscribirse. Vacía = abierta.
+-- Sirve para publicar los horarios del año regular antes de que abra marzo.
+-- ---------------------------------------------------------------------------
+ALTER TABLE programs ADD COLUMN IF NOT EXISTS enrollment_opens_on DATE;

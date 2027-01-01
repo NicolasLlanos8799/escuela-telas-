@@ -681,20 +681,15 @@ details > summary { cursor: pointer; }
 }
 
 /* Páginas de actividades (/actividades) */
-.ifa-title, .ifa-detail-about h2, .ifa-detail-groups h2 { font: 800 clamp(32px, 3.5vw, 48px)/1.05 var(--font); letter-spacing: -1px; color: var(--ifa-violet); margin: 0 0 14px; }
-.ifa-detail-hero { position: relative; min-height: 380px; display: flex; align-items: end; background: var(--ifa-night); color: #fff; isolation: isolate; }
-.ifa-detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.ifa-detail-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(23,19,27,.95), rgba(23,19,27,.3)); }
-.ifa-detail-hero-content { padding: 40px clamp(22px, 7vw, 92px); }
-.ifa-detail-hero h1 { color: #fff; font: 800 clamp(44px, 6vw, 72px)/1 var(--font); margin: 0 0 12px; }
-.ifa-detail-hero p { margin: 0; }
-.ifa-detail-back { display: inline-block; margin-bottom: 70px; font-size: 12px; font-weight: 700; border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
-.ifa-detail-about { display: grid; grid-template-columns: .8fr 1.7fr; gap: 55px; padding: 58px clamp(22px, 7vw, 92px) 30px; }
-.ifa-detail-about p { margin: 0 0 14px; max-width: 640px; line-height: 1.7; font-size: 15px; }
+.ifa-title, .ifa-detail-groups h2 { font: 800 clamp(32px, 3.5vw, 48px)/1.05 var(--font); letter-spacing: -1px; color: var(--ifa-violet); margin: 0 0 14px; }
+.ifa-detail-head { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 20px; background: var(--ifa-night); color: #fff; }
+.ifa-detail-head h1 { font: 900 clamp(32px, 9.6vw, 120px)/1.05 var(--font); letter-spacing: .04em; text-transform: uppercase; color: #fff; margin: 0; max-width: 100%; overflow-wrap: anywhere; }
 .ifa-detail-groups { padding: 30px clamp(22px, 7vw, 92px) 60px; }
 .ifa-period { margin-top: 26px; }
 .ifa-period:first-of-type { margin-top: 10px; }
 .ifa-period-title { font: 800 clamp(20px, 2.2vw, 26px)/1.2 var(--font); color: var(--ifa-violet); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid rgba(23,19,27,.1); }
+.ifa-program-soon { opacity: .62; filter: grayscale(.85); background: rgba(23,19,27,.04); }
+.ifa-soon-note { margin: 10px 0 2px; padding: 9px 12px; border-radius: 10px; background: rgba(23,19,27,.08); color: var(--ifa-ink, #17131b); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
 .ifa-program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: start; }
 .ifa-program { border: 1px solid rgba(135,55,189,.25); border-radius: 15px; padding: 24px; background: #fff; }
 .ifa-program h3 { font: 800 24px var(--font); margin: 0 0 6px; }
@@ -709,12 +704,9 @@ details > summary { cursor: pointer; }
 .ifa-plan { font-size: 12px; padding: 10px 0; border-top: 1px solid rgba(23,19,27,.1); }
 .ifa-plan p { margin: 4px 0 0; white-space: pre-line; color: var(--ifa-muted); line-height: 1.6; }
 @media (max-width: 640px) {
-  .ifa-detail-hero { min-height: 340px; }
-  .ifa-detail-back { margin-bottom: 40px; }
-  .ifa-detail-about { grid-template-columns: 1fr; gap: 8px; padding: 40px 20px 20px; }
+  .ifa-detail-head { padding: 30px 16px; }
   .ifa-detail-groups { padding: 20px 18px 40px; }
 }
-.ifa-detail-enroll { margin-top: 22px; }
 
 
 
