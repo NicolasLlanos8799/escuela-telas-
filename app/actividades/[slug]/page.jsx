@@ -60,14 +60,11 @@ export default async function Actividad({ params }) {
     <main className="ifa-home">
       <PublicHeader active="actividades" enrollHref={enrollHref} />
 
-      <section className="ifa-detail-hero">
-        <div className="ifa-detail-hero-content">
-          <a className="ifa-detail-back" href="/#actividades">Volver a actividades</a>
-          <p className="ifa-eyebrow ifa-eyebrow-light">{activity.tag}</p>
-          <h1>{activity.title}</h1>
-          <p>{activity.description}</p>
-          {canEnroll && <a className="ifa-button ifa-button-primary ifa-detail-enroll" href={enrollHref}>Inscribite</a>}
-        </div>
+      <section className="ifa-detail-head">
+        <p className="ifa-eyebrow">{activity.tag}</p>
+        <h1>{activity.title}</h1>
+        <p>{activity.description}</p>
+        {canEnroll && <a className="ifa-button ifa-button-primary" href={enrollHref}>Inscribite</a>}
       </section>
 
       {activity.about.length > 0 && (
