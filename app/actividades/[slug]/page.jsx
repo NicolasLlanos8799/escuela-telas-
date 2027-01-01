@@ -28,6 +28,12 @@ export default async function Actividad({ params }) {
   const programs = (catalog?.programs.filter((p) => activity.matches(p) && p.groups.length) || [])
     .sort((a, b) => Boolean(b.starts_on) - Boolean(a.starts_on));
   // Disciplina de competencia: se entra por plan y no tiene clase de prueba
+  // Los cursos de temporada (verano / pretemporada) y el año regular no se cursan a la vez: se muestran por separado
+  const seasonal = programs.filter((p) => p.starts_on);
+  const periods = [
+    { key: 'temporada', title: activity.slug === 'competencia' ? 'Pretemporada (enero y febrero)' : 'Temporada de verano (enero y febrero)', list: seasonal },
+    { key: 'regular', title: activity.slug === 'competencia' ? 'Competencia año regular (marzo a diciembre)' : 'Año regular (marzo a diciembre)', list: programs.filter((p) => !p.starts_on) },
+  ].filter((x) => x.list.length > 0);
   const competition = programs.length > 0 && programs.every((p) => p.kind === 'competencia');
   const canEnroll = !catalog || catalog.enrollmentOpen;
   // La inscripción se abre mostrando sólo las clases de esta actividad
@@ -74,11 +80,14 @@ export default async function Actividad({ params }) {
       <section className="ifa-detail-groups">
         <h2>Grupos y horarios</h2>
         {programs.length === 0 && <p className="ifa-section-intro">Todavía no tenemos los horarios publicados. Volvé a mirar más adelante.</p>}
+        {periods.map((period) => (
+        <div key={period.key} className="ifa-period">
+          {periods.length > 1 && <h3 className="ifa-period-title">{period.title}</h3>}
         <div className="ifa-program-grid">
-          {programs.map((p) => (
+          {period.list.map((p) => (
             <article className="ifa-program" key={p.id}>
               <h3>{p.name}</h3>
-              <p className="ifa-program-meta">{[p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
+              <p className="ifa-program-meta">{[p.starts_on && `Del ${p.starts_on.slice(8, 10)}/${p.starts_on.slice(5, 7)} al ${(p.ends_on || p.starts_on).slice(8, 10)}/${(p.ends_on || p.starts_on).slice(5, 7)}`, p.level_label, ageText(p), p.teacher_name && `Profe: ${p.teacher_name}`].filter(Boolean).join(' · ')}</p>
               {p.description && <p className="ifa-program-description">{p.description}</p>}
               {p.kind === 'competencia' && plansBlock(p)}
               {p.kind === 'competencia' && p.groups.length > 0 && <h4>Grupos y horarios</h4>}
@@ -96,7 +105,16 @@ export default async function Actividad({ params }) {
                     </li>
                   );
                 })}
-                {!p.groups.some((g) => g.shift) && p.groups.map((g) => (
+                {/* Pretemporada: un grupo por plan (Grupo 1 = Competencia, Grupo 2 = Competencia + técnica) con los horarios que incluye */}
+                {p.kind === 'competencia' && !p.groups.some((g) => g.shift) && p.plans.map((pl, i) => (
+                  <li key={pl.id}>
+                    <span>
+                      <strong>Grupo {i + 1} · {pl.name.split(':').pop().trim()}</strong>
+                      {p.groups.filter((g) => pl.items.some((it) => it.component === g.component)).map((g) => <span key={g.id} style={{ display: 'block' }}>{g.label || COMPONENT_LABELS[g.component]}: {g.schedule}</span>)}
+                    </span>
+                  </li>
+                ))}
+                {!(p.kind === 'competencia' && p.plans.length > 0) && !p.groups.some((g) => g.shift) && p.groups.map((g) => (
                   <li key={g.id}>
                     <span>
                       <strong>{[COMPONENT_LABELS[g.component], SHIFT_LABELS[g.shift], g.label].filter(Boolean).join(' · ') || 'Grupo único'}</strong>
@@ -112,6 +130,8 @@ export default async function Actividad({ params }) {
             </article>
           ))}
         </div>
+        </div>
+        ))}
       </section>
 
       <section className="ifa-cta-band">
