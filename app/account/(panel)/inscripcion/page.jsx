@@ -47,7 +47,7 @@ function Form() {
   const [done, setDone] = useState(null);
   const [notice, setNotice] = useState('');
 
-  const load = () => Promise.all([api('/api/account/catalog'), api('/api/account/students')]).then(([c, st]) => { setCat(c); setStudents(st.students); return st; });
+  const load = () => Promise.all([api('/api/account/catalog'), api('/api/account/students')]).then(([c, st]) => { setCat({ ...c, programs: c.programs.filter((p) => p.enrollment_open !== false) }); setStudents(st.students); return st; });
   useEffect(() => {
     load().then((st) => {
       if (!st.students.some((x) => String(x.id) === String(preselected))) setStudentId(st.students.length === 1 && !preselected ? String(st.students[0].id) : 'new');
