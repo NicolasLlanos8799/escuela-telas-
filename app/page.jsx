@@ -1,5 +1,6 @@
 import { PublicHeader, PublicFooter } from '@/components/PublicChrome';
 import SchoolStory from '@/components/SchoolStory';
+import PaymentTerms from '@/components/PaymentTerms';
 import ActivityGrid from '@/components/ActivityGrid';
 import { loadDisciplines } from '@/lib/activities';
 
@@ -66,6 +67,8 @@ export default async function Home() {
           </a>
         </div>
       </section>
+
+      <PaymentTerms />
 
       <PublicFooter />
     </main>

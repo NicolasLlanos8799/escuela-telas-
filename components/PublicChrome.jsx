@@ -76,7 +76,7 @@ export async function PublicFooter() {
       </div>
       <nav aria-label="Navegación del pie">
         <h2>Explorá</h2>
-        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/#escuela">La escuela</a>
+        <a href="/">Inicio</a><a href="/#actividades">Actividades</a><a href="/#escuela">La escuela</a><a href="/#condiciones">Condiciones de pago</a>
       </nav>
       <div className="ifa-footer-bottom"><span>© {new Date().getFullYear()} IFA · Instituto de Formación Aérea</span><span>FUERZA · EXPRESIÓN · COMUNIDAD</span></div>
     </footer>
