@@ -690,8 +690,7 @@ details > summary { cursor: pointer; }
 .ifa-period-title { font: 800 clamp(20px, 2.2vw, 26px)/1.2 var(--font); color: var(--ifa-violet); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid rgba(23,19,27,.1); }
 .ifa-program-soon { background: rgba(23,19,27,.04); }
 .ifa-program-soon > :not(.ifa-soon-note) { opacity: .55; filter: grayscale(.85); }
-.ifa-soon-note { margin: 2px 0 14px; padding: 11px 15px; border-radius: 14px; border: 0; color: #5e2a85; font-size: 13px; font-weight: 700; line-height: 1.5;
-  background: radial-gradient(120% 140% at 0% 0%, rgba(176,122,222,.28) 0%, rgba(176,122,222,0) 60%), radial-gradient(110% 130% at 100% 100%, rgba(255,160,110,.20) 0%, rgba(255,160,110,0) 62%), rgba(135,55,189,.07); }
+.ifa-soon-note { margin: 2px 0 14px; padding: 11px 15px; border-radius: 14px; border: 0; color: #5e2a85; font-size: 13px; font-weight: 700; line-height: 1.5; background: rgba(135,55,189,.13); }
 .ifa-program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: start; }
 .ifa-program { border: 1px solid rgba(135,55,189,.25); border-radius: 15px; padding: 24px; background: #fff; }
 .ifa-program h3 { font: 800 24px var(--font); margin: 0 0 6px; }
