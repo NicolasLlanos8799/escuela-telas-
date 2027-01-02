@@ -64,7 +64,7 @@ export default function AttendanceSheet({ apiBase, groupId, onSaved }) {
               {sheet.students.map((s) => (
                 <div key={s.student_id} style={{ padding: '.5rem 0', borderTop: '1px solid var(--line)' }}>
                   <div className="row between">
-                    <span><strong>{s.name}</strong>{s.pending && <> <Badge kind="warn">Pendiente</Badge></>}</span>
+                    <span><strong>{s.name}</strong>{s.pending && <> <Badge kind="warn">Pendiente</Badge></>}{s.blocked && <> <Badge kind="bad">No puede ingresar · cuota impaga</Badge></>}</span>
                     <span className="small" style={{ color: s.below ? 'var(--bad)' : undefined, fontWeight: s.below ? 700 : undefined }}>
                       {s.percent === null ? 'sin clases todavía' : `${s.percent} % (${s.present}/${s.held})`}{s.below && ` · bajo el ${sheet.min} %`}
                     </span>
