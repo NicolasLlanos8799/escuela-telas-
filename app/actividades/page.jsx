@@ -14,9 +14,7 @@ export default async function Actividades() {
       <section className="ifa-activities">
         <div className="ifa-section-heading">
           <div>
-            <p className="ifa-eyebrow">ACTIVIDADES</p>
             <h1 className="ifa-title">Encontrá tu disciplina.</h1>
-            <p className="ifa-section-intro">Tocá una actividad para ver de qué se trata, sus grupos y horarios.</p>
           </div>
         </div>
         <ActivityGrid activities={activities} />

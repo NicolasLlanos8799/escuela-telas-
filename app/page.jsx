@@ -26,45 +26,17 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="ifa-activities" id="actividades">
-        <div className="ifa-section-heading">
-          <div>
-            <p className="ifa-eyebrow">DESCUBRÍ IFA</p>
-            <h2>Encontrá tu disciplina.</h2>
-            <p className="ifa-section-intro">Elegí la actividad que más te inspire y conocé las opciones para empezar.</p>
-          </div>
-          <a className="ifa-text-link" href="/actividades">Ver opciones</a>
-        </div>
+      <section id="actividades" aria-label="Actividades">
         <ActivityGrid activities={activities} />
       </section>
 
       <SchoolStory />
 
-      <section className="ifa-how">
-        <div className="ifa-how-title">
-          <p className="ifa-eyebrow">¿CÓMO EMPEZAR?</p>
-          <h2>Sumarte es fácil.</h2>
-          <p>Te acompañamos desde el primer paso.</p>
-        </div>
-        <div className="ifa-steps">
-          <a className="ifa-step" href="#actividades">
-            <span className="ifa-step-index">1</span>
-            <h3>Elegí una actividad</h3>
-            <p>Explorá las disciplinas y encontrá la que va con vos.</p>
-            <span className="ifa-step-more">Ver actividades</span>
-          </a>
-          <a className="ifa-step" href="/actividades">
-            <span className="ifa-step-index">2</span>
-            <h3>Conocé los grupos</h3>
-            <p>Revisá niveles, horarios y opciones disponibles.</p>
-            <span className="ifa-step-more">Ver grupos y horarios</span>
-          </a>
-          <a className="ifa-step" href="/account/inscripcion">
-            <span className="ifa-step-index">3</span>
-            <h3>Empezá a volar</h3>
-            <p>Completá tu inscripción y preparate para empezar.</p>
-            <span className="ifa-step-more">Inscribirme</span>
-          </a>
+      <section className="ifa-try">
+        <h2>Vení a probar.</h2>
+        <div>
+          <a className="ifa-button ifa-button-primary" href="/prueba">Clase de prueba</a>
+          <a className="ifa-button ifa-button-line" href="/account/inscripcion">Inscribirme</a>
         </div>
       </section>
 
