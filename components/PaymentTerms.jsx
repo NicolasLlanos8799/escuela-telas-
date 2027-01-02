@@ -23,7 +23,6 @@ export default async function PaymentTerms() {
     <section className="ifa-terms" id="condiciones">
       <div className="ifa-section-heading">
         <div>
-          <p className="ifa-eyebrow">ANTES DE INSCRIBIRTE</p>
           <h2>Condiciones de pago.</h2>
         </div>
       </div>
