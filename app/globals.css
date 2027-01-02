@@ -802,53 +802,24 @@ details > summary { cursor: pointer; }
 .ifa-card-more { margin-top: auto; font-size: 13px; font-weight: 700; color: var(--ifa-violet); border-bottom: 2px solid var(--ifa-orange); padding-bottom: 3px; }
 @media (max-width: 640px) { .ifa-home .ifa-activity-card { padding: 22px 12px; } .ifa-home .ifa-card-bottom strong { font-size: 20px; } .ifa-home .ifa-card-bottom small { font-size: 11px; } .ifa-card-more { font-size: 11px; } }
 
-/* Disciplinas: franjas de tela de colores, de lado a lado */
-.ifa-silks { display: flex; }
-.ifa-home .ifa-silk { --c: var(--ifa-violet); flex: 1; min-width: 0; height: 400px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 clamp(18px, 2.4vw, 36px) 40px; color: #fff;
-  background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0, rgba(255,255,255,.08) 34px, rgba(0,0,0,.04) 70px, rgba(0,0,0,.12) 104px), var(--c); transition: flex .45s cubic-bezier(.2,.7,.2,1); }
-.ifa-home .ifa-silk:nth-child(4n+2) { --c: var(--ifa-orange); color: var(--ifa-night); }
-.ifa-home .ifa-silk:nth-child(4n+3) { --c: var(--ifa-lime); color: var(--ifa-night); }
-.ifa-home .ifa-silk:nth-child(4n+4) { --c: var(--ifa-night); }
-.ifa-home .ifa-silk:hover, .ifa-home .ifa-silk:focus-visible { flex: 1.25; }
-.ifa-silk strong { font: 800 clamp(24px, 2.9vw, 44px)/1.05 var(--font); letter-spacing: -.5px; }
-.ifa-silk span { font-size: 15px; font-weight: 700; }
-.ifa-activities .ifa-silks { margin: 0 calc(-1 * clamp(22px, 7vw, 92px)) -58px; }
-@media (max-width: 760px) {
-  .ifa-silks { flex-direction: column; }
-  .ifa-home .ifa-silk, .ifa-home .ifa-silk:hover, .ifa-home .ifa-silk:focus-visible { flex: none; height: 116px; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 24px;
-    background: repeating-linear-gradient(180deg, rgba(0,0,0,.1) 0, rgba(255,255,255,.08) 20px, rgba(0,0,0,.1) 39px), var(--c); }
-  .ifa-silk strong { font-size: 30px; }
-}
-@media (prefers-reduced-motion: reduce) { .ifa-home .ifa-silk { transition: none; } }
-
-/* Portada: la escuela a todo el ancho, con la foto como protagonista */
-.ifa-story { margin: 0; border-radius: 0; grid-template-columns: 1.6fr 1fr; }
-.ifa-story-photos { min-height: 640px; }
-.ifa-story-slides p { font-size: 20px; line-height: 1.5; }
-@media (max-width: 900px) { .ifa-story { grid-template-columns: 1fr; } .ifa-story-photos { min-height: 0; aspect-ratio: 1.15; } }
-
-/* Portada: invitación */
-.ifa-try { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 30px; padding: clamp(64px, 9vw, 120px) clamp(22px, 7vw, 92px); }
-.ifa-try h2 { margin: 0; font: 800 clamp(46px, 7vw, 96px)/1 var(--font); letter-spacing: -2px; color: var(--ifa-violet); }
-.ifa-try > div { display: flex; flex-wrap: wrap; gap: 12px; }
-.ifa-try .ifa-button { padding: 17px 28px; font-size: 16px; }
-.ifa-home .ifa-button-line { border: 2px solid var(--ifa-night); color: var(--ifa-night); }
-
 /* Condiciones de pago (portada) */
-.ifa-terms { padding: 0 clamp(22px, 7vw, 92px) 90px; }
-.ifa-terms h2 { font: 800 clamp(28px, 2.8vw, 38px)/1.1 var(--font); letter-spacing: -.5px; margin: 0 0 28px; }
-.ifa-terms-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 84px); align-items: start; }
-.ifa-terms h3, .ifa-terms summary { font: 800 18px/1.3 var(--font); margin: 0; padding: 16px 0; }
-.ifa-terms dl { margin: 0; }
-.ifa-terms dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0 12px 16px; border-left: 6px solid var(--ifa-lime); font-size: 16px; }
-.ifa-terms dl > div:nth-child(2), .ifa-terms dl > div:nth-child(3) { border-color: var(--ifa-orange); }
-.ifa-terms dl > div:nth-child(4) { border-color: var(--ifa-violet); }
-.ifa-terms dt { white-space: nowrap; color: var(--ifa-muted); }
-.ifa-terms dd { margin: 0; font-weight: 800; text-align: right; }
-.ifa-terms details { border-bottom: 1px solid rgba(23,19,27,.15); }
-.ifa-terms summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; }
-.ifa-terms summary::-webkit-details-marker { display: none; }
-.ifa-terms summary::after { content: '+'; color: var(--ifa-violet); font-size: 24px; line-height: 1; }
-.ifa-terms details[open] summary::after { content: '–'; }
-.ifa-terms details p { margin: 0; padding: 0 30px 18px 0; font-size: 15px; line-height: 1.55; color: var(--ifa-muted); }
-@media (max-width: 800px) { .ifa-terms-cols { grid-template-columns: 1fr; gap: 20px; } .ifa-terms { padding-bottom: 60px; } }
+.ifa-terms { padding: 10px clamp(22px, 7vw, 92px) 90px; }
+.ifa-terms h3 { font: 800 20px/1.2 var(--font); color: var(--ifa-night); margin: 0 0 8px; }
+.ifa-terms p:not(.ifa-eyebrow) { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ifa-muted); }
+.ifa-terms-fee { background: #fff; border: 1px solid rgba(135,55,189,.18); border-radius: 20px; padding: 30px; box-shadow: 0 14px 34px rgba(23,19,27,.07); }
+.ifa-terms-fee dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 18px 0 24px; }
+.ifa-terms-fee dl > div { border-top: 4px solid var(--ifa-lime); padding-top: 14px; }
+.ifa-terms-fee dl > div:nth-child(2), .ifa-terms-fee dl > div:nth-child(3) { border-color: var(--ifa-orange); }
+.ifa-terms-fee dl > div:nth-child(4) { border-color: var(--ifa-violet); }
+.ifa-terms-fee dt { white-space: nowrap; font-size: 14px; color: var(--ifa-muted); }
+.ifa-terms-fee dd { margin: 4px 0 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.ifa-terms-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding: 36px 30px 0; }
+@media (max-width: 900px) { .ifa-terms-fee dl, .ifa-terms-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .ifa-terms { padding-bottom: 60px; }
+  .ifa-terms-fee { padding: 24px 20px; }
+  .ifa-terms-fee dl { grid-template-columns: 1fr; gap: 0; }
+  .ifa-terms-fee dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-top: 0; border-left: 4px solid var(--ifa-lime); padding: 10px 0 10px 14px; }
+  .ifa-terms-fee dd { margin: 0; font-size: 15px; text-align: right; }
+  .ifa-terms-list { grid-template-columns: 1fr; gap: 24px; padding: 30px 20px 0; }
+}

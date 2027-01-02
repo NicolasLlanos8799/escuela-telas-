@@ -6,17 +6,17 @@ import { useRef, useState } from 'react';
 const SLIDES = [
   {
     title: 'La escuela',
-    text: 'Seis años formando acróbatas.',
+    text: 'IFA es una institución dedicada a la formación y el desarrollo de la acrobacia aérea. Desde hace seis años, trabajamos para brindar una enseñanza integral que combina técnica, preparación física y expresión artística.',
     photo: '05-equipo-mejor-academia', position: 'center 60%', alt: 'El equipo de IFA celebrando el premio a Mejor Academia',
   },
   {
     title: 'Nace de una pasión.',
-    text: 'Su fundadora, profesora de Educación Física, enseña acrobacia en telas hace más de 13 años.',
+    text: 'Nuestra historia nace de una pasión: la acrobacia en telas. Su fundadora, profesora de Educación Física y con más de 13 años enseñando la disciplina, construyó este proyecto con el compromiso de formar atletas, acompañar procesos y promover el crecimiento de la acrobacia aérea.',
     photo: '01-premio-mejor-academia', position: 'center 62%', alt: 'IFA premiada como Mejor Academia',
   },
   {
     title: 'Cómo entrenamos.',
-    text: 'Una formación progresiva, consciente y segura, pensada para cada alumno.',
+    text: 'Nos caracteriza una búsqueda constante de aprendizaje y perfeccionamiento. Diseñamos y adaptamos nuestros entrenamientos para ofrecer una formación progresiva, consciente y segura, atendiendo a las necesidades y objetivos de cada alumno. Creemos que enseñar es mucho más que transmitir movimientos: es brindar herramientas, desarrollar capacidades y acompañar a cada persona a descubrir su potencial.',
     photo: '02-copa-mejor-academia', position: 'center 60%', alt: 'Copa a la Mejor Academia',
   },
 ];
@@ -71,6 +71,7 @@ export default function SchoolStory() {
             </button>
           ))}
         </div>
+        <p className="ifa-eyebrow ifa-eyebrow-light">NUESTRA HISTORIA</p>
         <div className="ifa-story-slides" aria-live={playing ? 'off' : 'polite'}>
           {SLIDES.map((s, i) => (
             <div key={s.title} className={i === index ? 'on' : undefined}>

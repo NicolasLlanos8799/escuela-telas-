@@ -6,8 +6,8 @@ import { useEffect } from 'react';
 // [selector, desde dónde entra]
 const TARGETS = [
   ['.ifa-section-heading, .ifa-how-title', '0 36px'],
-  ['.ifa-program, .ifa-plan', '0 56px'],
-  ['.ifa-try > *, .ifa-terms-cols > *, .ifa-cta-band, .ifa-detail-about', '0 48px'],
+  ['.ifa-activity-card, .ifa-step, .ifa-program, .ifa-plan', '0 56px'],
+  ['.ifa-story, .ifa-terms-fee, .ifa-terms-list, .ifa-cta-band, .ifa-detail-about', '0 48px'],
   ['.ifa-footer > *', '0 32px'],
 ];
 
