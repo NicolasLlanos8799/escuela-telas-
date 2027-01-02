@@ -144,6 +144,7 @@ export default async function Actividad({ params }) {
         </div>
         <div className="ifa-hero-actions">
           {!competition && <a className="ifa-button ifa-button-outline" href="/prueba">Reservar clase de prueba</a>}
+          {!competition && <a className="ifa-button ifa-button-outline" href="/clase-suelta">Reservar clase suelta</a>}
           {canEnroll && <a className="ifa-button ifa-button-primary" href={enrollHref}>Inscribite</a>}
         </div>
       </section>

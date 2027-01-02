@@ -31,7 +31,7 @@ const GROUPS = [
     ['/admin/alumnas', 'Alumnos/as', 'users'],
     ['/admin/inscribir', 'Inscribir a mano', 'plus'],
     ['/admin/asistencia', 'Asistencia', 'check'],
-    ['/admin/pruebas', 'Clases de prueba', 'star'],
+    ['/admin/pruebas', 'Pruebas y sueltas', 'star'],
     ['/admin/espera', 'Lista de espera', 'clock'],
   ]],
   ['Escuela', [

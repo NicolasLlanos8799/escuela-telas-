@@ -562,3 +562,13 @@ UPDATE enrollments e SET shift = x.shift
 -- Sirve para publicar los horarios del año regular antes de que abra marzo.
 -- ---------------------------------------------------------------------------
 ALTER TABLE programs ADD COLUMN IF NOT EXISTS enrollment_opens_on DATE;
+
+-- ---------------------------------------------------------------------------
+-- v8 — clase suelta: una sola clase, sin inscribirse por mes. Se reserva y se paga
+-- como la clase de prueba (trial_classes.kind = 'suelta'), a un valor por clase
+-- (programs.single_class_fee; 0 = no se ofrece). Si la persona es nueva o pasaron
+-- 2 meses sin clases se suma la inscripción de la clase (inscription_amount).
+-- ---------------------------------------------------------------------------
+ALTER TABLE programs ADD COLUMN IF NOT EXISTS single_class_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (single_class_fee >= 0);
+ALTER TABLE trial_classes ADD COLUMN IF NOT EXISTS kind VARCHAR(10) NOT NULL DEFAULT 'prueba' CHECK (kind IN ('prueba', 'suelta'));
+ALTER TABLE trial_classes ADD COLUMN IF NOT EXISTS inscription_amount NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (inscription_amount >= 0);

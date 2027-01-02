@@ -63,7 +63,7 @@ export default function Pruebas() {
 
   return (
     <>
-      <PageHead title="Clases de prueba" sub={data ? `Valor: ${formatMoney(data.price)} · se paga antes de la clase` : ''} />
+      <PageHead title="Clases de prueba y sueltas" sub={data ? `Clase de prueba: ${formatMoney(data.price)} · la clase suelta tiene su valor en cada clase · todo se paga antes de la clase` : ''} />
       {!data && <Spinner />}
       {data && (
         <>
@@ -84,11 +84,11 @@ export default function Pruebas() {
                           <div className="muted small">{t.phone} · {t.email}</div>
                           {t.guardian_name && <div className="muted small">Responsable: {t.guardian_name}</div>}
                           {t.notes && <div className="muted small" title={t.notes}>{t.notes.slice(0, 60)}</div>}</td>
-                        <td data-l="Clase" className="small">{t.label}{t.teacher_name && <div className="muted">Prof. {t.teacher_name}</div>}</td>
+                        <td data-l="Clase" className="small">{t.kind === 'suelta' ? <Badge kind="info">Suelta</Badge> : <Badge>Prueba</Badge>} {t.label}{t.teacher_name && <div className="muted">Prof. {t.teacher_name}</div>}</td>
                         <td data-l="Estado"><Badge kind={kind}>{label}</Badge>{t.paid_method && ['paid', 'attended'].includes(t.status) && <div className="muted small">{t.paid_method}</div>}
                           {t.note && t.status !== 'paid' && <div className="muted small" title={t.note}>{t.note.slice(0, 40)}</div>}
                           {t.credit_amount > 0 && <div className="small" style={{ color: 'var(--ok)' }}>Descontado de su inscripción: {formatMoney(t.credit_amount)}</div>}</td>
-                        <td className="num" data-l="Importe">{formatMoney(t.amount)}</td>
+                        <td className="num" data-l="Importe">{formatMoney(t.amount)}{t.inscription_amount > 0 && <div className="muted small">incluye inscripción {formatMoney(t.inscription_amount)}</div>}</td>
                         <td className="num act">
                           <div className="row" style={{ justifyContent: 'flex-end' }}>
                             {t.has_proof && <a className="btn btn-quiet btn-sm" href={`/api/admin/trials/${t.id}/proof`} target="_blank" rel="noreferrer">Ver comprobante</a>}

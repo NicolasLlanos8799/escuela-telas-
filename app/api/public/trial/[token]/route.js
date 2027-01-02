@@ -10,14 +10,14 @@ export const GET = handle(async (request, ctx) => {
   const { token } = await ctx.params;
   if (!isUuid(token)) return fail('No encontramos esa reserva.', 404);
   const { rows: [t] } = await query(
-    `SELECT id, label, class_date::text AS class_date, full_name, amount, status, note, (proof_file_id IS NOT NULL) AS has_proof
+    `SELECT id, label, class_date::text AS class_date, full_name, amount, kind, inscription_amount, status, note, (proof_file_id IS NOT NULL) AS has_proof
        FROM trial_classes WHERE token = $1`,
     [token]
   );
   if (!t) return fail('No encontramos esa reserva.', 404);
   const settings = await getSettings();
   return ok({
-    trial: { ...t, amount: Number(t.amount) },
+    trial: { ...t, amount: Number(t.amount), inscription_amount: Number(t.inscription_amount) },
     paymentInstructions: settings.payment_instructions || null,
     school: { name: settings.business_name, phone: settings.phone },
   });

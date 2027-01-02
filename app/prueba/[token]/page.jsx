@@ -41,22 +41,24 @@ export default function Reserva() {
   const { trial: t } = data;
   const [kind, label] = STATUS[t.status] || ['', t.status];
   const canPay = ['pending', 'review'].includes(t.status);
+  const suelta = t.kind === 'suelta';
 
   return (
     <main className="container legal" style={{ maxWidth: 680 }}>
       <p><a href="/">Volver al inicio</a></p>
-      <h1>Tu clase de prueba</h1>
+      <h1>{suelta ? 'Tu clase suelta' : 'Tu clase de prueba'}</h1>
       <div className="card">
         <div className="row between"><strong>{t.full_name}</strong><Badge kind={kind}>{label}</Badge></div>
         <p style={{ margin: '.6rem 0 0' }}>{t.label}</p>
         <p style={{ margin: '.2rem 0 0' }}><strong>{formatDateAR(t.class_date)}</strong></p>
+        {suelta && t.inscription_amount > 0 && <p className="muted" style={{ margin: '.4rem 0 0' }}>Clase suelta: {formatMoney(t.amount - t.inscription_amount)} · Inscripción: {formatMoney(t.inscription_amount)}</p>}
         <p className="muted" style={{ margin: '.4rem 0 0' }}>Importe: <strong>{formatMoney(t.amount)}</strong></p>
       </div>
 
       {t.note && t.status === 'pending' && <Alert kind="warn">{t.note}</Alert>}
       {t.status === 'paid' && <Alert kind="ok"><strong>¡Pago confirmado!</strong> Te esperamos. Si necesitás cambiar el día, escribinos{data.school.phone ? ` al ${data.school.phone}` : ''}.</Alert>}
-      {t.status === 'attended' && <Alert kind="ok">¡Gracias por venir! Si te inscribís, lo que pagaste por esta clase se descuenta de la inscripción.</Alert>}
-      {t.status === 'cancelled' && <Alert kind="bad">{t.note || 'Esta reserva fue cancelada.'} Podés reservar otro día desde <a href="/prueba">Clase de prueba</a>.</Alert>}
+      {t.status === 'attended' && <Alert kind="ok">{suelta ? '¡Gracias por venir! Te esperamos en la próxima clase.' : '¡Gracias por venir! Si te inscribís, lo que pagaste por esta clase se descuenta de la inscripción.'}</Alert>}
+      {t.status === 'cancelled' && <Alert kind="bad">{t.note || 'Esta reserva fue cancelada.'} Podés reservar otro día desde <a href={suelta ? '/clase-suelta' : '/prueba'}>{suelta ? 'Clase suelta' : 'Clase de prueba'}</a>.</Alert>}
       {done && <Alert kind="ok">Recibimos tu comprobante. En cuanto lo verifiquemos te confirmamos la reserva.</Alert>}
 
       {canPay && (

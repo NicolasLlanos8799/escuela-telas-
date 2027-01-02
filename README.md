@@ -50,6 +50,19 @@ La alumna elige en dos pasos: **1) el plan** (Básico, Amateur, Premium, Premium
 - Requiere `npm run db:schema` en la base ya instalada: renombra los Plan 1–5 a los nombres nuevos y marca
   Grupo 1 = turno tarde y Grupo 2 = turno noche según el horario de cada clase. Los precios de los planes se cargan desde el panel.
 
+## Clase suelta
+
+Para las clases comunes (no Competencia) hay tres formas de cursar: **clase de prueba** (primera vez, $15.000, se descuenta de
+la inscripción si continúa), **inscripción mensual** y **clase suelta** (`/clase-suelta`, también en el menú y en cada actividad).
+
+- **Valor por clase**: se carga en Clases y grupos → Editar clase → *Valor de clase suelta* (0 = no se ofrece).
+- **Reserva**: se elige actividad y horario (día con cupo, desde mañana) y se paga **antes** por transferencia con comprobante
+  o en efectivo; la dueña confirma desde `/admin/pruebas` (*Pruebas y sueltas*). La puede tomar cualquiera, sin prueba previa ni
+  cuota mensual, siempre que cumpla el rango de edad de la clase. Con cuenta, se elige la alumna cargada y su edad se calcula sola.
+- **Inscripción**: la clase suelta también la paga quien es nueva o estuvo 2 meses sin clases (se suma al valor de la clase). Una clase
+  suelta reciente cuenta como "venir a la escuela": no se vuelve a cobrar inscripción si después se inscribe por mes.
+- Requiere `npm run db:schema`.
+
 ## Condiciones de pago, profes y clase de prueba
 
 - **Recargo escalonado**: del 1 al 10 sin recargo; del 11 al 20 recargo del 10 %; del 21 al 30 del 20 %; pasado el 30 la

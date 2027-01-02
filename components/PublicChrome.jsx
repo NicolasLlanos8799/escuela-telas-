@@ -10,6 +10,7 @@ export function PublicHeader({ active, enrollHref = '/account/inscripcion' }) {
     { label: 'Inicio', href: '/', active: active === 'inicio' },
     { label: 'Actividades', href: '/#actividades', active: active === 'actividades' },
     { label: 'Clase de prueba', href: '/prueba' },
+    { label: 'Clase suelta', href: '/clase-suelta' },
     { label: 'La escuela', href: '/#escuela' },
     { label: 'Contacto', href: '#contacto' },
   ];
