@@ -56,8 +56,10 @@ export default async function Actividad({ params }) {
           <strong>{plan.name}</strong>
           <p>{plan.description}</p>
           {plan.items?.length > 0 && (p.groups.some((g) => g.shift)
-            ? <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? ' Acceso libre a todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas.' : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>
-            : <p>Incluye: {p.groups.filter((g) => plan.items.some((it) => it.component === g.component)).map((g) => `${COMPONENT_LABELS[g.component]} (${g.schedule})`).join(' + ')}.</p>)}
+            // Año regular: qué suma el plan y, si no es Libre, que después se elige el turno (Libre ya lo explica su descripción)
+            ? <p>Incluye: {plan.items.map((it) => COMPONENT_LABELS[it.component]).join(' · ')}.{plan.all_shifts ? (plan.description ? '' : ' Acceso libre a todos los horarios de Competencia, en los dos turnos. No incluye clases de otras profes ni de otras disciplinas.') : ' Después elegís el turno: tarde (Grupo 1) o noche (Grupo 2).'}</p>
+            // Pretemporada: la descripción ya dice los horarios; si no la hay, se arman con los nombres de sus grupos
+            : !plan.description && <p>Incluye: {p.groups.filter((g) => plan.items.some((it) => it.component === g.component)).map((g) => `${g.label || COMPONENT_LABELS[g.component]} (${g.schedule})`).join(' + ')}.</p>)}
           {canEnrollNow && p.enrollment_open !== false && <a className="ifa-button ifa-button-primary ifa-group-enroll" href={`/account/inscripcion?plan=${plan.id}`} aria-label={`Inscribite en ${plan.name}`}>Inscribite</a>}
         </div>
       ))}
