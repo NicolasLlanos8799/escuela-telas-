@@ -288,7 +288,7 @@ export default function Grupos() {
       { key: 'min_age', label: 'Edad mínima (opcional)', type: 'number', min: 0 }, { key: 'max_age', label: 'Edad máxima (opcional)', type: 'number', min: 0 },
       { key: 'starts_on', label: 'Empieza (curso de temporada)', type: 'date', hint: 'Solo para cursos que no son del año completo, como verano. Las cuotas se generan únicamente entre estas fechas.' }, { key: 'ends_on', label: 'Termina', type: 'date' },
       { key: 'enrollment_opens_on', label: 'La inscripción abre el (opcional)', type: 'date', hint: 'Hasta esa fecha la clase se muestra en la web apagada, con el aviso de cuándo abre, y nadie puede inscribirse. Vacío = ya está abierta.' },
-      { key: 'single_class_fee', label: 'Valor de clase suelta ($)', type: 'number', min: 0, step: '0.01', showIf: (v) => v.kind !== 'competencia', hint: 'Lo que paga una persona por una sola clase, sin inscribirse por mes. Se le suma la inscripción si es nueva o pasaron 2 meses sin clases. Dejalo en 0 si no se ofrece clase suelta.' },
+      { key: 'single_class_fee', label: 'Valor de clase suelta ($)', type: 'number', min: 0, step: '0.01', showIf: (v) => v.kind !== 'competencia', hint: 'Lo que paga una persona por una sola clase, sin inscribirse por mes. Se le suma la inscripción si es nueva o pasaron 60 días sin clases. Dejalo en 0 si no se ofrece clase suelta.' },
       { key: 'enrollment_fee', label: 'Inscripción, pago único ($)', type: 'number', min: 0, step: '0.01', hint: 'Se suma a la primera cuota. Dejalo en 0 si no se cobra.' },
       { key: 'active', label: 'Visible para inscribirse', type: 'bool' },
       ...(!isNew && p?.groups?.length ? [{ key: 'caps', type: 'group-caps', label: 'Grupos: días, horario y cupo' }] : []),

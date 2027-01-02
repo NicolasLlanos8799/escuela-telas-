@@ -15,7 +15,7 @@ import { handle, ok, fail } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-// GET ?kind=suelta&email=…  → con email, avisa si esa persona debería inscripción (primera vez o 2 meses sin clases)
+// GET ?kind=suelta&email=…  → con email, avisa si esa persona debería inscripción (primera vez o 60 días sin clases)
 export const GET = handle(async (request) => {
   const settings = await getSettings();
   const today = todayIn(settings.timezone);

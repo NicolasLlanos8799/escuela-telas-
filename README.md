@@ -59,7 +59,7 @@ la inscripción si continúa), **inscripción mensual** y **clase suelta** (`/cl
 - **Reserva**: se elige actividad y horario (día con cupo, desde mañana) y se paga **antes** por transferencia con comprobante
   o en efectivo; la dueña confirma desde `/admin/pruebas` (*Pruebas y sueltas*). La puede tomar cualquiera, sin prueba previa ni
   cuota mensual, siempre que cumpla el rango de edad de la clase. Con cuenta, se elige la alumna cargada y su edad se calcula sola.
-- **Inscripción**: la clase suelta también la paga quien es nueva o estuvo 2 meses sin clases (se suma al valor de la clase). Una clase
+- **Inscripción**: la clase suelta también la paga quien es nueva o estuvo 60 días sin clases (se suma al valor de la clase). Una clase
   suelta reciente cuenta como "venir a la escuela": no se vuelve a cobrar inscripción si después se inscribe por mes.
 - Requiere `npm run db:schema`.
 
@@ -67,7 +67,7 @@ la inscripción si continúa), **inscripción mensual** y **clase suelta** (`/cl
 
 - **Recargo escalonado**: del 1 al 10 sin recargo; del 11 al 20 recargo del 10 %; del 21 al 30 del 20 %; pasado el 30 la
   alumna no puede ingresar hasta abonar (igual puede pagar). Porcentajes y días en Configuración → Cuotas y recargo.
-- **Inscripción**: la pagan las alumnas nuevas y las que dejaron de tomar clases 2 meses o más (los meses sin cobro no
+- **Inscripción**: la pagan las alumnas nuevas y las que dejaron de tomar clases 60 días o más (los meses sin cobro no
   cuentan). El monto se define por clase (Clases y grupos → Editar clase → Inscripción).
 - **Profes** (`/admin/profes`): la dueña agrega o quita profes, les asigna las clases que dan y fija, para cada una, el
   % de la **cuota** y el % de la **inscripción**. El % de la cuota puede subir por tramos según las alumnas con cuota paga

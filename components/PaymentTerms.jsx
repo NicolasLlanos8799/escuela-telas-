@@ -47,7 +47,7 @@ export default async function PaymentTerms() {
         </div>
         <div>
           <h3>Inscripción</h3>
-          <p>La abonan los nuevos alumnos y quienes hayan dejado de tomar clases por 2 meses o más.</p>
+          <p>La abonan los nuevos alumnos y quienes hayan dejado de tomar clases por 60 días o más.</p>
         </div>
         <div>
           <h3>Bajas</h3>

@@ -41,7 +41,7 @@ export default function BookingForm({ kind = 'prueba' }) {
     fetch('/api/account/students').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.students) setStudents(d.students); }).catch(() => {});
   }, [kind]);
 
-  // Clase suelta: ¿esta persona debe inscripción? (primera vez o 2 meses sin clases). Se consulta por su cuenta o su email.
+  // Clase suelta: ¿esta persona debe inscripción? (primera vez o 60 días sin clases). Se consulta por su cuenta o su email.
   useEffect(() => {
     if (!suelta) return;
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email);
@@ -86,7 +86,7 @@ export default function BookingForm({ kind = 'prueba' }) {
       {opts?.enabled && (
         <>
           {suelta ? (
-            <p>Una sola clase, <strong>sin inscribirte por mes</strong> y sin crear una cuenta. Cada actividad tiene su valor por clase y se abona <strong>antes de la clase</strong>, por transferencia con comprobante o en efectivo en la escuela. Si es tu primera vez en la escuela, o pasaron 2 meses sin clases, se suma la <strong>inscripción</strong> de la actividad. ¿Es tu primera vez y querés probar antes? Mirá la <a href="/prueba">clase de prueba</a>.</p>
+            <p>Una sola clase, <strong>sin inscribirte por mes</strong> y sin crear una cuenta. Cada actividad tiene su valor por clase y se abona <strong>antes de la clase</strong>, por transferencia con comprobante o en efectivo en la escuela. Si es tu primera vez en la escuela, o pasaron 60 días sin clases, se suma la <strong>inscripción</strong> de la actividad. ¿Es tu primera vez y querés probar antes? Mirá la <a href="/prueba">clase de prueba</a>.</p>
           ) : (
             <p>Probá una clase antes de inscribirte, <strong>sin crear una cuenta</strong>. Cuesta <strong>{formatMoney(opts.price)}</strong> y se abona <strong>antes de la clase</strong>. Si después decidís inscribirte, ese importe se descuenta de la inscripción.</p>
           )}
@@ -148,9 +148,9 @@ export default function BookingForm({ kind = 'prueba' }) {
 
               <div className="card flat">
                 <div className="row between"><span>{suelta ? 'Clase suelta' : 'Clase de prueba'}</span><strong>{suelta && !program ? '—' : formatMoney(fee)}</strong></div>
-                {suelta && program && inscription > 0 && <div className="row between"><span>Inscripción (primera vez o 2 meses sin clases)</span><strong>{formatMoney(inscription)}</strong></div>}
+                {suelta && program && inscription > 0 && <div className="row between"><span>Inscripción (primera vez o 60 días sin clases)</span><strong>{formatMoney(inscription)}</strong></div>}
                 {suelta && program && !program.seasonal && owes === false && program.enrollment_fee > 0 && <p className="muted small" style={{ margin: '.3rem 0 0' }}>No pagás inscripción: venís cursando hace poco.</p>}
-                {suelta && program && !program.seasonal && owes === null && program.enrollment_fee > 0 && <p className="muted small" style={{ margin: '.3rem 0 0' }}>Si es tu primera vez o pasaron 2 meses sin clases, se suma la inscripción de {formatMoney(program.enrollment_fee)}. Escribí tu email y lo calculamos.</p>}
+                {suelta && program && !program.seasonal && owes === null && program.enrollment_fee > 0 && <p className="muted small" style={{ margin: '.3rem 0 0' }}>Si es tu primera vez o pasaron 60 días sin clases, se suma la inscripción de {formatMoney(program.enrollment_fee)}. Escribí tu email y lo calculamos.</p>}
                 {suelta && program && inscription > 0 && <div className="row between" style={{ marginTop: '.4rem', borderTop: '1px solid var(--line)', paddingTop: '.4rem' }}><span>Total</span><strong>{formatMoney(total)}</strong></div>}
                 <p className="muted small" style={{ margin: '.4rem 0 0' }}>Después de reservar te mostramos los datos para transferir y podés subir el comprobante. El lugar queda confirmado cuando verificamos el pago.</p>
               </div>

@@ -25,7 +25,7 @@ export default async function Terminos() {
       </ul>
 
       <h2>Inscripción</h2>
-      <p>La abonan quienes se suman por primera vez y quienes dejaron de tomar clases por 2 meses o más.</p>
+      <p>La abonan quienes se suman por primera vez y quienes dejaron de tomar clases por 60 días o más.</p>
 
       <h2>Bajas</h2>
       <p>Para no continuar, la baja se debe solicitar desde la cuenta antes de que comience el mes en cuestión. En caso contrario, la cuota de ese mes debe ser abonada.</p>

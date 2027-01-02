@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth, lateTier, monthsWithoutClasses, owesInscription } from '../lib/fees.js';
+import { surchargeFor, initialDueDate, feeStatusOn, isBillingMonth, lateTier, monthsWithoutClasses, owesInscription, daysWithoutClasses, owesInscriptionSince } from '../lib/fees.js';
 import { trialDates, cleanPerson, TrialError } from '../lib/trialRules.js';
 import { cuotaPercentFor, owedTo, cleanTiers } from '../lib/payroll.js';
 import { ageOn, formatSchedule, groupsOverlap, addDays, diffDays, addMonths, todayIn } from '../lib/dates.js';
@@ -170,6 +170,21 @@ test('inscripción: los meses sin cobro (verano) no cuentan como meses sin clase
   const verano = { billing_months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
   assert.equal(owesInscription('2025-12', '2026-03', verano), false); // renueva después del receso
   assert.equal(owesInscription('2025-12', '2026-05', verano), true);  // faltaron marzo y abril
+});
+
+test('inscripción por días: se vuelve a cobrar a los 60 días sin clases', () => {
+  const all = {};
+  assert.equal(owesInscriptionSince(null, '2026-05-10', all), true);               // nunca vino
+  assert.equal(owesInscriptionSince('2026-03-10', '2026-05-09', all), false);      // 59 días sin clases
+  assert.equal(owesInscriptionSince('2026-03-10', '2026-05-10', all), true);       // 60 días
+  assert.equal(owesInscriptionSince('2026-03-10', '2026-08-01', all), true);       // mucho más
+  assert.equal(daysWithoutClasses('2026-03-10', '2026-03-12', all), 1);             // sólo el día del medio
+});
+
+test('inscripción por días: el receso de verano no cuenta', () => {
+  const verano = { billing_months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  assert.equal(owesInscriptionSince('2025-12-31', '2026-03-05', verano), false);   // renueva después del receso
+  assert.equal(owesInscriptionSince('2025-12-31', '2026-05-15', verano), true);    // faltaron marzo y abril
 });
 
 const profe = { commission_percent: 50, inscription_percent: 30, commission_tiers: [{ min: 16, percent: 60 }, { min: 10, percent: 55 }] };
